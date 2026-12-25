@@ -322,6 +322,23 @@ fn a_failure_is_explained_in_the_question_and_can_be_tried_again() {
     assert_eq!(profile(&harness), Some(SafetyProfile::Learning));
 }
 
+/// The settings belong to the administrator since EasyLabs was started with `sudo` once: no project
+/// can be approved, and the question says which one command changes that.
+#[test]
+fn a_settings_folder_of_another_account_comes_with_the_command_that_gives_it_back() {
+    let (mut harness, core) = from_elsewhere("approve-sudo", SafetyProfile::Learning, WIDE);
+    let command = "sudo chown -R \"$USER\" \"$HOME/.local/share/EasyLabs\"";
+    let failure = CoreFailure::other("EL-CORE-033", "the settings belong to another account")
+        .of_another_account(command);
+    core.set_failure(CoreMethod::TrustProject, Some(failure));
+    click(&mut harness, CARD_BUTTON);
+    click(&mut harness, APPROVE);
+    wait_until_idle(&mut harness);
+    assert!(shows(&harness, "The project was not approved"));
+    assert!(shows(&harness, command));
+    assert!(!shows(&harness, "[missing"));
+}
+
 #[test]
 fn a_small_window_keeps_both_answers_in_view() {
     // 960 × 640 with the text at 150 % leaves this many points.

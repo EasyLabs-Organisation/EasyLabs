@@ -224,6 +224,13 @@ pub enum CoreError {
         /// What is wrong.
         detail: String,
     },
+    /// The folder of the settings belongs to another account, since EasyLabs was started with `sudo`
+    /// once: what the person decided cannot be read, or cannot be written down.
+    #[error("the folder of the settings belongs to another account; this gives it back: {command}")]
+    SettingsOfAnotherAccount {
+        /// The command that gives it back to the person, for a terminal.
+        command: String,
+    },
     /// An order for the worker would be larger than a line of the protocol may be.
     #[error("the order for the worker has {bytes} bytes, more than the {limit} bytes of a line")]
     RequestTooLarge {
@@ -482,6 +489,7 @@ impl CoreError {
             Self::RecipeChanged { .. } => "EL-CORE-029",
             Self::DatasetInUse { .. } => "EL-CORE-030",
             Self::WorkerOverMemory { .. } => "EL-CORE-032",
+            Self::SettingsOfAnotherAccount { .. } => "EL-CORE-033",
             Self::Worker(failure) => &failure.code,
             Self::Blocks { error, .. } => error.code(),
             Self::Format(error) => error.code(),
@@ -765,6 +773,7 @@ impl CoreError {
             Self::BlockFile { file, reason, .. } => vec![file, reason],
             Self::GraphChanged { file } | Self::RecipeChanged { file } => vec![file],
             Self::DatasetInUse { dataset, run } => vec![dataset, run],
+            Self::SettingsOfAnotherAccount { command } => vec![command],
             Self::Invalid { what, reason } => vec![what, reason],
             Self::Worker(failure) => vec![&mut failure.message],
             Self::LeftBehind { error, left_over } => {
@@ -951,6 +960,9 @@ mod tests {
             CoreError::WorkerOverMemory {
                 held_mib: 4_097,
                 allowed_mib: 4_096,
+            },
+            CoreError::SettingsOfAnotherAccount {
+                command: said(&root),
             },
             CoreError::WorkerEvent {
                 detail: said(&verbatim),
@@ -1228,6 +1240,7 @@ mod tests {
             CoreError::WorkerTimeout { .. } => "WorkerTimeout",
             CoreError::WorkerExited { .. } => "WorkerExited",
             CoreError::WorkerOverMemory { .. } => "WorkerOverMemory",
+            CoreError::SettingsOfAnotherAccount { .. } => "SettingsOfAnotherAccount",
             CoreError::WorkerEvent { .. } => "WorkerEvent",
             CoreError::CheckpointRefused { .. } => "CheckpointRefused",
             CoreError::EngineChanged { .. } => "EngineChanged",
@@ -1278,7 +1291,7 @@ mod tests {
         kinds.dedup();
         assert_eq!(
             kinds.len(),
-            54,
+            55,
             "every kind of error has an example: {kinds:?}"
         );
         for error in errors {

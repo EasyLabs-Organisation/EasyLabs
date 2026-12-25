@@ -133,6 +133,13 @@ impl Installation {
         !is_missing(&self.own_file(JOURNAL)) || !is_missing(&self.own_file(BACK))
     }
 
+    /// Whether this account can see nothing in the folder of the update. Nobody can tell then if an
+    /// exchange is over, and [`Self::is_unsettled`] takes it for one that is not.
+    pub(crate) fn is_closed(&self) -> bool {
+        fs::symlink_metadata(self.own_file(JOURNAL))
+            .is_err_and(|error| error.kind() == ErrorKind::PermissionDenied)
+    }
+
     /// Says that the window of the new version is open. From here on the new version counts.
     /// For the window an exchange opened, once a person can see it.
     ///

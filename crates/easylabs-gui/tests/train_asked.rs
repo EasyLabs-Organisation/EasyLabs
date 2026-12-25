@@ -28,6 +28,9 @@ const READ: &str = "Read the blocks again";
 const WAITS: &str = "After that the training starts by itself.";
 const UNCHECKED: &str = "No run was started, because the recipe could not be checked.";
 
+/// The button that takes a start back that waits.
+const TAKE_BACK: &str = "Do not start after all";
+
 /// What the window says instead of a start if the recipe trains another graph than the one on
 /// screen.
 const OTHER: &str = "Your recipe trains another graph right now.";
@@ -152,9 +155,9 @@ fn a_start_asked_for_says_that_it_waits_and_can_be_taken_back() {
     let mut lab = design_that("asked-taken-back", asks, Vec::new());
     lab.click(ASK);
     lab.expect(WAITS);
-    lab.click("Do not start after all");
+    lab.click(TAKE_BACK);
     lab.expect("No run starts now.");
-    assert!(!lab.shows(WAITS) && !lab.shows("Do not start after all"));
+    assert!(!lab.shows(WAITS) && !lab.shows(TAKE_BACK));
     assert!(lab.calls().starts.is_empty());
 }
 
@@ -319,11 +322,37 @@ fn a_recipe_of_another_graph_starts_nothing_however_late_it_comes() {
     assert!(lab.calls().starts.is_empty());
 }
 
+/// Once the runs are read, a line above that button goes. It is the same button all the while:
+/// it keeps the keyboard, and no click on it is lost.
+#[test]
+fn the_way_back_from_a_start_that_waits_stays_the_same_button() {
+    let mut lab = waiting_for_the_recipe("asked-same-button", "graphs/main.json");
+    let saved_first = "They are saved first, then the run starts.";
+    assert!(lab.shows(saved_first));
+    lab.harness
+        .get_by_role_and_label(Role::Button, TAKE_BACK)
+        .focus();
+    lab.harness.step();
+    let has_keyboard = |lab: &Lab| {
+        let button = lab.harness.get_by_role_and_label(Role::Button, TAKE_BACK);
+        button.is_focused()
+    };
+    assert!(has_keyboard(&lab));
+
+    lab.source.hold_recipes();
+    lab.source.let_reads_go();
+    step_until(&mut lab, "the runs are read", |lab| !lab.shows(saved_first));
+    lab.harness.step();
+    assert!(lab.shows(WAITS), "the recipe is still to be read");
+    assert!(has_keyboard(&lab));
+    lab.source.let_recipes_go();
+}
+
 #[test]
 fn a_start_that_waits_for_the_recipe_can_be_taken_back() {
     let mut lab = waiting_for_the_recipe("asked-graph-taken-back", "graphs/main.json");
     lab.harness
-        .get_by_role_and_label(Role::Button, "Do not start after all")
+        .get_by_role_and_label(Role::Button, TAKE_BACK)
         .click_accesskit();
     let none = "No run starts now.";
     step_until(&mut lab, none, |lab| lab.shows(none));

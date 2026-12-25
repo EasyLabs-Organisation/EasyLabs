@@ -446,6 +446,33 @@ fn an_earlier_checkpoint_is_exported_on_request() {
     assert!(!lab.scratch.path("seven").exists());
 }
 
+/// Freeing the space of a finished run deletes its older checkpoints, and its log goes on naming
+/// them.
+#[test]
+fn a_checkpoint_that_was_deleted_to_free_its_space_is_none_of_the_run() {
+    let lab = Lab::new("export-freed");
+    let run_id = run_to_end(&lab.core, &lab.project);
+    let at = |step: u64, name: &str| {
+        let options = ExportOptions {
+            step: Some(step),
+            record_time: false,
+        };
+        let target = lab.scratch.path(name);
+        export(&lab.core, &lab.project, &run_id, &target, options)
+    };
+    at(10, "before").unwrap();
+    let (core, project) = (&lab.core, &lab.project);
+    let spare = core.spare_checkpoints(project, &run_id, None).unwrap();
+    let removal = core.remove_spare_checkpoints(project, &run_id, &spare.files);
+    assert_eq!(removal.unwrap().left, Vec::<String>::new());
+    let error = at(10, "after").unwrap_err();
+    assert_eq!(error.code(), "EL-WEIGHTS-037", "{error}");
+    assert!(!lab.scratch.path("after").exists());
+    // The last one is still there.
+    let report = at(30, "last").unwrap();
+    assert!(report.description.training.finished);
+}
+
 #[test]
 fn only_a_state_the_run_proves_is_exported() {
     let lab = Lab::new("export-proof");
@@ -470,7 +497,7 @@ fn only_a_state_the_run_proves_is_exported() {
     )
     .unwrap_err();
     assert_eq!(error.code(), "EL-IR-314", "{error}");
-    // A missing checkpoint.
+    // A missing checkpoint: the run has none after that step any more.
     fs::remove_file(checkpoints.join("step20.safetensors")).unwrap();
     let error = export(
         &lab.core,
@@ -480,7 +507,7 @@ fn only_a_state_the_run_proves_is_exported() {
         at(20),
     )
     .unwrap_err();
-    assert_eq!(error.code(), "EL-IR-311", "{error}");
+    assert_eq!(error.code(), "EL-WEIGHTS-037", "{error}");
     // The last checkpoint changed: the finish of the run is no longer proven.
     let path = checkpoints.join("step30.safetensors");
     let mut bytes = fs::read(&path).unwrap();

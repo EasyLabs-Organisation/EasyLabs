@@ -11,7 +11,7 @@ use easylabs_live::LiveCore;
 use easylabs_workbench::{
     ChangedInput, Core, JobEnd, ProjectInfo, RunId, RunState, RunSummary, RunTable, TaskContext,
 };
-use std::{fs, path::PathBuf};
+use std::{collections::BTreeSet, fs, path::PathBuf};
 
 /// A project with one run of the template recipe that stopped after `stop_after` steps,
 /// or ran to its end.
@@ -76,6 +76,22 @@ fn change_last_event(project: &ProjectInfo, run: &RunId, last: Option<Event>) {
         changed.push('\n');
     }
     fs::write(&log, changed).unwrap();
+}
+
+/// The window puts it into the list in place of what it knew of the run before.
+#[test]
+fn a_run_that_is_read_alone_is_as_the_list_has_it() {
+    let (_scratch, core, project, _) = project_with_run("state-alone", None);
+    let damaged = run_folder(&project, &RunId::new("run-damaged"));
+    fs::create_dir_all(&damaged).unwrap();
+    fs::write(damaged.join("manifest.json"), "{ not json").unwrap();
+    let all = core.runs(&project).unwrap();
+    assert_eq!(all.len(), 2);
+    for one in all {
+        let among = BTreeSet::from([one.run.clone(), RunId::new("run-gone")]);
+        let read = core.runs_among(&project, &among, &TaskContext::detached());
+        assert_eq!(read.unwrap(), [one]);
+    }
 }
 
 #[test]

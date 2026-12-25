@@ -123,8 +123,9 @@ fn line(entry: &RunEntry, name: &str, texts: &UiTexts) -> String {
 /// The buttons of the pane, what the parts of the area show for the runs, and the list, in a
 /// pane `room` high. The header of the pane says already that these are the runs.
 ///
-/// The list reads itself again after every run. A button for that is there for experts, whose
-/// runs may also come from the command line, and where the reading was stopped.
+/// The list reads itself again after every run, and finds what another program did when the person
+/// comes to it ([`super::watch`]). A button for that is there for experts, who may watch a run of
+/// the command line beside the window, and where the reading was stopped.
 fn body(
     ui: &mut Ui,
     room: f32,
@@ -141,6 +142,7 @@ fn body(
             acts.push(Act::Reload);
         }
         state.with_parts(|parts, state| parts.export.button(ui, state, ctx));
+        state.free_space_button(ui, ctx);
         state.removal_button(ui, ctx);
     });
     state.with_parts(|parts, state| {

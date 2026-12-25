@@ -28,6 +28,7 @@ fn a_core_without_the_newer_methods_says_that_they_are_not_available() {
     let out = Path::new("out");
     let offer = &ModelOffer {
         entry: "model.tiny".to_owned(),
+        name: "model.tiny".to_owned(),
         version: "1".to_owned(),
         folder: "components/model.tiny".into(),
     };
@@ -43,7 +44,8 @@ fn a_core_without_the_newer_methods_says_that_they_are_not_available() {
         kind: BlockKind::Loss,
         language: Language::En,
     };
-    let failures: [(M, Option<CoreFailure>); 26] = [
+    let failures: [(M, Option<CoreFailure>); 29] = [
+        (M::RunMarks, core.run_marks(project).err()),
         (M::CreateBlock, core.create_block(project, block).err()),
         (M::StartChoices, core.start_choices(project, task).err()),
         (M::TakeModel, core.take_model(project, offer, task).err()),
@@ -118,6 +120,14 @@ fn a_core_without_the_newer_methods_says_that_they_are_not_available() {
             core.run_use(project, std::slice::from_ref(run), task).err(),
         ),
         (M::RemoveRun, core.remove_run(project, run, task).err()),
+        (
+            M::SpareCheckpoints,
+            core.spare_checkpoints(project, run, None, task).err(),
+        ),
+        (
+            M::RemoveSpareCheckpoints,
+            core.remove_spare_checkpoints(project, run, &[], task).err(),
+        ),
     ];
     for (method, failure) in failures {
         let failure = failure.unwrap_or_else(|| panic!("{} answered", method.name()));

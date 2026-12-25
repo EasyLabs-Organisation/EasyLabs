@@ -80,8 +80,8 @@ pub fn workbench_texts() -> Result<&'static Texts, I18nError> {
         .map_err(Clone::clone)
 }
 
-/// The text of a file of `easylabs-i18n` without the explanations (`[error.<code>]` and the
-/// lines up to the next section) of the codes that `own` explains itself.
+/// The text of a file of `easylabs-i18n` without the explanations (`[error.<code>]`, its sections
+/// for one system and the lines up to the next section) of the codes that `own` explains itself.
 ///
 /// Both files keep every section header at the start of a line and have no strings over
 /// several lines, so a section ends where the next line starts with `[`.
@@ -101,9 +101,11 @@ fn without_own_codes(i18n: &str, own: &str) -> String {
     kept
 }
 
-/// The code of a line `[error.<code>]`, the header of an explanation.
+/// The code of a line `[error.<code>]`, the header of an explanation, or
+/// `[error.<code>.<system>]`, that of its words for one system.
 fn explained_code(line: &str) -> Option<&str> {
-    line.trim_end().strip_prefix("[error.")?.strip_suffix(']')
+    let of = line.trim_end().strip_prefix("[error.")?.strip_suffix(']')?;
+    of.split('.').next()
 }
 
 #[cfg(test)]
@@ -113,6 +115,7 @@ mod tests {
     #[test]
     fn an_explanation_this_crate_writes_itself_replaces_the_one_of_i18n() {
         let i18n = "[app]\nname = \"x\"\n\n[error.EL-A-001]\nwhat = \"a\"\n# note\n\n\
+                    [error.EL-A-001.linux]\nwhat = \"c\"\n\n\
                     [error.EL-A-002]\nwhat = \"b\"\n";
         let own = "[error.EL-A-001]\nwhat = \"mine\"\n";
         assert_eq!(

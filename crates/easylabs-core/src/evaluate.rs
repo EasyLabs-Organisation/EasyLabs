@@ -302,8 +302,8 @@ pub enum EvaluationError {
 fn no_checkpoint_text(run: &str, step: &Option<u64>) -> String {
     match step {
         Some(step) => format!(
-            "the log of the run \"{run}\" records no checkpoint after step {step}; only a \
-             state the log records can be evaluated"
+            "the run \"{run}\" has no checkpoint after step {step}; only a state it saved can \
+             be evaluated"
         ),
         None => format!(
             "the run \"{run}\" has no checkpoint yet; it writes one every few steps and at \

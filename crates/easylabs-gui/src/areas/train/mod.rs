@@ -45,6 +45,7 @@ mod start;
 mod state;
 mod text;
 mod wanted;
+mod watch;
 mod words;
 
 pub use curve::CURVE_CAPACITY;

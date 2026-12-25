@@ -63,7 +63,9 @@ impl Why {
     pub(super) fn buttons(&self) -> Buttons {
         match self.code.as_str() {
             "EL-UPDATE-050" | "EL-UPDATE-051" | "EL-UPDATE-052" | "EL-UPDATE-055"
-            | "EL-UPDATE-056" | "EL-UPDATE-075" | "EL-UPDATE-082" => Buttons::News,
+            | "EL-UPDATE-056" | "EL-UPDATE-057" | "EL-UPDATE-075" | "EL-UPDATE-082" => {
+                Buttons::News
+            }
             "EL-UPDATE-060" | "EL-UPDATE-062" | "EL-UPDATE-063" => Buttons::Nothing,
             _ => Buttons::Retry,
         }
@@ -199,6 +201,10 @@ mod tests {
             // On a Mac: the page is the way for whoever cannot or does not want to move EasyLabs, or
             // allow it to replace itself.
             InstallError::NotInPlace,
+            InstallError::OtherAccount {
+                folder: String::new(),
+                command: String::new(),
+            },
             InstallError::NotAllowed { detail: detail() },
         ] {
             let why = Why::from(error.clone());

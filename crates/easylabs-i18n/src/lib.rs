@@ -26,7 +26,8 @@
 //!   [`Translator::text`], [`Translator::format`].
 //! - **Plural texts** (`steps`: "1 step", "2 steps"): [`Translator::plural`].
 //! - **Explanations of error codes**, each in three parts (what happened, why, what to do),
-//!   written for people who have never programmed: [`Translator::explain`].
+//!   written for people who have never programmed: [`Translator::explain`]. Where a reason or
+//!   a way out exists on one system only, the others have words of their own ([`System`]).
 //!
 //! # Gaps
 //!
@@ -49,6 +50,7 @@ mod language;
 pub mod number;
 mod plural;
 mod pseudo;
+mod system;
 mod template;
 mod texts;
 mod translator;
@@ -57,5 +59,6 @@ pub use error::I18nError;
 pub use explanation::Explanation;
 pub use language::{LANGUAGES, Language, language_tag};
 pub use pseudo::pseudo;
+pub use system::System;
 pub use texts::Texts;
 pub use translator::Translator;

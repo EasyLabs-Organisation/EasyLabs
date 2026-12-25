@@ -1,6 +1,6 @@
 # What works today, and what does not yet
 
-EasyLabs is in early development (version 0.1.0-alpha.1). File formats and commands may still change,
+EasyLabs is in early development (version 0.1.0-alpha.2). File formats and commands may still change,
 so keep copies of projects that matter to you. It is tested on Windows and on Linux (Ubuntu 24.04),
 both on x86_64. On Macs with an Apple chip it has only run on the computers of GitHub.
 
@@ -94,7 +94,8 @@ then shows what is new, and "Update now" downloads it and restarts EasyLabs.
   until you agree.
 
 Some things only the window can do: draw a model as a graph, say which of two variants is better,
-download from the library, accept what an agent proposes, start an update, and show the lessons.
+download from the library, delete the older checkpoints of a finished run, accept what an agent
+proposes, start an update, and show the lessons.
 
 ### Training
 
@@ -105,8 +106,8 @@ worker twenty times a second and ends it when it holds more memory than it may.
 
 The worker computes with [Burn](https://burn.dev) on the processor or on a graphics card through wgpu
 (on Windows through Vulkan only). Runs write an event log and checkpoints and can be resumed. While a
-run is going, Windows does not go to sleep by itself, though a laptop on battery still may; on Linux
-and macOS the settings of the computer decide.
+run is going, and while a model is checked, tried out or exported, Windows does not go to sleep by
+itself, though a laptop on battery still may; on Linux and macOS the settings of the computer decide.
 
 ### Agents
 
@@ -205,9 +206,10 @@ the window or with `run --on`.
   on it.
 - **Several seeds:** a group of runs that differ only in their seed runs on this computer only, not on
   another machine.
-- **Space for long runs:** a run keeps all of its checkpoints, and nothing says beforehand how much
-  space they will take. With two million parameters each one is about 24 MB. The recipe says how often
-  a run saves one, and deleting a run frees its space ([storage.md](storage.md#your-projects)).
+- **Space for long runs:** a run keeps all of its checkpoints while it computes, and nothing says
+  beforehand how much space they will take. With two million parameters each one is about 24 MB. The
+  recipe says how often a run saves one. Once a run is finished, you can delete its older checkpoints,
+  or the whole run ([storage.md](storage.md#your-projects)).
 - **Adapted models:** you cannot yet start a run from one that trained a small adapter (LoRA), and a
   model with a router cannot be adapted with preferred and rejected answers (DPO).
 - **Machines behind another machine:** a machine you can only reach through a jump host cannot compute

@@ -52,6 +52,11 @@ pub enum FailureDetail {
         /// The node the error happened at, if the worker knows it.
         node: Option<NodeId>,
     },
+    /// A folder of the person belongs to another account, and one command gives it back.
+    OtherAccount {
+        /// The command, for a terminal.
+        command: String,
+    },
     /// Anything else; the code and the message say what.
     Other,
 }
@@ -78,6 +83,28 @@ impl CoreFailure {
             message: message.into(),
             detail: Box::new(FailureDetail::Worker { node }),
             cause: None,
+        }
+    }
+
+    /// The same failure about a folder that belongs to another account, which `command` gives back
+    /// to the person.
+    #[must_use]
+    pub fn of_another_account(self, command: impl Into<String>) -> Self {
+        let command = command.into();
+        Self {
+            detail: Box::new(FailureDetail::OtherAccount { command }),
+            ..self
+        }
+    }
+
+    /// The values the explanation of the code asks for, by name, as far as they do not come from the
+    /// typed error of another crate.
+    pub fn values(&self) -> Vec<(String, String)> {
+        match &*self.detail {
+            FailureDetail::OtherAccount { command } => {
+                vec![("command".to_owned(), command.clone())]
+            }
+            _ => Vec::new(),
         }
     }
 
@@ -160,6 +187,10 @@ typed_failure! {
 
 impl From<WbError> for CoreFailure {
     fn from(error: WbError) -> Self {
-        Self::other(error.code(), error.to_string())
+        let failure = Self::other(error.code(), error.to_string());
+        match error {
+            WbError::SettingsOfAnotherAccount { command } => failure.of_another_account(command),
+            _ => failure,
+        }
     }
 }

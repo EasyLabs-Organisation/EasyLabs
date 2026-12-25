@@ -104,6 +104,10 @@ fn all_of_a_release() -> Vec<InstallError> {
         InstallError::InTheWay { path: path() },
         InstallError::NewerForm,
         InstallError::NotInPlace,
+        InstallError::OtherAccount {
+            folder: path(),
+            command: detail(),
+        },
         InstallError::NotOurs,
         InstallError::OtherFile,
         InstallError::OtherRelease,

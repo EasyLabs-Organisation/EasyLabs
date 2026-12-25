@@ -2,8 +2,11 @@
 
 use crate::run;
 use easylabs_caps::is_kept_awake;
-use easylabs_core::protocol::{
-    EvaluateCheckpoint, EvaluateJob, Request, TrainJob, WorkerMessage, decode_line,
+use easylabs_core::{
+    TryOutSettings,
+    protocol::{
+        EvaluateCheckpoint, EvaluateJob, Request, TrainJob, TryOutJob, WorkerMessage, decode_line,
+    },
 };
 use easylabs_ir::{
     DatasetManifest, Event, Graph, Hardware, JsonFile, Language, Recipe, SCHEMA_VERSION,
@@ -20,7 +23,7 @@ use std::{
     },
 };
 
-/// Whether a run or an evaluation keeps the computer awake on this system.
+/// Whether a run, an evaluation or an answer keeps the computer awake on this system.
 const AWAKE: bool = cfg!(windows);
 
 /// A project of its own for one test, removed when the test ends in any way.
@@ -202,12 +205,9 @@ fn a_run_keeps_the_computer_awake_until_it_ends_in_any_way() {
     );
 }
 
-#[test]
-fn an_evaluation_keeps_the_computer_awake_until_it_ends() {
-    let project = Project::new();
-    let job = project.two_steps();
-    let dataset = fs::read(project.0.join("runs/r1/dataset.json")).unwrap();
-    let checkpoint = train(job.clone())
+/// Computes `job` and returns the checkpoint of its last step.
+fn trained(job: &TrainJob) -> EvaluateCheckpoint {
+    train(job.clone())
         .into_iter()
         .find_map(|line| match line {
             WorkerMessage::Event {
@@ -220,7 +220,15 @@ fn an_evaluation_keeps_the_computer_awake_until_it_ends() {
             }),
             _ => None,
         })
-        .unwrap();
+        .unwrap()
+}
+
+#[test]
+fn an_evaluation_keeps_the_computer_awake_until_it_ends() {
+    let project = Project::new();
+    let job = project.two_steps();
+    let dataset = fs::read(project.0.join("runs/r1/dataset.json")).unwrap();
+    let checkpoint = trained(&job);
     let request = Request::Evaluate {
         schema_version: SCHEMA_VERSION,
         job: EvaluateJob {
@@ -240,6 +248,49 @@ fn an_evaluation_keeps_the_computer_awake_until_it_ends() {
     assert!(
         matches!(evaluated.last(), Some(WorkerMessage::Evaluated { .. })),
         "{evaluated:?}"
+    );
+}
+
+#[test]
+fn trying_a_model_out_keeps_the_computer_awake_until_it_ends_in_any_way() {
+    let project = Project::new();
+    let job = project.two_steps();
+    let checkpoint = trained(&job);
+    let order = TryOutJob {
+        project: job.project,
+        run_folder: job.run_folder,
+        run_id: job.run_id,
+        recipe_sha256: job.recipe_sha256,
+        graph_sha256: job.graph_sha256,
+        blocks: job.blocks,
+        limits: job.limits,
+        checkpoint,
+        ids: vec![72, 105],
+        classes: false,
+        settings: TryOutSettings {
+            length: 3,
+            ..TryOutSettings::default()
+        },
+    };
+    let ask = |job| {
+        let request = Request::TryOut {
+            schema_version: SCHEMA_VERSION,
+            job,
+        };
+        answer(&request, AWAKE)
+    };
+    let answered = ask(order.clone());
+    assert!(
+        matches!(answered.last(), Some(WorkerMessage::TriedOut { .. })),
+        "{answered:?}"
+    );
+    let failed = ask(TryOutJob {
+        recipe_sha256: "0".repeat(64),
+        ..order
+    });
+    assert!(
+        matches!(failed.as_slice(), [WorkerMessage::Failure { .. }]),
+        "{failed:?}"
     );
 }
 

@@ -1,13 +1,16 @@
 //! A run is removed through the window's side of the core: everything it holds goes and nothing
 //! else, the window hears what keeps it, and opening the project clears away what a removal left
-//! that was ended in between.
+//! that was ended in between. Of a finished run the older checkpoints can go alone.
 
 mod common;
 
 use common::{Scratch, follow, live, new_project};
 use easylabs_core::RunOptions;
+use easylabs_ir::Event;
 use easylabs_live::LiveCore;
-use easylabs_workbench::{Core, ProjectInfo, RunId, RunUse, TaskContext, WbError};
+use easylabs_workbench::{
+    Core, JobEnd, ProjectInfo, RunId, RunUse, SpareCheckpoints, TaskContext, WbError,
+};
 use std::{fs, path::Path};
 
 /// The folder of the run `name` of `project` with `files`, each of ten bytes.
@@ -42,16 +45,20 @@ fn stopped_run(core: &LiveCore, project: &ProjectInfo) -> RunId {
     };
     let ticket = core.start_run_with(project, &recipe, options).unwrap();
     follow(&ticket.feed, |_| {});
-    let folder = project.folder.join("runs").join(ticket.run.as_str());
+    let_go(project, &ticket.run);
+    ticket.run
+}
+
+/// Waits until the job of `run` lets go of it: it says that it ended a moment before.
+fn let_go(project: &ProjectInfo, run: &RunId) {
+    let folder = project.folder.join("runs").join(run.as_str());
     let lock = fs::OpenOptions::new()
         .read(true)
         .write(true)
         .open(folder.join("run.lock"))
         .unwrap();
-    // The job says that it ended a moment before it lets go of the run.
     lock.lock().unwrap();
     lock.unlock().unwrap();
-    ticket.run
 }
 
 #[test]
@@ -78,6 +85,54 @@ fn a_run_goes_with_everything_it_holds_and_the_project_stays() {
 
     let gone = core.remove_run(&project, &first, task).unwrap_err();
     assert_eq!(gone.code, "EL-CORE-006", "{gone:?}");
+}
+
+#[test]
+fn a_finished_run_goes_on_telling_everything_without_its_older_checkpoints() {
+    let scratch = Scratch::new("run-space");
+    let core = live(&scratch.path("home"));
+    let project = new_project(&core, &scratch.path("lab"));
+    let task = &TaskContext::detached();
+    let opened = core.core().open_project(&project.folder).unwrap();
+    let recipe = core.core().load_recipe(&opened, "recipes/default.json");
+    let mut recipe = recipe.unwrap();
+    (recipe.steps, recipe.checkpoint_every) = (4, 2);
+    let ticket = core.start_run(&project, &recipe, false).unwrap();
+    assert_eq!(follow(&ticket.feed, |_| {}).1, JobEnd::Finished);
+    let run = ticket.run;
+    let_go(&project, &run);
+    let runs = project.folder.join("runs");
+    let folder = runs.join(run.as_str()).join("checkpoints/part1");
+    let (older, last) = ("step2.safetensors", "step4.safetensors");
+    assert_eq!(names_in(&folder), [older, last]);
+    let bytes = fs::metadata(folder.join(older)).unwrap().len();
+    let listed = core.runs(&project).unwrap();
+
+    let expected = SpareCheckpoints {
+        bytes,
+        files: vec![format!("runs/{run}/checkpoints/part1/{older}")],
+        all: 2,
+        begun_with: Vec::new(),
+    };
+    let spare = core.spare_checkpoints(&project, &run, None, task).unwrap();
+    assert_eq!(spare, expected);
+    // The recipe on screen may begin with it, and no file says so.
+    let needed = core.spare_checkpoints(&project, &run, Some(2), task);
+    let needed = needed.unwrap();
+    assert_eq!((needed.files, needed.begun_with), (Vec::new(), vec![2]));
+    let removal = core.remove_spare_checkpoints(&project, &run, &spare.files, task);
+    let removal = removal.unwrap();
+    assert_eq!((removal.bytes, removal.left), (bytes, Vec::new()));
+    assert_eq!(names_in(&folder), [last]);
+    assert_eq!(core.runs(&project).unwrap(), listed);
+    let mut steps = Vec::new();
+    let mut take = |event: &Event| {
+        if let Event::Checkpoint { step, .. } = event {
+            steps.push(*step);
+        }
+    };
+    core.run_events(&project, &run, task, &mut take).unwrap();
+    assert_eq!(steps, [4]);
 }
 
 #[test]

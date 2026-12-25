@@ -139,6 +139,7 @@ pub fn places_of(failure: &CoreFailure) -> Vec<Place> {
         FailureDetail::Format(error) => format_places(error),
         FailureDetail::Event(_) => vec![Place::Job],
         FailureDetail::Worker { node: Some(node) } => vec![Place::Node(node.clone())],
+        FailureDetail::OtherAccount { .. } => vec![Place::Settings],
         FailureDetail::Worker { node: None } | FailureDetail::Other => {
             vec![place_by_code(&failure.code)]
         }

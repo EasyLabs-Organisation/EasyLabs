@@ -36,6 +36,22 @@ impl FakeCore {
         Ok(())
     }
 
+    /// Whether a dataset with a damaged description is called `name`.
+    pub(super) fn is_damaged(&self, name: &str) -> bool {
+        let planned = self.planned();
+        let mut damaged = planned.unusable.damaged.iter();
+        damaged.any(|dataset| dataset.name == name)
+    }
+
+    /// Forgets the dataset with a damaged description called `name`; `false` if there is none.
+    pub(super) fn drop_damaged(&self, name: &str) -> bool {
+        let mut planned = self.planned();
+        let damaged = &mut planned.unusable.damaged;
+        let before = damaged.len();
+        damaged.retain(|dataset| dataset.name != name);
+        damaged.len() < before
+    }
+
     /// Forgets the stopped step on text called `name`; `false` if there is none.
     pub(super) fn drop_unfinished(&self, name: &str) -> bool {
         let mut planned = self.planned();

@@ -6,7 +6,8 @@ use easylabs_graph_model::{EditError, PortAddr};
 use easylabs_i18n::Language;
 use easylabs_ir::{DeviceChoice, GraphError};
 use easylabs_workbench::{
-    CoreFailure, FixAction, Presentation, RunId, SettingsPage, present, present_edit_error,
+    CoreFailure, FixAction, Place, Presentation, RunId, SettingsPage, WbError, place_of, present,
+    present_edit_error,
 };
 use std::path::PathBuf;
 
@@ -222,6 +223,30 @@ fn answers_the_gateway_gives_itself_are_explained_from_their_code() {
                 assert_whole(&text, code);
             }
         }
+    }
+}
+
+/// Nobody guesses that a folder belongs to the administrator since EasyLabs was started with `sudo`
+/// once. The person reads it, with the one command that helps at the end of the text.
+#[test]
+fn a_folder_of_another_account_is_explained_with_the_command_that_gives_it_back() {
+    let command = "sudo chown -R \"$USER\" \"$HOME/.local/share/EasyLabs\"";
+    let failure = CoreFailure::from(WbError::SettingsOfAnotherAccount {
+        command: command.to_owned(),
+    });
+    assert_eq!(failure.code, "EL-WB-031");
+    assert!(failure.message.ends_with(command), "{failure}");
+    assert_eq!(
+        failure.values(),
+        [("command".to_owned(), command.to_owned())]
+    );
+    assert_eq!(place_of(&failure), Place::Settings);
+    let presentation = present(&failure);
+    for language in BOTH {
+        let [what, why, fix] = parts(&presentation, language);
+        assert_whole(&what, "what");
+        assert!(why.contains("sudo"), "{language:?}: {why}");
+        assert!(fix.ends_with(command), "{language:?}: {fix}");
     }
 }
 

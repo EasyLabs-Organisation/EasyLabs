@@ -54,12 +54,12 @@ use easylabs_workbench::{
     MediaCheckInfo, MediaChoice, MediaDatasets, MediaDescription, MediaFolder, MediaImportInfo,
     ModelInfo, ModelOffer, NewBlock, NewFolder, NewProject, NoProject, OldProject, OldProjectTaken,
     PreferenceInfo, ProjectInfo, RecipeCheck, RunDetail, RunId, RunLog, RunRemoval, RunSummary,
-    RunUse, SeedGroupId, SeedGroupInfo, SeedGroupRun, SentFile, StartChoice, TaskContext,
-    TemplateInfo, TryOutModel, TryOutRequest, UnusableDatasets, VariantDifference, VariantInfo,
-    WbError,
+    RunUse, SeedGroupId, SeedGroupInfo, SeedGroupRun, SentFile, SpareCheckpoints, StartChoice,
+    TaskContext, TemplateInfo, TryOutModel, TryOutRequest, UnusableDatasets, VariantDifference,
+    VariantInfo, WbError,
 };
 use std::{
-    collections::BTreeSet,
+    collections::{BTreeMap, BTreeSet},
     path::{Path, PathBuf},
     sync::Arc,
     time::Duration,
@@ -181,16 +181,22 @@ impl LiveCore {
             .map_err(|error| unless_cancelled(task, self.fail_outside(&error, folder)))
     }
 
-    /// The runs of the opened project; stops between two runs when `cancelled` says yes.
+    /// The runs of the opened project, or only those `among` them; stops between two runs when
+    /// `cancelled` says yes.
     fn runs_of(
         &self,
         opened: &Project,
+        among: Option<&BTreeSet<RunId>>,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Vec<RunSummary>, CoreFailure> {
-        let runs = self
-            .core
-            .runs_until(opened, cancelled)
-            .map_err(|error| self.fail(&error, &opened.folder))?;
+        let runs = match among {
+            None => self.core.runs_until(opened, cancelled),
+            Some(among) => {
+                let names = among.iter().map(RunId::to_string).collect();
+                self.core.runs_among(opened, &names, cancelled)
+            }
+        };
+        let runs = runs.map_err(|error| self.fail(&error, &opened.folder))?;
         let shown = self.inside(&opened.folder);
         let mut summaries = Vec::with_capacity(runs.len());
         for run in &runs {
@@ -204,6 +210,21 @@ impl LiveCore {
             summaries.push(run_summary(run, graph, seed, &shown));
         }
         Ok(summaries)
+    }
+
+    /// The runs of `project` as [`Self::runs_of`] lists them, for a task that can be cancelled.
+    fn runs_until_cancelled(
+        &self,
+        project: &ProjectInfo,
+        among: Option<&BTreeSet<RunId>>,
+        task: &TaskContext,
+    ) -> Result<Vec<RunSummary>, CoreFailure> {
+        let opened = self.open_for(&project.folder, task)?;
+        let runs = self.runs_of(&opened, among, &|| task.is_cancelled());
+        if task.is_cancelled() {
+            return Err(WbError::Cancelled.into());
+        }
+        runs
     }
 
     /// Everything about the run `run` of the opened project: what its log says, read as it
@@ -520,7 +541,7 @@ impl Core for LiveCore {
     }
 
     fn runs(&self, project: &ProjectInfo) -> Result<Vec<RunSummary>, CoreFailure> {
-        self.runs_of(&self.open(&project.folder)?, &|| false)
+        self.runs_of(&self.open(&project.folder)?, None, &|| false)
     }
 
     fn run_detail(&self, project: &ProjectInfo, run: &RunId) -> Result<RunDetail, CoreFailure> {
@@ -532,12 +553,26 @@ impl Core for LiveCore {
         project: &ProjectInfo,
         task: &TaskContext,
     ) -> Result<Vec<RunSummary>, CoreFailure> {
-        let opened = self.open_for(&project.folder, task)?;
-        let runs = self.runs_of(&opened, &|| task.is_cancelled());
-        if task.is_cancelled() {
-            return Err(WbError::Cancelled.into());
-        }
-        runs
+        self.runs_until_cancelled(project, None, task)
+    }
+
+    fn runs_among(
+        &self,
+        project: &ProjectInfo,
+        among: &BTreeSet<RunId>,
+        task: &TaskContext,
+    ) -> Result<Vec<RunSummary>, CoreFailure> {
+        self.runs_until_cancelled(project, Some(among), task)
+    }
+
+    fn run_marks(&self, project: &ProjectInfo) -> Result<BTreeMap<RunId, String>, CoreFailure> {
+        let opened = self.open(&project.folder)?;
+        let marks = self
+            .core
+            .run_marks(&opened)
+            .map_err(|error| self.fail(&error, &opened.folder))?;
+        let marks = marks.into_iter();
+        Ok(marks.map(|(run, mark)| (RunId::new(run), mark)).collect())
     }
 
     fn run_detail_for(
@@ -902,6 +937,26 @@ impl Core for LiveCore {
         task: &TaskContext,
     ) -> Result<RunRemoval, CoreFailure> {
         self.drop_run(project, run, task)
+    }
+
+    fn spare_checkpoints(
+        &self,
+        project: &ProjectInfo,
+        run: &RunId,
+        needed: Option<u64>,
+        task: &TaskContext,
+    ) -> Result<SpareCheckpoints, CoreFailure> {
+        self.spare_of_run(project, run, needed, task)
+    }
+
+    fn remove_spare_checkpoints(
+        &self,
+        project: &ProjectInfo,
+        run: &RunId,
+        files: &[String],
+        task: &TaskContext,
+    ) -> Result<RunRemoval, CoreFailure> {
+        self.drop_spare_of_run(project, run, files, task)
     }
 
     fn media_datasets(

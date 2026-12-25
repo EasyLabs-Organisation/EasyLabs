@@ -5,7 +5,7 @@
 //! area Train.
 
 use super::{
-    Command, DeviceItem, Library,
+    Command, DeviceItem, Library, ViewState,
     machine_reasons::{
         device_name, part_name, reason_text, undetermined_text, usability_word, with_route,
     },
@@ -21,7 +21,7 @@ use easylabs_devices::{
     Usability, Verdict,
 };
 use easylabs_egui_kit::page::fold_header;
-use easylabs_egui_kit::{Sign, progress_row, status_line, theme};
+use easylabs_egui_kit::{Sign, focus, progress_row, status_line, theme};
 use egui::{ScrollArea, Ui};
 
 /// An amount of memory, or "unknown". Experts see where it comes from, too.
@@ -79,10 +79,13 @@ pub(crate) fn list(
         if progress_row(ui, &label, None, true)
             && let Some(running) = running
         {
+            if focus::by_keyboard(ui.ctx()) {
+                library.view.detect_pressed = ui.memory(|memory| memory.focused());
+            }
             commands.push(Command::Cancel(running.handle.id()));
         }
     } else if !known {
-        detect_again(ui, words, commands);
+        detect_again(ui, &mut library.view, words, commands);
     }
     if let Some(failure) = &library.machine_failure {
         widgets::failure_card(ui, words, words.t("machine.failed"), failure);
@@ -107,7 +110,7 @@ pub(crate) fn list(
     undetermined_part(ui, &machine, words, expert);
     probes_part(ui, &machine, words, expert);
     if known {
-        detect_again(ui, words, commands);
+        detect_again(ui, &mut library.view, words, commands);
     }
     settings_fold(ui, library, words, commands, expert);
 }
@@ -165,9 +168,18 @@ fn shown_device(library: &Library, machine: &Machine) -> DeviceItem {
     }
 }
 
-/// The button that detects the computer again.
-fn detect_again(ui: &mut Ui, words: &Words<'_>, commands: &mut Vec<Command>) {
-    if ui.button(words.t("machine.detect_again")).clicked() {
+/// The button that detects the computer again. It is gone while that goes on; whoever pressed it
+/// with the keyboard has the keyboard there again afterwards, unless they went on elsewhere.
+fn detect_again(ui: &mut Ui, view: &mut ViewState, words: &Words<'_>, commands: &mut Vec<Command>) {
+    let button = ui.button(words.t("machine.detect_again"));
+    if let Some(pressed) = view.detect_pressed.take() {
+        let now = ui.memory(|memory| memory.focused());
+        if focus::by_keyboard(ui.ctx()) && now.is_none_or(|id| id == pressed) {
+            button.request_focus();
+        }
+    }
+    if button.clicked() {
+        view.detect_pressed = button.has_focus().then_some(button.id);
         commands.push(Command::Detect);
     }
 }

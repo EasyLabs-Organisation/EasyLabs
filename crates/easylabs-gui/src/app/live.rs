@@ -13,7 +13,9 @@ use crate::saving::{Event, Look, Pending, RunQuestion, UnsavedState};
 use crate::{RunInProject, UiTexts};
 use easylabs_core::TakeOver;
 use easylabs_live::TIMES;
-use easylabs_workbench::{ActionFacts, Area, Dialog, JobId, Msg, RunSummary, TaskHandle, TaskPoll};
+use easylabs_workbench::{
+    ActionFacts, Area, Dialog, JobId, Msg, ProjectInfo, RunSummary, TaskHandle, TaskPoll,
+};
 use egui::ViewportCommand;
 use std::path::PathBuf;
 use std::sync::Arc;
@@ -176,11 +178,7 @@ impl App {
         of_an_area
             .or(closing.then_some(RunQuestion::BeforeClosing))
             .or(leaving.then_some(RunQuestion::BeforeLeavingProject))
-            .or(self
-                .ui
-                .removal
-                .is_on_screen()
-                .then_some(RunQuestion::RemoveRuns))
+            .or(self.ui.removal.question())
     }
 
     /// The run that does not stay with its area when the open project closes.
@@ -189,6 +187,21 @@ impl App {
         self.areas
             .iter()
             .find_map(|view| view.run_in_project(&self.texts))
+    }
+
+    /// Whether `opened` is the open project and a run goes on in it: taken anew, it would only stop
+    /// that run.
+    pub(super) fn is_open_with_a_run(&self, opened: &ProjectInfo) -> bool {
+        let open = self.state.project.as_ref();
+        open.is_some_and(|open| open.info.folder == opened.folder)
+            && self.run_in_project().is_some()
+    }
+
+    /// Says that `project` is open already, with its run.
+    pub(super) fn say_it_is_open(&mut self, project: &ProjectInfo) {
+        let args = [("name", project.file.name.as_str())];
+        let text = self.texts.format("notice.project_is_open", &args);
+        self.announce(text);
     }
 
     /// Leaves the open project as `next` says; `next` closes it or shows another one. A run that

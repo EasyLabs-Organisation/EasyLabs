@@ -57,8 +57,8 @@ pub enum ExportError {
     /// The run has no checkpoint yet, so there is nothing to export.
     #[error("the run has no checkpoint yet, so there is no state of the model to export")]
     NoCheckpoint,
-    /// The log of the run records no checkpoint after this step.
-    #[error("the log of the run records no checkpoint after step {step}")]
+    /// The run has no checkpoint after this step: it saved none there, or that one was deleted.
+    #[error("the run has no checkpoint after step {step}")]
     NoCheckpointAt {
         /// The step that was asked for.
         step: u64,

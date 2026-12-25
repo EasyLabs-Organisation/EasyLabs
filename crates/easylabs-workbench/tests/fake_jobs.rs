@@ -8,6 +8,7 @@ use easylabs_ir::{Event, RunStatus, SafetyProfile};
 use easylabs_workbench::{
     Core, FailureDetail, FakeCore, JobEnd, JobMessage, ManualClock, RunId, RunState, TaskContext,
 };
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 #[test]
@@ -37,6 +38,41 @@ fn a_job_feed_wakes_on_every_message_and_closes_when_the_sender_is_gone() {
         !sender.send(started(0)),
         "a feed that is gone receives nothing"
     );
+}
+
+/// As with the files of a real run: with every event, and with the end of its job.
+#[test]
+fn the_mark_of_a_run_moves_with_what_happens_to_it() {
+    let clock = Arc::new(ManualClock::new(1_000));
+    let core = fake(&clock);
+    let project = core
+        .create_project(&new_project("p"), &TaskContext::detached())
+        .unwrap();
+    assert!(core.run_marks(&project).unwrap().is_empty());
+    let ticket = core.start_run(&project, &recipe(), false).unwrap();
+    let mark = || core.run_marks(&project).unwrap()[&ticket.run].clone();
+    let made = mark();
+    assert_eq!(mark(), made);
+    core.pump();
+    let began = mark();
+    assert_ne!(began, made);
+    clock.advance(1_150);
+    core.pump();
+    assert_ne!(mark(), began);
+}
+
+/// Without a way of its own a core reads every run, and tells only of those that were asked for.
+#[test]
+fn only_the_runs_asked_for_are_told_of() {
+    let clock = Arc::new(ManualClock::new(1_000));
+    let core = fake(&clock);
+    let task = &TaskContext::detached();
+    let project = core.create_project(&new_project("p"), task).unwrap();
+    let start = || core.start_run(&project, &recipe(), false).unwrap().run;
+    let (_, second) = (start(), start());
+    let among = BTreeSet::from([second.clone(), RunId::new("run-gone")]);
+    let told = core.runs_among(&project, &among, task).unwrap();
+    assert!(told.iter().map(|run| &run.run).eq([&second]), "{told:?}");
 }
 
 #[test]

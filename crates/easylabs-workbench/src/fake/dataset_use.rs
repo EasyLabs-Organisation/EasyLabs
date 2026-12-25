@@ -18,7 +18,7 @@ impl FakeCore {
             .datasets
             .iter()
             .any(|known| known.manifest.name == dataset);
-        if !known {
+        if !known && !self.is_damaged(dataset) {
             return Err(not_found("dataset", dataset));
         }
         Ok(self.planned().dataset_use.clone())
@@ -36,6 +36,10 @@ impl FakeCore {
         if let Some(run) = used.running.first() {
             let message = format!("the run \"{run}\" computes with the dataset \"{dataset}\" now");
             return Err(CoreFailure::other("EL-CORE-030", message));
+        }
+        // One whose description is damaged: only that counts here.
+        if self.drop_damaged(dataset) {
+            return Ok(1);
         }
         let mut state = self.lock();
         let datasets = &mut state.project_mut(&project.folder)?.datasets;

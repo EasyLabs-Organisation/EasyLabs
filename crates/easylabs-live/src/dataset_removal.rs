@@ -26,8 +26,9 @@ impl LiveCore {
         })
     }
 
-    /// Removes a dataset of text. Once it began, a removal is not stopped: what it did would
-    /// have happened.
+    /// Removes a dataset of text, also one whose description is damaged: the window asks about
+    /// such a one in words of its own. Once it began, a removal is not stopped: what it did
+    /// would have happened.
     pub(crate) fn drop_dataset(
         &self,
         project: &ProjectInfo,
@@ -36,7 +37,7 @@ impl LiveCore {
     ) -> Result<u64, CoreFailure> {
         let opened = self.open_for(&project.folder, task)?;
         self.core
-            .remove_dataset(&opened, dataset)
+            .remove_dataset_or_damaged(&opened, dataset)
             .map(|removal| removal.files)
             .map_err(|error| dataset_failure(&error, &self.inside(&opened.folder)))
     }

@@ -24,10 +24,11 @@
 //! never replaces a file. Each call into the engine is guarded: a panic becomes a failure with
 //! a code instead of a crash.
 //!
-//! While it trains or evaluates, the worker keeps the computer from going to sleep
-//! ([`KeepAwake`]). Such a wish belongs to a thread, so the one that computes makes it: it ends
-//! with the order, however that ends, and with the process if the core ends the worker. A run
-//! that another machine computes has no worker here and lets this computer sleep.
+//! While it trains, evaluates or tries a model out, the worker keeps the computer from going to
+//! sleep ([`KeepAwake`]). Such a wish belongs to a thread, so the one that computes makes it: it
+//! ends with the order, however that ends, and with the process if the core ends the worker. For an
+//! export, of which merging is only one step, the core does it. A run that another machine computes
+//! has no worker here and lets this computer sleep.
 //!
 //! On another machine the program is also what starts a run, keeps it going without a
 //! connection, tells how far it is and stops it: see [`remote`].
@@ -177,6 +178,7 @@ where
             evaluate::run(&job, &mut output)
         }
         Request::TryOut { job, .. } => {
+            let _awake = KeepAwake::begin();
             let cancel = channel::watch_input(reader);
             try_out::run(&job, &cancel, &mut output)
         }

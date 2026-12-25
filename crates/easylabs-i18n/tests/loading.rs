@@ -1,6 +1,6 @@
 //! Loading refuses texts that are not complete, consistent or well formed.
 
-use easylabs_i18n::{I18nError, Language, Texts};
+use easylabs_i18n::{I18nError, Language, System, Texts};
 
 const BASE: &str = r#"
 [error_unknown]
@@ -132,6 +132,53 @@ fn an_explanation_needs_what_why_and_fix_and_nothing_else() {
         let error = load(broken, broken).unwrap_err();
         assert_eq!(error.code(), "EL-I18N-002", "{broken}");
     }
+}
+
+#[test]
+fn a_section_for_one_system_replaces_the_parts_it_holds() {
+    let general = "[error.EL-IR-108]\nwhat = \"w\"\nwhy = \"y {node}\"\nfix = \"f\"\n";
+    let source = format!(
+        "{general}[error.EL-IR-108.linux]\nfix = \"f on Linux, {{node}}\"\n\
+         [error.EL-IR-108.macos]\nwhy = \"y on a Mac\"\nfix = \"f on a Mac\"\n"
+    );
+    let texts = load(&source, &source).unwrap();
+    let german = texts.translator(Language::De);
+    for (system, why, fix) in [
+        (System::Windows, "y a", "f"),
+        (System::Linux, "y a", "f on Linux, a"),
+        (System::MacOs, "y on a Mac", "f on a Mac"),
+    ] {
+        let said = german.explain_on(system, "EL-IR-108", &[("node", "a")]);
+        assert_eq!((&*said.what, &*said.why, &*said.fix), ("w", why, fix));
+    }
+    let here = german.explain_on(System::here(), "EL-IR-108", &[("node", "a")]);
+    assert_eq!(german.explain("EL-IR-108", &[("node", "a")]), here);
+    // The two languages have the same sections with the same placeholders.
+    let error = load(&source, general).unwrap_err();
+    assert!(
+        matches!(error, I18nError::MissingEntry { ref key, .. } if key == "error.EL-IR-108.linux.fix"),
+        "{error:?}"
+    );
+}
+
+#[test]
+fn a_section_for_one_system_holds_parts_of_the_explanation_only() {
+    let general = "[error.EL-IR-108]\nwhat = \"w\"\nwhy = \"y\"\nfix = \"f\"\n";
+    for broken in [
+        "[error.EL-IR-108.linux]\n",
+        "[error.EL-IR-108.linux]\nnote = \"n\"\n",
+        "[error.EL-IR-108.linux]\nfix = \"\"\n",
+        // The general text is the one for Windows.
+        "[error.EL-IR-108.windows]\nfix = \"f\"\n",
+        "[error.EL-IR-108.amiga]\nfix = \"f\"\n",
+    ] {
+        let source = format!("{general}{broken}");
+        let error = load(&source, &source).unwrap_err();
+        assert_eq!(error.code(), "EL-I18N-002", "{broken}");
+    }
+    let unknown = format!("{BASE}[error_unknown.linux]\nfix = \"f\"\n");
+    let error = Texts::from_sources(&unknown, &unknown).unwrap_err();
+    assert_eq!(error.code(), "EL-I18N-002");
 }
 
 #[test]

@@ -8,8 +8,8 @@ use common::press;
 use easylabs_egui_kit::testing::region_rect;
 use easylabs_gui::areas::RunPhase;
 use easylabs_i18n::Language;
-use easylabs_ir::{DeviceChoice, Event, SafetyProfile};
-use easylabs_workbench::{Area, CoreFailure, CoreMethod, JobEnd, JobMessage};
+use easylabs_ir::{DeviceChoice, Event, SafetyProfile, StartWeights};
+use easylabs_workbench::{Area, CoreFailure, CoreMethod, JobEnd, JobMessage, RunId};
 use egui::accesskit::{Role, Toggled};
 use egui::{Key, Modifiers, Shape, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
@@ -159,7 +159,8 @@ fn the_header_keeps_its_rows_and_its_areas_when_a_run_starts_and_when_it_ends() 
         let mut lab = lab("train-header-rows", setup, standard);
         let places = |lab: &mut Lab| {
             [
-                800.0, 1000.0, 1100.0, 1180.0, 1200.0, 1280.0, 1366.0, 1536.0,
+                480.0, 560.0, 640.0, 700.0, 800.0, 1000.0, 1100.0, 1180.0, 1200.0, 1280.0, 1366.0,
+                1536.0,
             ]
             .map(|width| {
                 lab.harness.set_size(vec2(width, 800.0));
@@ -1278,4 +1279,217 @@ fn a_cancelled_read_of_the_runs_does_not_say_that_a_paused_run_is_lost() {
     assert!(!lab.shows("This run cannot go on."));
     lab.click("Refresh");
     lab.expect("Goes on from the checkpoint at step 2.");
+}
+
+/// The command line computes runs of the project too. They are in the list once the person comes
+/// back to the window. While they stay nobody looks, and where nothing happened the list is not
+/// read.
+#[test]
+fn a_run_of_another_program_is_in_the_list_when_the_person_comes_back() {
+    let (entry, log) = interrupted("run-old", 5);
+    let mut lab = lab("train-other-back", Setup::default(), move |core, recipe| {
+        standard(core, recipe).with_run(entry, log, Some(10))
+    });
+    let read = lab.calls().lists_read;
+    lab.while_away(|_| {});
+    assert_eq!(lab.calls().lists_read, read, "nothing happened");
+
+    let looks = lab.calls().looks;
+    let (entry, log) = interrupted("run-theirs", 7);
+    lab.source.made_elsewhere(entry, log, Some(20));
+    lab.harness.run_steps(5);
+    common::wait_until_idle(&mut lab.harness);
+    assert_eq!(lab.calls().looks, looks, "the person was here all the time");
+
+    lab.while_away(|_| {});
+    lab.expect("run-theirs · interrupted · step 7");
+    assert_eq!(lab.calls().lists_read, read + 1);
+    lab.expect("Run run-old: interrupted");
+    lab.expect("Step 5 of 10");
+}
+
+/// The first run of a project may come from the command line. Whoever opens the area then sees it
+/// as they would see one of their own.
+#[test]
+fn a_run_of_another_program_is_on_screen_when_the_area_opens() {
+    let mut lab = lab("train-other-first", Setup::default(), standard);
+    lab.expect("No run yet");
+    press(&mut lab.harness, Modifiers::CTRL, Key::Num1);
+    let (entry, log) = interrupted("run-theirs", 7);
+    lab.source.made_elsewhere(entry, log, Some(20));
+    press(&mut lab.harness, Modifiers::CTRL, Key::Num4);
+    lab.expect("run-theirs · interrupted · step 7");
+    lab.expect("Run run-theirs: interrupted");
+    lab.expect("Step 7 of 20");
+    assert!(!lab.shows("No run yet"));
+}
+
+/// The run on screen says what its line in the list says, also after another program went on with
+/// it, and it leaves the screen when that program deletes it.
+#[test]
+fn the_run_on_screen_follows_what_another_program_does_to_it() {
+    let (first, first_log) = interrupted("run-a", 5);
+    let (second, second_log) = interrupted("run-b", 8);
+    let mut lab = lab(
+        "train-other-goes-on",
+        Setup::default(),
+        move |core, recipe| {
+            standard(core, recipe)
+                .with_run(first, first_log, Some(10))
+                .with_run(second, second_log, Some(20))
+        },
+    );
+    expect_on_screen(&lab, "run-b", "Step 8 of 20");
+    lab.while_away(|source| {
+        let went_on = [started("run-b", 8), step(9, 0.5), checkpoint(9)];
+        source.went_on_elsewhere("run-b", &went_on);
+    });
+    lab.expect("run-b · interrupted · step 9");
+    expect_on_screen(&lab, "run-b", "Step 9 of 20");
+    assert_eq!(lab.times_read("run-a"), 0, "nothing happened to it");
+
+    lab.while_away(|source| source.deleted_elsewhere("run-b"));
+    assert!(!lab.shows("run-b · "));
+    expect_on_screen(&lab, "run-a", "Step 5 of 10");
+}
+
+/// The files of the run this window computes change with every step. That is no reason to read the
+/// list, and what another program did is found beside it.
+#[test]
+fn the_run_of_this_window_is_none_of_another_program() {
+    let mut lab = lab("train-other-own", Setup::default(), standard);
+    lab.click("Start training");
+    lab.send(0, vec![started("run-1", 0), step(1, 2.0)]);
+    let read = lab.calls().lists_read;
+    lab.send(0, vec![step(2, 1.5)]);
+    lab.while_away(|_| {});
+    assert_eq!(lab.calls().lists_read, read);
+
+    lab.while_away(|source| {
+        let (entry, log) = interrupted("run-theirs", 7);
+        source.made_elsewhere(entry, log, Some(20));
+    });
+    assert_eq!(lab.calls().lists_read, read + 1);
+    lab.expect("run-theirs · interrupted · step 7");
+    lab.expect("run-1 · running");
+    lab.expect("Run run-1: running");
+}
+
+/// To read the runs again takes a while where they are many or large. Whoever goes and comes back
+/// before that is done gets them all the same, and then also what happened since.
+#[test]
+fn the_runs_of_another_program_come_however_often_the_person_goes_meanwhile() {
+    let mut lab = lab("train-other-slow", Setup::default(), standard);
+    let source = Arc::clone(&lab.source);
+    let looks = move || source.calls.lock().unwrap().looks;
+    let before = looks();
+    let (entry, log) = interrupted("run-theirs", 7);
+    lab.source.made_elsewhere(entry, log, Some(20));
+    lab.source.hold_lists();
+    for _ in 0..3 {
+        lab.go_and_come_back(|_| {});
+        common::settle(&mut lab.harness, "the first look goes on", |app| {
+            app.running_tasks() == ["train.task.other_runs"] && looks() == before + 1
+        });
+    }
+    let (entry, log) = interrupted("run-theirs-too", 3);
+    lab.source.made_elsewhere(entry, log, Some(20));
+    lab.source.let_lists_go();
+    common::wait_until_idle(&mut lab.harness);
+    lab.expect("run-theirs · interrupted · step 7");
+    lab.expect("run-theirs-too · interrupted · step 3");
+    assert_eq!(looks(), before + 2, "one more, after the first one");
+}
+
+/// To read a run takes its time, because its last checkpoint is read whole. What another program
+/// did to one run is no reason to read the others.
+#[test]
+fn only_the_runs_another_program_worked_on_are_read_again() {
+    let mut lab = lab("train-other-few", Setup::default(), |core, recipe| {
+        let (first, first_log) = interrupted("run-a", 5);
+        let (last, last_log) = interrupted("run-c", 8);
+        standard(core, recipe)
+            .with_run(first, first_log, Some(10))
+            .with_run(last, last_log, Some(20))
+    });
+    lab.while_away(|source| {
+        source.went_on_elsewhere("run-c", &[step(9, 0.5)]);
+        let (entry, log) = interrupted("run-b", 3);
+        source.made_elsewhere(entry, log, Some(20));
+    });
+    let mut read = lab.calls().runs_read.clone();
+    read.sort();
+    assert_eq!(read, ["run-b", "run-c"].map(RunId::new));
+    // The newest one stands on top, as in a list that was read whole.
+    let tops = [
+        "run-c · interrupted · step 9",
+        "run-b · interrupted · step 3",
+        "run-a · interrupted · step 5",
+    ]
+    .map(|line| lab.harness.get_by_label_contains(line).rect().top());
+    assert!(tops.is_sorted(), "{tops:?}");
+}
+
+/// The files of a run that another program computes change with every step. What a run can start
+/// from, the groups with several seeds and whether the recipe fits depend on all runs and take
+/// long to look up, so that is done again only once a run came, went or ended.
+#[test]
+fn a_step_of_another_program_is_no_reason_to_look_up_everything_again() {
+    let mut lab = lab("train-other-step", Setup::default(), |core, mut recipe| {
+        recipe.start = Some(StartWeights::Run {
+            run: "run-old".to_owned(),
+            step: None,
+        });
+        let (old, old_log) = interrupted("run-old", 5);
+        let (mut entry, log) = interrupted("run-theirs", 7);
+        entry.phase = RunPhase::Running;
+        entry.resumable = false;
+        standard(core, recipe)
+            .with_run(old, old_log, Some(10))
+            .with_run(entry, log, Some(20))
+    });
+    let looked_up = |lab: &Lab| {
+        [
+            CoreMethod::StartChoices,
+            CoreMethod::SeedGroups,
+            CoreMethod::CheckRecipe,
+        ]
+        .map(|method| lab.source.core.calls(method))
+    };
+    let before = looked_up(&lab);
+    assert!(before.iter().all(|times| *times > 0), "{before:?}");
+    lab.while_away(|source| source.went_on_elsewhere("run-theirs", &[step(8, 0.9)]));
+    lab.expect("run-theirs · running · step 8");
+    assert_eq!(looked_up(&lab), before, "it made a step");
+
+    let end = JobMessage::Event(Event::Finished {
+        step: 20,
+        loss: 0.5,
+    });
+    lab.while_away(|source| source.went_on_elsewhere("run-theirs", &[end]));
+    lab.expect("run-theirs · finished · step 20");
+    let once_more = before.map(|times| times + 1);
+    assert_eq!(looked_up(&lab), once_more, "it ended");
+}
+
+/// Another window can free the space of a finished run. Nothing else changes about the run, and
+/// still nobody is offered the checkpoints that went.
+#[test]
+fn checkpoints_another_window_deleted_are_not_offered_any_more() {
+    const FREE_SPACE: &str = "Free up space…";
+    let mut lab = lab("train-other-frees", Setup::default(), |core, recipe| {
+        let (entry, log) = interrupted("run-done", 5);
+        let source = standard(core, recipe).with_run(entry, log, Some(8));
+        let end = JobMessage::Event(Event::Finished { step: 8, loss: 0.5 });
+        source.went_on_elsewhere("run-done", &[step(8, 0.5), checkpoint(8), end]);
+        source
+    });
+    lab.expect("run-done · finished · step 8");
+    lab.expect(FREE_SPACE);
+    let starts = lab.source.core.calls(CoreMethod::StartChoices);
+    lab.while_away(|source| source.freed_elsewhere("run-done", 5));
+    lab.expect("run-done · finished · step 8");
+    assert!(!lab.shows(FREE_SPACE), "only the last one is left");
+    let starts_now = lab.source.core.calls(CoreMethod::StartChoices);
+    assert_eq!(starts_now, starts + 1, "a run could start from it");
 }

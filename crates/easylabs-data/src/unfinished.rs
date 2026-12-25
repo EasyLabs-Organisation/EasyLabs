@@ -24,6 +24,7 @@ use crate::{
     media::dataset_files,
 };
 use std::{
+    collections::BTreeSet,
     fs::{self, File},
     io::{ErrorKind, Read},
     path::{Path, PathBuf},
@@ -307,7 +308,18 @@ pub fn remove_left_over(dataset: &DatasetRef<'_>, limits: &DataLimits) -> Result
         State::Foreign(path) => return Err(DataError::Foreign { path }),
         State::Missing | State::Finished => {}
     }
-    let own = dataset_files(dataset, limits)?;
+    remove_temporary(dataset, &dataset_files(dataset, limits)?, limits)
+}
+
+/// Removes the temporary files the journal of `dataset` names, except those among `own`, the
+/// files of the dataset, and the journal: what [`remove_left_over`] does for a dataset whose
+/// name and state are checked.
+pub(crate) fn remove_temporary(
+    dataset: &DatasetRef<'_>,
+    own: &BTreeSet<String>,
+    limits: &DataLimits,
+) -> Result<u64, DataError> {
+    let DatasetRef { project, name } = *dataset;
     let Some((journal_path, journal)) = journal::read(project, name, limits)? else {
         return Ok(0);
     };

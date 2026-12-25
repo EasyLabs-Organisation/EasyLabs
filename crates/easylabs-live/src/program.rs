@@ -1,6 +1,6 @@
 //! The settings of the core for the program of the window.
 
-use easylabs_core::{CoreConfig, WorkerProgram, WorkerTimes};
+use easylabs_core::{CoreConfig, WorkerProgram, WorkerTimes, own_program};
 use easylabs_ir::Hardware;
 use easylabs_workbench::CoreFailure;
 use std::{env, path::PathBuf, time::Duration};
@@ -25,7 +25,7 @@ pub fn program_config(settings: PathBuf) -> Result<CoreConfig, CoreFailure> {
     let worker = match env::var_os(WORKER_VARIABLE) {
         Some(program) => PathBuf::from(program),
         None => {
-            let own = env::current_exe().map_err(|error| {
+            let own = own_program().map_err(|error| {
                 CoreFailure::other(
                     "EL-CORE-009",
                     format!("the folder of this program is not known: {error}"),

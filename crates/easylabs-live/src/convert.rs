@@ -33,6 +33,9 @@ pub(crate) fn failure(error: &CoreError, shown: &Shown) -> CoreFailure {
             CoreFailure::worker(&failure.code, &failure.message, failure.node.clone())
                 .with_cause(failure.cause.clone())
         }
+        CoreError::SettingsOfAnotherAccount { command } => {
+            CoreFailure::other(error.code(), error.to_string()).of_another_account(command)
+        }
         // A shortened error keeps its node and whether a check reports it.
         CoreError::Shortened {
             code,
@@ -577,6 +580,19 @@ mod tests {
         for problem in &broken.problems {
             assert_eq!(problem.message, "see graphs/main.json");
         }
+    }
+
+    /// The window shows the command itself, not only that there is one.
+    #[test]
+    fn the_command_that_gives_the_settings_back_reaches_the_window() {
+        let command = "sudo chown -R \"$USER\" \"$HOME/.local/share/EasyLabs\"";
+        let error = CoreError::SettingsOfAnotherAccount {
+            command: command.to_owned(),
+        };
+        let shown = failure(&error, &Shown::default());
+        assert_eq!(shown.code, "EL-CORE-033");
+        assert!(shown.message.ends_with(command), "{shown}");
+        assert_eq!(shown.values(), [("command".to_owned(), command.to_owned())]);
     }
 
     /// A problem of a graph whose message the core shortened stays a problem of the graph,

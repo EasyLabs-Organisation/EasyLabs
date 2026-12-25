@@ -16,6 +16,7 @@ use crate::{
     runs,
     service::{Core, never},
 };
+use easylabs_caps::KeepAwake;
 use easylabs_ir::{
     ADAPTER_EXPORT, Event, EventLog, Graph, JsonFile, Limits, RunFileKind, RunStatus,
     SCHEMA_VERSION, TrustError, VerifiedFile, read_in_project, resolve_in_project, verify_file,
@@ -152,7 +153,8 @@ impl Core {
     /// [`Core::export_run`], which tells `progress` how far the worker is that merges the
     /// adapter of the run, and which ends at once with that worker once `cancelled` says so;
     /// nothing of the export is written then. A run without an adapter needs no worker: its
-    /// export reports nothing and goes on to its end.
+    /// export reports nothing and goes on to its end. Until then the computer does not go to
+    /// sleep by itself, as while a run computes.
     pub fn export_run_cancellable(
         &self,
         project: &Project,
@@ -162,6 +164,9 @@ impl Core {
         progress: &mut dyn FnMut(ExportProgress),
         cancelled: &dyn Fn() -> bool,
     ) -> Result<ExportReport, CoreError> {
+        // Reading, merging and writing a large model can take longer than a computer waits for
+        // its person before it goes to sleep.
+        let _awake = KeepAwake::begin();
         // A message names the export folder by its own name, never by the folders above it.
         let shown = target.file_name().map_or_else(
             || target.display().to_string(),
@@ -200,7 +205,12 @@ impl Core {
             Err(error) => return Err(error),
         };
         let mut found = Checkpoints::default();
-        let log = runs::run_events(project, run_id, limits, &mut |event| found.take(event))?;
+        let log = runs::run_events(project, run_id, limits, &mut |event| {
+            // One that was deleted to free its space is no checkpoint of the run any more.
+            if runs::is_there(&project.folder, run_id, limits, event) {
+                found.take(event);
+            }
+        })?;
         let mut checkpoints = found.checkpoints;
         let chosen = match options.step {
             None => checkpoints.pop(),

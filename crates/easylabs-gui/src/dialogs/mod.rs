@@ -2,12 +2,13 @@
 //! closing, the approval of a project from elsewhere, the confirmation of the free profile
 //! for one run or one group of runs, the field for a path where the file dialog of the system
 //! is not shown, the questions before the window closes while runs or the work of an area go on,
-//! and the question before runs are deleted.
+//! and the questions before runs or the older checkpoints of one are deleted.
 
 mod approve;
 mod break_off;
 mod first_start;
 mod free_profile;
+mod free_space;
 mod live;
 mod name_field;
 mod path_prompt;
@@ -22,6 +23,7 @@ pub use free_profile::{
     FreeProfileAnswer, FreeProfileAsk, FreeProfileAskId, FreeProfileGroup, FreeProfileQuestion,
     FreeProfileReply, free_profile_ui,
 };
+pub(crate) use free_space::{FreeSpaceState, free_space_ui};
 pub use live::{CloseRunsAnswer, close_runs_ui, leave_project_ui, stopping_ui};
 pub(crate) use name_field::NameField;
 pub(crate) use path_prompt::typed_path;

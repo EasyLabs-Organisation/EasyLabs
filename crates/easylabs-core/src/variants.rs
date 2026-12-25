@@ -10,7 +10,7 @@
 //! discarding never removes a block the user wrote.
 
 use crate::{
-    Core, CoreError, Project,
+    Core, CoreError, Project, file_mark,
     own_blocks::{block_limits, described_twice, description_path, read_described},
     project::{list, write_new},
     project_blocks::{BLOCKS_FOLDER, BlockFile, block_file_path},
@@ -480,12 +480,7 @@ fn blocks_mark(project: &Project) -> Result<String, CoreError> {
         let Ok(found) = fs::symlink_metadata(entry.path()) else {
             continue;
         };
-        let changed = found
-            .modified()
-            .ok()
-            .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
-            .map_or(0, |since| since.as_nanos());
-        seen.push(format!("{name}\n{}\n{changed}\n", found.len()));
+        seen.push(file_mark::line(&name, &found));
     }
     seen.sort();
     Ok(fingerprint(seen.concat().as_bytes()))

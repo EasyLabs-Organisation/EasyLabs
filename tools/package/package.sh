@@ -65,8 +65,14 @@ if grep -aqF EASYLABS_LOCAL_RELEASES "$from/easylabs-gui"; then
 else
   [ -z "$trial" ] || stop 'easylabs-gui takes releases from the page of the project only; build it with linux-programs.sh --for-trial'
 fi
-told=$("$from/easylabs" --version)
-[ "$told" = "easylabs $version" ] || stop "the command line says \"$told\", Cargo.toml says $version; build again"
+# Each of them: a program that an earlier build left there would go in with the new ones, and an
+# update asks every program before it uses a package. The older version of older-version.sh gets
+# the worker of the newer one, which only another system can build.
+for program in easylabs-gui easylabs easylabs-worker; do
+  [ -z "$trial" ] || [ "$program" != easylabs-worker ] || continue
+  told=$("$from/$program" --version) || stop "$program does not say its version; build again"
+  [ "$told" = "$program $version" ] || stop "$program says \"$told\", Cargo.toml says $version; build again"
+done
 bundle=$root/target/licence-bundle/THIRD-PARTY-LICENSES.txt
 [ -f "$bundle" ] || stop 'the licence bundle is missing (docs/building.md, "The licence bundle")'
 [ ! "$bundle" -ot "$root/Cargo.lock" ] || stop 'the licence bundle is older than Cargo.lock; make it again'

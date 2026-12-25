@@ -13,6 +13,7 @@ use easylabs_api::{
     Batch, CompileRequest, Engine, HostTensor, HostValues, Session, WeightBinding, WeightLayout,
     WeightPlan, WeightSource,
 };
+use easylabs_caps::is_kept_awake;
 use easylabs_core::{
     Core, EvaluateOptions, ExportOptions, JobEnd, RunOptions, RunState, TryOutOptions,
     TryOutOutput, protocol::AdapterMatrix,
@@ -318,6 +319,7 @@ fn what_an_adapter_learned_is_evaluated_tried_out_and_exported() {
         assert!(stopped.is_err());
         assert!(!target.exists());
         let mut told = Vec::new();
+        let mut kept_awake = Vec::new();
         let report = lab
             .core
             .export_run_cancellable(
@@ -325,11 +327,17 @@ fn what_an_adapter_learned_is_evaluated_tried_out_and_exported() {
                 &run,
                 &target,
                 &options,
-                &mut |progress| told.push((progress.done, progress.total)),
+                &mut |progress| {
+                    told.push((progress.done, progress.total));
+                    kept_awake.push(is_kept_awake());
+                },
                 &|| false,
             )
             .unwrap();
         assert_eq!(told, [(0, 4), (1, 4), (2, 4), (3, 4), (4, 4)]);
+        // The computer does not go to sleep over it, where EasyLabs can ask for that.
+        assert_eq!(kept_awake, [cfg!(windows); 5]);
+        assert!(!is_kept_awake(), "after the export");
         let facts = report.description.adapter.unwrap();
         assert_eq!((facts.rank, facts.parameter_count), (2, 256));
         let adapter = target.join(ADAPTER_FILE);

@@ -6,6 +6,9 @@
 //! background. While a run computes with the dataset there is no question, only the reason why
 //! it stays. The answer that keeps the dataset comes first and has the keyboard focus.
 //!
+//! One whose description is damaged goes the same way, but nobody can check whether its files were
+//! changed: the question about it says so.
+//!
 //! A removal that began is not stopped, and the window waits for its end before it closes. One
 //! that ended halfway leaves a rest that holds the name; it stands in the list with the way to
 //! remove it (`leftovers`), and the reason above it.
@@ -198,7 +201,7 @@ impl RemovePart {
             area.just_added = None;
         }
         // Whoever went on to another dataset meanwhile stays there.
-        if area.selected.as_ref() == Some(&name) {
+        if area.selected.as_ref() == Some(&name) || area.damaged.as_ref() == Some(&name) {
             area.leave_dataset();
             area.focus_add = true;
             in_front::list(ctx);
@@ -207,15 +210,52 @@ impl RemovePart {
         next.unwrap_or_default()
     }
 
-    /// Draws the part for `dataset`, which the window calls `shown`.
+    /// Draws the part at the end of the details of the dataset `name`, whose description is
+    /// damaged.
+    pub(super) fn damaged_ui(
+        &mut self,
+        ui: &mut Ui,
+        name: &str,
+        area: &DataArea,
+        ctx: &AreaContext<'_>,
+    ) {
+        let shown = visible_line(name);
+        let question = |_: &DatasetUse| {
+            ctx.texts
+                .format("data.remove.question_damaged", &[("name", &shown)])
+        };
+        self.place_ui(ui, name, &shown, &question, area, ctx);
+    }
+
+    /// Draws the part for the dataset `name`, which the window calls `shown`, and does what was
+    /// chosen; `question` is what is asked before it goes.
+    fn place_ui(
+        &mut self,
+        ui: &mut Ui,
+        name: &str,
+        shown: &str,
+        question: &dyn Fn(&DatasetUse) -> String,
+        area: &DataArea,
+        ctx: &AreaContext<'_>,
+    ) {
+        ui.add_space(theme(ui).metrics().gap_m);
+        let act = ui.push_id("text_remove", |ui| {
+            self.dataset_ui(ui, name, shown, question, ctx.texts)
+        });
+        if let Some(act) = act.inner {
+            self.apply(act, name, area, ctx);
+        }
+    }
+
+    /// Draws the step the part is in for the dataset `name`; see [`Self::place_ui`].
     fn dataset_ui(
         &mut self,
         ui: &mut Ui,
-        dataset: &DatasetInfo,
+        name: &str,
         shown: &str,
+        question: &dyn Fn(&DatasetUse) -> String,
         texts: &UiTexts,
     ) -> Option<Act> {
-        let name = &dataset.manifest.name;
         let focus = self.focus.take();
         let start = focus == Some(Focus::Start);
         match &self.step {
@@ -230,7 +270,7 @@ impl RemovePart {
             Step::Asking(about, used) if about == name => {
                 let keep = focus == Some(Focus::Keep);
                 if used.running.is_empty() {
-                    question_ui(ui, dataset, shown, used, keep, texts)
+                    question_ui(ui, &question(used), used, keep, texts)
                 } else {
                     in_use_ui(ui, used, keep, texts)
                 }
@@ -288,52 +328,49 @@ fn in_use_ui(ui: &mut Ui, used: &DatasetUse, focus: bool, texts: &UiTexts) -> Op
     .inner
 }
 
-/// The question before `dataset`, which the window calls `shown`, is removed. The answer that
-/// keeps it comes first.
-fn question_ui(
-    ui: &mut Ui,
-    dataset: &DatasetInfo,
-    shown: &str,
-    used: &DatasetUse,
-    focus: bool,
-    texts: &UiTexts,
-) -> Option<Act> {
-    let question = match copies(dataset, used) {
+/// What is asked before `dataset`, which the window calls `shown`, goes.
+fn question(dataset: &DatasetInfo, shown: &str, used: &DatasetUse, texts: &UiTexts) -> String {
+    match copies(dataset, used) {
         0 => texts.format("data.remove.question_no_files", &[("name", shown)]),
         count => {
             let count = whole(count, texts);
             let known = [("name", shown), ("count", count.as_str())];
             texts.format("data.remove.question", &known)
         }
-    };
+    }
+}
+
+/// The question `question` before a dataset is removed, with what `used` says besides. The
+/// answer that keeps the dataset comes first.
+fn question_ui(
+    ui: &mut Ui,
+    question: &str,
+    used: &DatasetUse,
+    focus: bool,
+    texts: &UiTexts,
+) -> Option<Act> {
     let lines = consequences(used, texts);
     let more: Vec<&str> = lines.iter().map(|(_, line)| line.as_str()).collect();
-    a11y::named_scope(
-        ui,
-        A11yRole::Group,
-        &question,
-        Some(&more.join(" ")),
-        |ui| {
-            status_line(ui, Sign::Attention, &question);
-            for (sign, line) in &lines {
-                status_line(ui, *sign, line);
+    a11y::named_scope(ui, A11yRole::Group, question, Some(&more.join(" ")), |ui| {
+        status_line(ui, Sign::Attention, question);
+        for (sign, line) in &lines {
+            status_line(ui, *sign, line);
+        }
+        let mut act = None;
+        page::button_row(ui, |ui| {
+            let keep = primary_button(ui, &texts.text("media.window.keep"));
+            if focus {
+                keep.request_focus();
             }
-            let mut act = None;
-            page::button_row(ui, |ui| {
-                let keep = primary_button(ui, &texts.text("media.window.keep"));
-                if focus {
-                    keep.request_focus();
-                }
-                if keep.clicked() {
-                    act = Some(Act::Keep);
-                }
-                if ui.button(texts.text("data.remove.now")).clicked() {
-                    act = Some(Act::Remove);
-                }
-            });
-            act
-        },
-    )
+            if keep.clicked() {
+                act = Some(Act::Keep);
+            }
+            if ui.button(texts.text("data.remove.now")).clicked() {
+                act = Some(Act::Remove);
+            }
+        });
+        act
+    })
     .inner
 }
 
@@ -487,15 +524,10 @@ impl DataPart for RemovePart {
         area: &mut DataArea,
         ctx: &mut AreaContext<'_>,
     ) {
-        let texts = ctx.texts;
-        ui.add_space(theme(ui).metrics().gap_m);
-        let shown = area.shown_name(&dataset.manifest.name, ctx);
-        let act = ui.push_id("text_remove", |ui| {
-            self.dataset_ui(ui, dataset, &shown, texts)
-        });
-        if let Some(act) = act.inner {
-            self.apply(act, &dataset.manifest.name, area, ctx);
-        }
+        let name = dataset.manifest.name.as_str();
+        let shown = area.shown_name(name, ctx);
+        let question = |used: &DatasetUse| question(dataset, &shown, used, ctx.texts);
+        self.place_ui(ui, name, &shown, &question, area, ctx);
     }
 
     /// A question is only about the dataset it was asked for. One that is being removed goes on,

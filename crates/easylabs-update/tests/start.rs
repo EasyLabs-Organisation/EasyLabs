@@ -336,6 +336,25 @@ fn nobody_begins_beside_an_unfinished_exchange_without_the_lock() {
     assert_eq!(begun.unwrap_err().code(), "EL-UPDATE-081");
 }
 
+/// Somebody else may have closed the folder of the update. Whether an update was cut short cannot be
+/// seen then: the program does not begin, and says what keeps it out and not that one was.
+#[cfg(unix)]
+#[test]
+fn a_folder_nobody_can_look_into_is_not_called_an_update_that_was_cut_short() {
+    use std::os::unix::fs::PermissionsExt;
+    let (scratch, installation) = home("closed");
+    drop(begun(&installation));
+    let own = scratch.path("easylabs-update");
+    if !easylabs_ir::test_links::rights_bind(&own) {
+        return;
+    }
+    let rights = |mode| fs::set_permissions(&own, fs::Permissions::from_mode(mode));
+    rights(0o000).unwrap();
+    let refused = begin(&installation, "0.1.0");
+    rights(0o755).unwrap();
+    assert_eq!(refused.unwrap_err().code(), "EL-UPDATE-051");
+}
+
 /// A journal nobody can read is not guessed at: the program does not begin, until somebody
 /// unpacks a whole version over the folder.
 #[test]

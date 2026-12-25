@@ -45,7 +45,7 @@ pub fn worker_for_machines() -> Result<PathBuf, MachineError> {
     if let Some(file) = env::var_os(MACHINE_WORKER_VARIABLE) {
         return Ok(PathBuf::from(file));
     }
-    let program = env::current_exe().map_err(|_| MachineError::WorkerMissing)?;
+    let program = easylabs_core::own_program().map_err(|_| MachineError::WorkerMissing)?;
     Ok(worker_beside(&program))
 }
 
@@ -167,7 +167,8 @@ mod tests {
             include_str!("../../../../tools/package/package-macos.sh"),
             include_str!("../../../../tools/package/package.ps1"),
         ];
-        assert!(scripts[0].contains("/remote/linux-x86_64/easylabs-worker"));
+        let put = r#""$from/easylabs-worker" "$folder/remote/linux-x86_64""#;
+        assert!(scripts[0].contains(put));
         assert!(scripts[1].contains("/remote/linux-x86_64/easylabs-worker"));
         assert!(scripts[2].contains(r"remote\linux-x86_64"));
     }

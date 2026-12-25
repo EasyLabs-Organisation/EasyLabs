@@ -26,7 +26,7 @@ use egui::accesskit::Role;
 use egui::{Key, Modifiers, ViewportCommand, ViewportEvent, ViewportId};
 use egui_kittest::Harness;
 use egui_kittest::kittest::{NodeT as _, Queryable};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
@@ -87,8 +87,12 @@ pub struct Calls {
     pub leaves: Vec<JobId>,
     /// Every log of a run that was read to its end.
     pub logs_read: Vec<RunId>,
-    /// How often the list of runs was read to its end.
+    /// How often the list of runs was read to its end, also if only some of its runs were.
     pub lists_read: usize,
+    /// The runs of the lists of which only some runs were read.
+    pub runs_read: Vec<RunId>,
+    /// How often the area asked for the marks of the runs, also right before it read a list.
+    pub looks: usize,
 }
 
 /// A source of runs for tests: the project, devices and list come from a `FakeCore`;
@@ -121,6 +125,8 @@ pub struct TestSource {
     started_name: Option<String>,
     /// Whether the list of runs and the recipe files are read only once the test lets them go.
     hold_reads: AtomicBool,
+    /// Whether the recipe files are read only once the test lets them go.
+    hold_recipes: AtomicBool,
     /// Whether the list of runs is read only once the test lets it go.
     hold_runs: AtomicBool,
     /// Whether the list of runs is read only once the test lets it go, as it was when somebody
@@ -182,6 +188,7 @@ impl TestSource {
             unreadable_logs: false,
             started_name: None,
             hold_reads: AtomicBool::new(false),
+            hold_recipes: AtomicBool::new(false),
             hold_runs: AtomicBool::new(false),
             hold_lists: AtomicBool::new(false),
             moved: AtomicBool::new(false),
@@ -237,6 +244,16 @@ impl TestSource {
         self.hold_reads.store(false, Ordering::SeqCst);
     }
 
+    /// Lets every read of a recipe wait until [`TestSource::let_recipes_go`].
+    pub fn hold_recipes(&self) {
+        self.hold_recipes.store(true, Ordering::SeqCst);
+    }
+
+    /// Lets the recipes that wait, and every later one, go on.
+    pub fn let_recipes_go(&self) {
+        self.hold_recipes.store(false, Ordering::SeqCst);
+    }
+
     /// Lets the list of runs wait, as that of a large project does, until
     /// [`TestSource::let_runs_go`].
     pub fn hold_runs(&self) {
@@ -283,8 +300,61 @@ impl TestSource {
 
     /// Adds a run the list shows, with its log.
     pub fn with_run(self, entry: RunEntry, log: EventLog, total_steps: Option<u64>) -> Self {
-        lock(&self.extra).push((entry, KeptRun { log, total_steps }));
+        self.made_elsewhere(entry, log, total_steps);
         self
+    }
+
+    /// Another program, such as the command line, made this run. The window is not told.
+    pub fn made_elsewhere(&self, entry: RunEntry, log: EventLog, total_steps: Option<u64>) {
+        lock(&self.extra).push((entry, KeptRun { log, total_steps }));
+    }
+
+    /// Another program went on with `run`, and this happened. The window is not told.
+    pub fn went_on_elsewhere(&self, run: &str, messages: &[JobMessage]) {
+        for message in messages {
+            self.note(&RunId::new(run), message);
+        }
+    }
+
+    /// Another program deleted `run`. The window is not told.
+    pub fn deleted_elsewhere(&self, run: &str) {
+        lock(&self.extra).retain(|(entry, _)| entry.run.as_str() != run);
+    }
+
+    /// Another program deleted the checkpoint of `run` after `step` steps to free its space. The
+    /// window is not told, and the list says nothing else of the run.
+    pub fn freed_elsewhere(&self, run: &str, step: u64) {
+        for (entry, kept) in lock(&self.extra).iter_mut() {
+            if entry.run.as_str() == run {
+                kept.log.events.retain(
+                    |event| !matches!(event, Event::Checkpoint { step: at, .. } if *at == step),
+                );
+            }
+        }
+    }
+
+    /// The runs, or only those `among` them, as they are when somebody asks.
+    fn list(
+        &self,
+        among: Option<&BTreeSet<RunId>>,
+        task: &TaskContext,
+    ) -> Result<Vec<RunEntry>, CoreFailure> {
+        wait_while(&self.hold_reads);
+        wait_while(&self.hold_runs);
+        let listed: Vec<RunEntry> = lock(&self.extra)
+            .iter()
+            .map(|(entry, _)| entry.clone())
+            .filter(|entry| among.is_none_or(|among| among.contains(&entry.run)))
+            .collect();
+        wait_while(&self.hold_lists);
+        unless_stopped(task)?;
+        let mut calls = lock(&self.calls);
+        calls.lists_read += 1;
+        if among.is_some() {
+            let read = listed.iter().map(|entry| entry.run.clone());
+            calls.runs_read.extend(read);
+        }
+        Ok(listed)
     }
 
     /// Sends `message` through job number `index` (counting from 0 in the order started),
@@ -431,6 +501,7 @@ impl TrainSource for TestSource {
     fn load_recipe(&self, _project: &ProjectInfo, path: &str) -> Result<Recipe, CoreFailure> {
         self.recipe_reads.fetch_add(1, Ordering::SeqCst);
         wait_while(&self.hold_reads);
+        wait_while(&self.hold_recipes);
         lock(&self.recipes).get(path).cloned().ok_or_else(|| {
             WbError::NotFound {
                 what: "recipe",
@@ -449,16 +520,27 @@ impl TrainSource for TestSource {
         _project: &ProjectInfo,
         task: &TaskContext,
     ) -> Result<Vec<RunEntry>, CoreFailure> {
-        wait_while(&self.hold_reads);
-        wait_while(&self.hold_runs);
-        let listed = lock(&self.extra)
-            .iter()
-            .map(|(entry, _)| entry.clone())
-            .collect();
-        wait_while(&self.hold_lists);
-        unless_stopped(task)?;
-        lock(&self.calls).lists_read += 1;
-        Ok(listed)
+        self.list(None, task)
+    }
+
+    fn runs_among(
+        &self,
+        _project: &ProjectInfo,
+        among: &BTreeSet<RunId>,
+        task: &TaskContext,
+    ) -> Result<Vec<RunEntry>, CoreFailure> {
+        self.list(Some(among), task)
+    }
+
+    /// What the list and the log say of a run stands for its files.
+    fn run_marks(&self, _project: &ProjectInfo) -> Result<BTreeMap<RunId, String>, CoreFailure> {
+        lock(&self.calls).looks += 1;
+        let runs = lock(&self.extra);
+        let marks = runs.iter().map(|(entry, kept)| {
+            let mark = format!("{entry:?} {}", kept.log.events.len());
+            (entry.run.clone(), mark)
+        });
+        Ok(marks.collect())
     }
 
     fn run_log(
@@ -935,6 +1017,22 @@ impl Lab {
             self.source.send(index, message);
         }
         self.harness.run();
+    }
+
+    /// Does `meanwhile` while another window has the focus, comes back to this one and waits
+    /// until it rests.
+    pub fn while_away(&mut self, meanwhile: impl FnOnce(&TestSource)) {
+        self.go_and_come_back(meanwhile);
+        common::wait_until_idle(&mut self.harness);
+    }
+
+    /// Does `meanwhile` while another window has the focus, and comes back to this one.
+    pub fn go_and_come_back(&mut self, meanwhile: impl FnOnce(&TestSource)) {
+        self.harness.input_mut().focused = false;
+        self.harness.step();
+        meanwhile(&self.source);
+        self.harness.input_mut().focused = true;
+        self.harness.step();
     }
 
     /// Closes the project through the command palette.

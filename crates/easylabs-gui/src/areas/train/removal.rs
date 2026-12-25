@@ -1,13 +1,15 @@
-//! Deleting the chosen run: the button above the list of runs, and why it is off if it is. What
-//! follows from it is looked up, asked and done by the window
-//! ([`ShellRequest::RemoveRuns`](crate::ShellRequest::RemoveRuns)).
+//! Deleting the chosen run, or its older checkpoints: the buttons above the list of runs, and why
+//! they are off if they are. What follows from it is looked up, asked and done by the window
+//! ([`ShellRequest::RemoveRuns`](crate::ShellRequest::RemoveRuns),
+//! [`ShellRequest::FreeSpace`](crate::ShellRequest::FreeSpace)).
 
 use super::chart::explained_button;
 use super::source::RunPhase;
 use super::state::{StartWhat, TrainState};
 use crate::{AreaContext, ShellRequest};
 use easylabs_egui_kit::{ActionButton, Icon};
-use easylabs_workbench::LeftThere;
+use easylabs_ir::StartWeights;
+use easylabs_workbench::{LeftThere, RunId};
 use egui::Ui;
 
 impl TrainState {
@@ -46,6 +48,40 @@ impl TrainState {
             return Some("remove_runs.blocked.read_only");
         }
         self.keeps_chosen()
+    }
+
+    /// The button that deletes the older checkpoints of the chosen run, after a question. It is
+    /// there only for a finished run that has some.
+    pub(super) fn free_space_button(&self, ui: &mut Ui, ctx: &mut AreaContext<'_>) {
+        let Some(run) = self.chosen_run() else {
+            return;
+        };
+        let mut listed = self.listed().unwrap_or_default().iter();
+        let done = listed.find(|entry| entry.run == *run && entry.phase == RunPhase::Finished);
+        let Some(done) = done.filter(|_| self.parts.export.checkpoints_of(run) >= 2) else {
+            return;
+        };
+        let left = done.place.as_ref().map(|place| place.left);
+        let reason = self
+            .removal_blocked(ctx)
+            .or((left == Some(LeftThere::Files)).then_some("train_place.blocked.files_there"));
+        let label = ctx.texts.text("free_space.button");
+        let hint = ctx.texts.text(reason.unwrap_or("free_space.hint"));
+        let button = ActionButton::new(&label).quiet();
+        if explained_button(ui, reason.is_none(), button, &label, &hint) {
+            let needed = self.step_begun_with(run);
+            let run = self.names.named(run, ctx.texts);
+            ctx.request(ShellRequest::FreeSpace { run, needed });
+        }
+    }
+
+    /// The step of `run` that the recipe on screen begins with, if it begins with one of it.
+    fn step_begun_with(&self, run: &RunId) -> Option<u64> {
+        let recipe = self.setup.as_ref()?.form.recipe();
+        match recipe.start.as_ref()? {
+            StartWeights::Run { run: named, step } if named == run.as_str() => *step,
+            _ => None,
+        }
     }
 
     /// The button that deletes the chosen run, after a question. It never stands out, and what

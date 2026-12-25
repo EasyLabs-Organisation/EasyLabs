@@ -20,12 +20,13 @@
 use crate::CoreError;
 use easylabs_ir::{
     FreeConfirmation, MAX_JSON_BYTES, ProjectTrust, ReadError, RunIdentity, SCHEMA_VERSION,
-    SafetyProfile, WriteOptions, is_missing, look_patiently, read_bounded, write_atomic,
+    SafetyProfile, WriteOptions, command_to_take_back, is_missing, look_patiently, read_bounded,
+    write_atomic,
 };
 use serde::{Deserialize, Serialize};
 use std::{
     fs::{self, File, OpenOptions, TryLockError},
-    io::ErrorKind,
+    io::{self, ErrorKind},
     path::{Path, PathBuf},
     thread,
     time::{Duration, Instant},
@@ -188,14 +189,14 @@ impl TrustStore {
     /// Takes the lock file for a change. Once a change waits for it, it is not given up.
     fn lock(&self) -> Result<File, CoreError> {
         fs::create_dir_all(&self.folder)
-            .map_err(|error| CoreError::io("creating the settings folder", &self.folder, &error))?;
+            .map_err(|error| self.refused("creating the settings folder", &self.folder, &error))?;
         let path = self.folder.join(LOCK_FILE);
         let file = OpenOptions::new()
             .write(true)
             .create(true)
             .truncate(false)
             .open(&path)
-            .map_err(|error| CoreError::io("opening the lock of the settings", &path, &error))?;
+            .map_err(|error| self.refused("opening the lock of the settings", &path, &error))?;
         let deadline = crate::deadline_after(LOCK_WAIT);
         loop {
             match file.try_lock() {
@@ -219,6 +220,21 @@ impl TrustStore {
         }
     }
 
+    /// The error for the step `operation` on `path`, which the system refused with `error`.
+    fn refused(&self, operation: &'static str, path: &Path, error: &io::Error) -> CoreError {
+        let given_back = (error.kind() == ErrorKind::PermissionDenied)
+            .then(|| self.of_another_account())
+            .flatten();
+        given_back.unwrap_or_else(|| CoreError::io(operation, path, error))
+    }
+
+    /// The error for a settings folder that belongs to another account; `None` if it does not.
+    fn of_another_account(&self) -> Option<CoreError> {
+        let variable = |name: &str| std::env::var_os(name);
+        command_to_take_back(&self.folder, &[LOCK_FILE, TRUST_FILE], &variable)
+            .map(|command| CoreError::SettingsOfAnotherAccount { command })
+    }
+
     /// Takes the lock of the settings for a change of their files that is not a decision of
     /// this store, such as taking over the decisions of an earlier version. It ends when the
     /// file is closed.
@@ -235,7 +251,9 @@ impl TrustStore {
         match self.read_patiently(&path) {
             Ok(Some(bytes)) => decode(&bytes).map_err(unusable),
             Ok(None) => Ok(TrustFile::default()),
-            Err(error) => Err(unusable(error.to_string())),
+            Err(error) => Err(self
+                .of_another_account()
+                .unwrap_or_else(|| unusable(error.to_string()))),
         }
     }
 
@@ -295,7 +313,7 @@ mod tests {
     use super::{TRUST_FILE, TrustStore};
     use easylabs_ir::{ProjectTrust, SafetyProfile};
     use std::{
-        fs,
+        fs, io,
         path::{Path, PathBuf},
         thread,
         time::Duration,
@@ -356,6 +374,18 @@ mod tests {
         fs::remove_file(settings.0.join(TRUST_FILE)).unwrap();
         let found = store.trust_of(Path::new("lab"), &|| false).unwrap();
         assert_eq!(found, ProjectTrust::ReadOnly);
+    }
+
+    /// A folder this account made itself is not said to be somebody else's, whatever the system refuses.
+    #[test]
+    fn a_step_that_is_refused_in_the_own_folder_keeps_its_own_error() {
+        let settings = Settings::new("refused");
+        let store = TrustStore::new(&settings.0);
+        assert_eq!(store.of_another_account(), None);
+        for kind in [io::ErrorKind::PermissionDenied, io::ErrorKind::StorageFull] {
+            let error = store.refused("a step", &settings.0, &kind.into());
+            assert_eq!(error.code(), "EL-CORE-001", "{error}");
+        }
     }
 
     #[cfg(windows)]

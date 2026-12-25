@@ -170,6 +170,12 @@ impl ExportPart {
         matches!(self.work, Work::Idle)
     }
 
+    /// How many checkpoints the run `run` has, if it is the one on screen; 0 for any other.
+    pub(super) fn checkpoints_of(&self, run: &RunId) -> usize {
+        let known = self.run.as_ref() == Some(run);
+        if known { self.checkpoints.len() } else { 0 }
+    }
+
     /// Whether the core reads `run` now to export it.
     pub(super) fn is_exporting(&self, run: &RunId) -> bool {
         matches!(&self.work, Work::Writing { plan, .. } if plan.run == *run)
@@ -823,6 +829,8 @@ mod tests {
             part.event(&run, &event);
         }
         assert_eq!(part.checkpoints, [10, 20, 25]);
+        assert_eq!(part.checkpoints_of(&run), 3);
+        assert_eq!(part.checkpoints_of(&RunId::new("run-2")), 0);
         assert_eq!(part.step, None);
         // What was chosen for one run does not count for another.
         part.step = Some(10);

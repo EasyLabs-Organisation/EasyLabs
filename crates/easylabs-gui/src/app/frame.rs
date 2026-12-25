@@ -37,9 +37,10 @@ use std::time::Duration;
 /// says itself: neither can be cancelled, and a row that comes with the click and goes with the
 /// first step would move the whole window twice. And the check for updates and an update, whose
 /// window shows how far they are and has its own "Cancel". And deleting runs, which the question
-/// about them shows until its end. And the first look for the devices of this computer in Train,
-/// which nobody asked for: its row would move the start button while the person goes for it.
-const QUIET_TASKS: [&str; 20] = [
+/// about them shows until its end. And the first look for the devices of this computer in Train
+/// and the looks for what other programs did to the runs, which nobody asked for: their rows would
+/// move the start button while the person goes for it.
+const QUIET_TASKS: [&str; 22] = [
     "task.save_settings",
     "task.load_commands",
     "task.load_learning",
@@ -57,9 +58,11 @@ const QUIET_TASKS: [&str; 20] = [
     "menu.task.read",
     "train_place.task.files",
     "train.task.devices_first",
+    "train.task.other_runs",
     "train.task.start",
     "train.task.resume",
     "remove_runs.task_remove",
+    "free_space.task_remove",
 ];
 
 /// How many seconds before a task was first seen a message still belongs to the step that began
@@ -570,6 +573,7 @@ impl App {
         }
         self.approve_dialog();
         self.removal_dialog();
+        self.free_space_dialog();
         self.first_start(&ctx);
         if let Some(shown) = &mut self.ui.prompt
             && let Some(answer) = path_prompt_ui(&ctx, &self.texts, shown)
@@ -603,6 +607,7 @@ impl App {
             return;
         };
         self.state.close_dialog(&Dialog::FirstStart);
+        self.keyboard_to_page();
         start.projects.withdraw();
         self.settings.language = Some(start.chosen);
         self.settings.updates.check_at_start = start.check_updates;

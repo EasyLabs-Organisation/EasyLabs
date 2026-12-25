@@ -96,6 +96,19 @@ pub fn by_keyboard(ctx: &Context) -> bool {
     !follow::by_pointer(ctx)
 }
 
+/// The controls drawn in `layer` in this frame so far that can be pressed and are not off, in the
+/// order Tab goes through them.
+pub fn controls(ctx: &Context, layer: LayerId) -> Vec<Id> {
+    ctx.viewport(|viewport| {
+        let widgets = viewport.this_pass.widgets.get_layer(layer);
+        widgets
+            .filter(|widget| widget.enabled && widget.sense.is_focusable())
+            .filter(|widget| widget.sense.senses_click())
+            .map(|widget| widget.id)
+            .collect()
+    })
+}
+
 /// Forgets the notes of the last frame.
 pub(crate) fn begin_pass(ctx: &Context) {
     ctx.data_mut(|data| {

@@ -45,9 +45,10 @@ pub struct DatasetRemoval {
 }
 
 impl Core {
-    /// What in `project` uses the dataset of text `name`. Nothing is changed. The runs that use
-    /// it are read, which takes its time with many long ones: once `cancelled` says so, the
-    /// answer is [`DataError::Cancelled`].
+    /// What in `project` uses the dataset of text `name`, also if its description is damaged; then
+    /// nobody knows which files it named elsewhere. Nothing is changed. The runs that use it are
+    /// read, which takes its time with many long ones: once `cancelled` says so, the answer is
+    /// [`DataError::Cancelled`].
     pub fn dataset_use(
         &self,
         project: &Project,
@@ -59,10 +60,14 @@ impl Core {
             .map_err(DatasetFailure::from)
             .and_then(|project| {
                 let limits = removal_limits(&project, name);
-                let manifest = easylabs_data::load_manifest(&dataset(&project, name), &limits)?;
-                let mut used = self.users_of(&project, name, cancelled)?;
-                used.kept = files_elsewhere(name, &manifest);
-                Ok(used)
+                let kept = match easylabs_data::load_manifest(&dataset(&project, name), &limits) {
+                    Ok(manifest) => files_elsewhere(name, &manifest),
+                    // Runs and recipes name it all the same.
+                    Err(error) if error.is_damaged_manifest() => Vec::new(),
+                    Err(error) => return Err(error.into()),
+                };
+                let used = self.users_of(&project, name, cancelled)?;
+                Ok(DatasetUse { kept, ..used })
             })
             .map_err(|error| shown_failure(error, &folders))
     }
@@ -79,6 +84,28 @@ impl Core {
         project: &Project,
         name: &str,
     ) -> Result<DatasetRemoval, DatasetFailure> {
+        self.remove_dataset_by(project, name, easylabs_data::remove_dataset)
+    }
+
+    /// Removes the dataset of text `name` as [`Core::remove_dataset`] does, and also if its
+    /// description is damaged. Nobody can check then whether its files were changed, so ask the
+    /// person first in words that say so. What no import names so stays, and keeps the whole
+    /// dataset ([`DataError::NotOwnFile`]).
+    pub fn remove_dataset_or_damaged(
+        &self,
+        project: &Project,
+        name: &str,
+    ) -> Result<DatasetRemoval, DatasetFailure> {
+        self.remove_dataset_by(project, name, easylabs_data::remove_dataset_or_damaged)
+    }
+
+    /// Removes the dataset `name` with `remove`, unless a run computes with it.
+    fn remove_dataset_by(
+        &self,
+        project: &Project,
+        name: &str,
+        remove: fn(&DatasetRef<'_>, &DataLimits) -> Result<u64, DataError>,
+    ) -> Result<DatasetRemoval, DatasetFailure> {
         let folders = self.inside(project);
         self.writable(project)
             .map_err(DatasetFailure::from)
@@ -93,11 +120,11 @@ impl Core {
                     }
                     .into());
                 }
-                // One that cannot be read is refused by the removal, with the reason.
+                // What is to be said of one that cannot be read is up to the removal.
                 if let Ok(manifest) = easylabs_data::load_manifest(&dataset, &limits) {
                     used.kept = files_elsewhere(name, &manifest);
                 }
-                let files = easylabs_data::remove_dataset(&dataset, &limits)?;
+                let files = remove(&dataset, &limits)?;
                 Ok(DatasetRemoval { files, used })
             })
             .map_err(|error| shown_failure(error, &folders))

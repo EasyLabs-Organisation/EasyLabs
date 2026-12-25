@@ -30,6 +30,10 @@ pub struct DamagedDataset {
     pub name: String,
     /// Why it was refused.
     pub problem: DataError,
+    /// Whether [`Core::remove_dataset_or_damaged`] can remove it. Not if its description only
+    /// cannot be opened right now or is from a newer EasyLabs, and not if a journal nobody can
+    /// trust holds its name.
+    pub removable: bool,
 }
 
 impl Core {
@@ -76,6 +80,7 @@ impl Core {
             };
             found.damaged.push(DamagedDataset {
                 name: listed.name,
+                removable: problem.is_damaged_manifest(),
                 problem: shown_nested(problem, folders),
             });
         }

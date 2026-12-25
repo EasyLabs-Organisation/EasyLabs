@@ -6,7 +6,7 @@ title: EasyLabs
 abstract: "An open laboratory for building, training and studying small AI models on your own computer."
 authors:
   - name: "The EasyLabs authors"
-version: 0.1.0-alpha.1
+version: 0.1.0-alpha.2
 license: MIT
 repository-code: "https://github.com/EasyLabs-Organisation/EasyLabs"
 keywords:

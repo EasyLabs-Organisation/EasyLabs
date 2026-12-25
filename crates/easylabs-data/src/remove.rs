@@ -7,18 +7,24 @@
 //! ended after that, what is left is told and removed exactly like what a stopped import
 //! left ([`remove_unfinished`](crate::remove_unfinished)). There is no moment at which a
 //! manifest names files that are gone already.
+//!
+//! A dataset whose manifest is damaged goes the same way, but only through a call of its
+//! own ([`remove_dataset_or_damaged`]): nothing says any more what its files were.
 
 use crate::{
-    DataError, DataLimits, DatasetRef,
-    dataset::{check_name, is_link, is_regular, load_manifest, manifest_file, resolve},
+    DataError, DataLimits, DatasetRef, TRAIN_SPLIT, VALIDATION_SPLIT,
+    dataset::{
+        check_name, file_extension, is_link, is_regular, load_manifest, manifest_file, resolve,
+    },
     journal::{self, JournalWriter, Record, is_split_file, journal_file},
-    unfinished::{self, State, checksum, dataset_folder, remove_left_over},
+    unfinished::{self, State, checksum, dataset_folder, remove_left_over, remove_temporary},
 };
 use easylabs_ir::{
-    DatasetManifest, DatasetSplit, OwnFile, OwnRemoval, RetryLimits, TEMPORARY_SUFFIX, printable,
-    remove_own,
+    DatasetFormat, DatasetManifest, DatasetSplit, OwnFile, OwnRemoval, RetryLimits,
+    TEMPORARY_SUFFIX, printable, remove_own,
 };
 use std::{
+    collections::BTreeSet,
     fs,
     path::{Path, PathBuf},
 };
@@ -44,16 +50,59 @@ use std::{
 /// [`DataError::StillRuns`], something EasyLabs did not make [`DataError::Foreign`], and a
 /// media dataset [`DataError::NotText`] ([`remove_media`](crate::remove_media) removes it).
 pub fn remove_dataset(dataset: &DatasetRef<'_>, limits: &DataLimits) -> Result<u64, DataError> {
+    if !is_there(dataset, limits)? {
+        return Ok(0);
+    }
+    let manifest = load_manifest(dataset, limits)?;
+    remove_whole(dataset, Some(&manifest), limits)
+}
+
+/// Removes `dataset` as [`remove_dataset`] does, and also if its manifest makes no sense any
+/// more ([`DataError::is_damaged_manifest`]). For a person who wants it gone and was told
+/// that its files cannot be checked any more.
+///
+/// Without the manifest nothing says whether a file was changed. So only the manifest goes and
+/// what every import and split calls its two parts: `train` and `validation`, as text or as
+/// JSON Lines, in `data/<name>`. Anything else in that folder is named in
+/// [`DataError::NotOwnFile`], and then nothing at all is removed.
+///
+/// A manifest that can be read is held to: then this is [`remove_dataset`].
+pub fn remove_dataset_or_damaged(
+    dataset: &DatasetRef<'_>,
+    limits: &DataLimits,
+) -> Result<u64, DataError> {
+    if !is_there(dataset, limits)? {
+        return Ok(0);
+    }
+    match load_manifest(dataset, limits) {
+        Ok(manifest) => remove_whole(dataset, Some(&manifest), limits),
+        Err(error) if error.is_damaged_manifest() => remove_whole(dataset, None, limits),
+        Err(error) => Err(error),
+    }
+}
+
+/// Whether the project holds something with a manifest under the name of `dataset`; `false` if
+/// it holds nothing. A stopped or running step and something foreign are errors.
+fn is_there(dataset: &DatasetRef<'_>, limits: &DataLimits) -> Result<bool, DataError> {
     limits.check()?;
     let DatasetRef { project, name } = *dataset;
     check_name(name, limits)?;
     match unfinished::state(project, name, limits)? {
-        State::Missing => return Ok(0),
-        State::Unfinished => return Err(unfinished::not_finished(project, name, limits)),
-        State::Foreign(path) => return Err(DataError::Foreign { path }),
-        State::Finished => {}
+        State::Missing => Ok(false),
+        State::Unfinished => Err(unfinished::not_finished(project, name, limits)),
+        State::Foreign(path) => Err(DataError::Foreign { path }),
+        State::Finished => Ok(true),
     }
-    let manifest = load_manifest(dataset, limits)?;
+}
+
+/// Removes the manifest of `dataset`, its files and its folder; `manifest` is none if it is
+/// damaged.
+fn remove_whole(
+    dataset: &DatasetRef<'_>,
+    manifest: Option<&DatasetManifest>,
+    limits: &DataLimits,
+) -> Result<u64, DataError> {
+    let DatasetRef { project, name } = *dataset;
     let journal_shown = journal_file(name);
     let journal_path = resolve(project, &journal_shown, limits)?;
     let still_runs = || DataError::StillRuns {
@@ -64,11 +113,15 @@ pub fn remove_dataset(dataset: &DatasetRef<'_>, limits: &DataLimits) -> Result<u
     }
     let mut removed = 0;
     if journal::read(project, name, limits)?.is_some() {
-        removed += remove_left_over(dataset, limits)?;
+        removed += match manifest {
+            Some(_) => remove_left_over(dataset, limits)?,
+            // The dataset has no file named as a temporary one, as far as anybody can tell.
+            None => remove_temporary(dataset, &BTreeSet::new(), limits)?,
+        };
     }
     let folder = own_folder(project, name, limits)?;
     let doomed = match &folder {
-        Some(folder) => files_in(folder, dataset, &manifest, limits)?,
+        Some(folder) => files_in(folder, dataset, manifest, limits)?,
         None => Vec::new(),
     };
 
@@ -123,12 +176,22 @@ fn own_folder(
     }
 }
 
+/// Whether `file_name` is what every import and split calls one of the two parts it makes.
+fn is_usual_file(file_name: &str) -> bool {
+    [DatasetFormat::Text, DatasetFormat::JsonLines]
+        .into_iter()
+        .filter_map(|format| file_name.strip_suffix(file_extension(format)))
+        .filter_map(|stem| stem.strip_suffix('.'))
+        .any(|part| part == TRAIN_SPLIT || part == VALIDATION_SPLIT)
+}
+
 /// Every file in `folder`, the folder of `dataset`, if each of them is a file `manifest` names
-/// there and unchanged since; else the first that is not, as [`DataError::NotOwnFile`].
+/// there and unchanged since, or without a manifest one of the usual files; else the first that
+/// is not, as [`DataError::NotOwnFile`].
 fn files_in(
     folder: &Path,
     dataset: &DatasetRef<'_>,
-    manifest: &DatasetManifest,
+    manifest: Option<&DatasetManifest>,
     limits: &DataLimits,
 ) -> Result<Vec<Doomed>, DataError> {
     let shown_folder = dataset_folder(dataset.name);
@@ -139,13 +202,14 @@ fn files_in(
         let file_name = file_name.to_string_lossy();
         let shown = format!("{shown_folder}/{file_name}");
         // A split file named as an import names it: the journal takes no other name.
-        let split = manifest
-            .splits
-            .iter()
-            .find(|split| split.file == shown && is_split_file(&file_name, limits));
-        let own = match split {
-            Some(split) => Doomed::unchanged(dataset.project, split, limits)?,
-            None => None,
+        let is_own =
+            |split: &&DatasetSplit| split.file == shown && is_split_file(&file_name, limits);
+        let split = manifest.and_then(|manifest| manifest.splits.iter().find(is_own));
+        let goes = split.is_some() || (manifest.is_none() && is_usual_file(&file_name));
+        let own = if goes {
+            Doomed::as_expected(dataset.project, &shown, split, limits)?
+        } else {
+            None
         };
         files.push(own.ok_or_else(|| DataError::NotOwnFile {
             path: format!("{shown_folder}/{}", printable(&file_name)),
@@ -154,32 +218,42 @@ fn files_in(
     Ok(files)
 }
 
-/// A file of the dataset that is as its manifest says.
+/// A file of the dataset that goes with it.
 struct Doomed {
     path: PathBuf,
-    split: DatasetSplit,
+    /// The file inside the project folder.
+    shown: String,
+    bytes: u64,
+    sha256: String,
     /// Which file was looked at, if the system can tell files apart.
     own: Option<OwnFile>,
 }
 
 impl Doomed {
-    /// The file of `split`, or `None` if it is not what the manifest says any more.
-    fn unchanged(
+    /// The file `shown` of the project, or `None` if it is no regular file, or not what the
+    /// manifest says in `split` any more; without that it goes as it is.
+    fn as_expected(
         project: &Path,
-        split: &DatasetSplit,
+        shown: &str,
+        split: Option<&DatasetSplit>,
         limits: &DataLimits,
     ) -> Result<Option<Self>, DataError> {
-        let path = resolve(project, &split.file, limits)?;
+        let path = resolve(project, shown, limits)?;
         let own = OwnFile::of_name(&path).ok();
         let found = path
             .symlink_metadata()
-            .map_err(|error| DataError::io_at(&split.file, "reading its metadata", &error))?;
-        let unchanged = is_regular(&found)
-            && found.len() == split.bytes
-            && checksum(&path, &split.file, split.bytes)? == split.sha256;
+            .map_err(|error| DataError::io_at(shown, "reading its metadata", &error))?;
+        let bytes = found.len();
+        if !is_regular(&found) || split.is_some_and(|split| split.bytes != bytes) {
+            return Ok(None);
+        }
+        let sha256 = checksum(&path, shown, bytes)?;
+        let unchanged = split.is_none_or(|split| split.sha256 == sha256);
         Ok(unchanged.then(|| Self {
             path,
-            split: split.clone(),
+            shown: shown.to_owned(),
+            bytes,
+            sha256,
             own,
         }))
     }
@@ -187,13 +261,13 @@ impl Doomed {
     /// Names the file in the journal, as the step that made it named it: complete under a
     /// temporary name, which nothing has now, and given its own name from there.
     fn note(&self, removal: &mut Removal) -> Result<(), DataError> {
-        let shown = &self.split.file;
+        let shown = &self.shown;
         let (folder, file) = shown.rsplit_once('/').unwrap_or(("", shown));
         let from = format!("{folder}/.{file}.0.0{TEMPORARY_SUFFIX}");
         removal.note(&Record::Written {
             path: from.clone(),
-            bytes: self.split.bytes,
-            sha256: self.split.sha256.clone(),
+            bytes: self.bytes,
+            sha256: self.sha256.clone(),
         })?;
         removal.note(&Record::Name {
             path: shown.clone(),
@@ -204,7 +278,7 @@ impl Doomed {
     /// Removes the file, unless another one has its name since it was looked at. Returns how
     /// many files that were: none if it is gone already.
     fn remove(&self) -> Result<u64, DataError> {
-        let shown = &self.split.file;
+        let shown = &self.shown;
         let failed = |error| DataError::io_at(shown, "removing the file", &error);
         let Some(own) = self.own else {
             return fs::remove_file(&self.path).map(|()| 1).map_err(failed);
@@ -451,6 +525,37 @@ mod tests {
             // The name is free again.
             scratch.import();
             assert!(scratch.is_whole(), "{at}");
+        }
+    }
+
+    /// The same for one whose manifest is damaged, also if a removal before was ended while
+    /// the manifest was still there.
+    #[test]
+    fn a_removal_of_a_damaged_dataset_ended_anywhere_can_be_finished() {
+        for at in 0.. {
+            let scratch = Scratch::new("damaged-anywhere");
+            fs::write(scratch.project.join("data/d.json"), b"{").unwrap();
+            let remove = || remove_dataset_or_damaged(&scratch.dataset(), &limits());
+            crash::arm(at);
+            let result = remove();
+            crash::disarm();
+            if result.is_ok() {
+                assert_eq!(result, Ok(3));
+                assert!(scratch.names().is_empty(), "{:?}", scratch.names());
+                return;
+            }
+            assert_eq!(result, Err(DataError::Cancelled), "{at}");
+            match scratch.state() {
+                State::Finished => {
+                    assert!(scratch.project.join("data/d/train.txt").is_file(), "{at}");
+                    remove().unwrap();
+                }
+                State::Unfinished => {
+                    remove_unfinished(&scratch.dataset(), &limits()).unwrap();
+                }
+                other => panic!("{at}: {other:?}"),
+            }
+            assert!(scratch.names().is_empty(), "{at}: {:?}", scratch.names());
         }
     }
 

@@ -4,21 +4,21 @@
 
 mod common;
 
-use common::fake::{fake, new_project, recipe};
+use common::fake::{fake, graph, new_project, recipe, started, step, template};
 use common::{Wakes, finish};
 use easylabs_i18n::{LANGUAGES, Translator};
-use easylabs_ir::{LossMeasure, StartWeights};
+use easylabs_ir::{Event, LossMeasure, StartWeights};
 use easylabs_workbench::{
-    AdapterMatrix, AgentChange, AgentFileState, AgentProposal, AgentSender, AgreedStart, CopyPlan,
-    Core, CoreFailure, CoreMethod, DamagedDataset, DatasetUse, DetailsCount, EvaluationChoice,
-    EvaluationInfo, ExportChoice, ExportInfo, ExportNaming, ExportedFile, FakeCore, FakeEvaluate,
-    FakeExport, FakeLora, FakeMachines, FakeMedia, FakePreference, FakeSeedGroup, FakeSeedGroups,
-    FakeStart, HeldOut, HoldOut, JobEnd, JobMessage, LeftThere, MachineConnection, MachineFacts,
-    ManualClock, MediaChoice, MediaDatasetInfo, MediaDatasets, MediaFolder, MediaImportInfo,
-    MediaKind, MediaLabels, MediaStage, Migration, ModelInfo, ModelOffer, Msg, NewFolder,
-    OldProject, PreferenceInfo, ProjectInfo, RecipeCheck, RunId, RunState, RunUse, SeedGroupId,
-    StartChoice, StartOrigin, Survey, TaskContext, TaskPoll, TaskRunner, TryOutRequest,
-    TryOutSettings, WbError,
+    AdapterMatrix, AgentChange, AgentFileState, AgentProposal, AgentSender, AgreedStart, Clock,
+    CopyPlan, Core, CoreFailure, CoreMethod, DamagedDataset, DatasetUse, DetailsCount,
+    EvaluationChoice, EvaluationInfo, ExportChoice, ExportInfo, ExportNaming, ExportedFile,
+    FakeCore, FakeEvaluate, FakeExport, FakeLora, FakeMachines, FakeMedia, FakePreference,
+    FakeSeedGroup, FakeSeedGroups, FakeStart, HeldOut, HoldOut, JobEnd, JobMessage, LeftThere,
+    MachineConnection, MachineFacts, ManualClock, MediaChoice, MediaDatasetInfo, MediaDatasets,
+    MediaFolder, MediaImportInfo, MediaKind, MediaLabels, MediaStage, Migration, ModelInfo,
+    ModelOffer, Msg, NewFolder, OldProject, PreferenceInfo, ProjectInfo, RecipeCheck, RunId,
+    RunState, RunUse, SeedGroupId, SpareCheckpoints, StartChoice, StartOrigin, Survey, TaskContext,
+    TaskPoll, TaskRunner, TryOutRequest, TryOutSettings, WbError,
 };
 use std::{
     collections::BTreeSet,
@@ -44,6 +44,7 @@ fn core_at(clock: &Arc<ManualClock>) -> (FakeCore, ProjectInfo) {
 fn offer() -> ModelOffer {
     ModelOffer {
         entry: "model.tiny".to_owned(),
+        name: "model.tiny".to_owned(),
         version: "1".to_owned(),
         folder: "components/model.tiny".into(),
     }
@@ -959,6 +960,7 @@ fn a_dataset_that_cannot_be_used_holds_its_name_until_it_is_removed() {
     let damaged = DamagedDataset {
         name: "words".to_owned(),
         problem: CoreFailure::other("EL-DATA-021", "the description names another dataset"),
+        removable: true,
     };
     core.fake_unusable(|set| {
         set.damaged = vec![damaged.clone()];
@@ -977,6 +979,12 @@ fn a_dataset_that_cannot_be_used_holds_its_name_until_it_is_removed() {
     assert_eq!(split.unwrap_err().code, "EL-DATA-019");
     let words = import(Path::new("notes/words.txt"));
     assert_eq!(words.unwrap_err().code, "EL-WB-102");
+
+    // The damaged one can be asked about and goes; the name is free again then.
+    let used = core.dataset_use(&project, "words", task).unwrap();
+    assert_eq!(used, DatasetUse::default());
+    assert_eq!(core.remove_dataset(&project, "words", task).unwrap(), 1);
+    assert!(import(Path::new("notes/words.txt")).is_ok());
 
     let removed = core.remove_media_leftovers(&project, "my_story", task);
     assert_eq!(removed.unwrap(), 1);
@@ -1060,6 +1068,85 @@ fn a_run_goes_unless_it_computes_here_or_elsewhere() {
     assert!(left.iter().all(|entry| entry.run == sent.run) && left.len() == 1);
     assert!(core.remove_run(&project, &here, task).is_err());
     assert!(core.run_detail(&project, &here).is_err());
+}
+
+/// As in the core: all but the last checkpoint and those something begins with, and only of a run
+/// that is finished. The run goes on telling its curve, without the checkpoints that are gone.
+#[test]
+fn the_spare_checkpoints_of_a_finished_run_go() {
+    let checkpoint = |step: u64| {
+        JobMessage::Event(Event::Checkpoint {
+            step,
+            file: format!("checkpoints/part1/step{step}.safetensors"),
+            sha256: "0".repeat(64),
+        })
+    };
+    let done = Event::Finished { step: 3, loss: 1.0 };
+    let mut messages = vec![started(0)];
+    for at in 1..=3 {
+        messages.extend([step(at, 1.0), checkpoint(at)]);
+    }
+    messages.extend([JobMessage::Event(done), JobMessage::Ended(JobEnd::Finished)]);
+    let clock = Arc::new(ManualClock::new(0));
+    let core = FakeCore::builder()
+        .clock(Arc::clone(&clock) as Arc<dyn Clock>)
+        .template(template())
+        .graph("graphs/main.json", graph())
+        .run_script(messages.into_iter().map(|message| (100, message)).collect())
+        .build();
+    let task = &TaskContext::detached();
+    let project = core.create_project(&new_project("p"), task).unwrap();
+    let run = core.start_run(&project, &recipe(), false).unwrap().run;
+    let spare = || core.spare_checkpoints(&project, &run, None, task).unwrap();
+    let files = |steps: &[u64]| -> Vec<String> {
+        let file = |step| format!("runs/{run}/checkpoints/part1/step{step}.safetensors");
+        steps.iter().map(file).collect()
+    };
+    let remove = |steps: &[u64]| core.remove_spare_checkpoints(&project, &run, &files(steps), task);
+    let steps = || {
+        let mut steps = Vec::new();
+        let mut take = |event: &Event| {
+            if let Event::Checkpoint { step, .. } = event {
+                steps.push(*step);
+            }
+        };
+        core.run_events(&project, &run, task, &mut take).unwrap();
+        steps
+    };
+    assert_eq!(spare(), SpareCheckpoints::default(), "it computes");
+    assert_eq!(remove(&[1]).unwrap_err().code, "EL-CORE-005");
+    clock.advance(1_000);
+    core.pump();
+    assert_eq!(steps(), [1, 2, 3]);
+
+    core.fake_run_removal(|set| set.checkpoint_bytes = 7);
+    let expected = SpareCheckpoints {
+        bytes: 14,
+        files: files(&[1, 2]),
+        all: 3,
+        begun_with: Vec::new(),
+    };
+    assert_eq!(spare(), expected);
+    let begins_with_one = SpareCheckpoints {
+        bytes: 7,
+        files: files(&[2]),
+        all: 3,
+        begun_with: vec![1],
+    };
+    let needed = core.spare_checkpoints(&project, &run, Some(1), task);
+    assert_eq!(needed.unwrap(), begins_with_one);
+    core.fake_run_removal(|set| set.begun_with = vec![1]);
+    assert_eq!(spare(), begins_with_one);
+    assert_eq!(remove(&[1, 2]).unwrap().bytes, 7);
+    assert_eq!(steps(), [1, 3]);
+    core.fake_run_removal(|set| set.begun_with.clear());
+    assert_eq!(remove(&[2]).unwrap().bytes, 0, "nobody agreed to the other");
+    assert_eq!(steps(), [1, 3]);
+    assert_eq!(remove(&[1]).unwrap().bytes, 7);
+    assert_eq!(steps(), [3]);
+    assert_eq!(core.runs(&project).unwrap()[0].state, RunState::Finished);
+    let unknown = core.spare_checkpoints(&project, &RunId::new("run-99"), None, task);
+    assert_eq!(unknown.unwrap_err().code, "EL-WB-101");
 }
 
 /// As in the core: the seed of a removed run counts as one that was not computed yet, and the

@@ -8,6 +8,8 @@ mod away;
 mod dataset_removal;
 #[path = "run_removal.rs"]
 mod run_removal;
+#[path = "spare_checkpoints.rs"]
+mod spare_checkpoints;
 #[path = "try_out.rs"]
 mod try_out;
 
@@ -113,6 +115,34 @@ pub const ALL: &[(&str, fn())] = &[
     (
         "a_run_is_removed_while_a_call_works_on_its_group",
         run_removal::goes_while_its_group_is_busy,
+    ),
+    (
+        "the_older_checkpoints_of_a_finished_run_go_and_nothing_offers_them_any_more",
+        spare_checkpoints::all_but_the_last_go,
+    ),
+    (
+        "a_checkpoint_a_run_a_group_or_a_recipe_begins_with_stays",
+        spare_checkpoints::those_begun_with_stay,
+    ),
+    (
+        "no_checkpoint_goes_that_the_question_did_not_name",
+        spare_checkpoints::no_more_goes_than_was_told,
+    ),
+    (
+        "while_a_file_that_may_need_one_cannot_be_read_every_checkpoint_stays",
+        spare_checkpoints::in_doubt_all_of_them_stay,
+    ),
+    (
+        "a_run_that_is_not_finished_or_is_used_keeps_every_checkpoint",
+        spare_checkpoints::a_run_that_needs_them_keeps_them,
+    ),
+    (
+        "a_checkpoint_another_program_holds_goes_the_next_time",
+        spare_checkpoints::one_that_is_held_goes_later,
+    ),
+    (
+        "freeing_the_space_of_a_run_ended_hard_at_any_step_leaves_it_finished",
+        spare_checkpoints::ended_hard_at_any_point,
     ),
     (
         "two_runs_in_one_project_do_not_disturb_each_other",
@@ -3148,32 +3178,44 @@ fn unread_backlog() {
     }
 }
 
+/// How many runs [`cancel_during_check`] starts at most.
+const CANCELLED_RUNS: u32 = 5;
+
 fn cancel_during_check() {
     let lab = Lab::new("cancel-check");
     let core = lab.core("huge-checkpoint");
-    let job = lab.start(&core, None);
-    loop {
-        match job.next(Duration::from_secs(20)) {
-            Some(JobMessage::Event(Event::Step { step: 1, .. })) => break,
-            Some(JobMessage::Event(_)) => {}
-            other => panic!("{other:?}"),
+    for attempt in 1..=CANCELLED_RUNS {
+        let job = lab.start(&core, None);
+        loop {
+            match job.next(Duration::from_secs(20)) {
+                Some(JobMessage::Event(Event::Step { step: 1, .. })) => break,
+                Some(JobMessage::Event(_)) => {}
+                other => panic!("{other:?}"),
+            }
         }
+        // The checkpoint of step 1 is a file of 512 MiB with a wrong checksum: a check that
+        // reads it to its end refuses it and fails the run. A cancel while it is read ends
+        // the check and the run is cancelled.
+        job.cancel();
+        let (events, end) = finish_within(&job, Duration::from_secs(120));
+        // On a busy computer the check may be over before the cancel is asked for. Such a run
+        // says nothing, so there is another one.
+        let was_refused = matches!(&end, JobEnd::Failed(failure) if failure.code == "EL-CORE-015");
+        if was_refused && attempt < CANCELLED_RUNS {
+            continue;
+        }
+        assert_eq!(end, JobEnd::Cancelled, "{events:?}");
+        let log = lab.log(job.run_id());
+        assert_eq!(log.events.last(), Some(&Event::Cancelled { step: 1 }));
+        assert!(
+            !log.events
+                .iter()
+                .any(|event| matches!(event, Event::Checkpoint { .. })),
+            "{:?}",
+            log.events
+        );
+        break;
     }
-    // The checkpoint of step 1 is a file of 512 MiB with a wrong checksum: a check that
-    // reads it to its end refuses it and fails the run. A cancel while it is read ends
-    // the check and the run is cancelled.
-    job.cancel();
-    let (events, end) = finish_within(&job, Duration::from_secs(120));
-    assert_eq!(end, JobEnd::Cancelled, "{events:?}");
-    let log = lab.log(job.run_id());
-    assert_eq!(log.events.last(), Some(&Event::Cancelled { step: 1 }));
-    assert!(
-        !log.events
-            .iter()
-            .any(|event| matches!(event, Event::Checkpoint { .. })),
-        "{:?}",
-        log.events
-    );
 }
 
 fn cancel_during_last_check() {

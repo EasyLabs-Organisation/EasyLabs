@@ -36,7 +36,7 @@ use super::{AreaContext, AreaView, ShellRequest};
 use crate::UiTexts;
 use crate::saving::RunQuestion;
 use acts::{Act, LessonPlace};
-use easylabs_egui_kit::{a11y, message_card, page, theme};
+use easylabs_egui_kit::{a11y, focus, message_card, page, theme};
 use easylabs_learn::{LearnLimits, Opened, StepKind};
 use easylabs_workbench::{
     ActionId, ActionRegistry, Area, Arrangement, CoreFailure, DockLayout, NoProject, PaneKind,
@@ -136,6 +136,8 @@ pub struct StartArea {
     page: Page,
     /// Whether another page was turned to since the main pane was drawn.
     turned: bool,
+    /// Whether the first control of the page gets the keyboard, the next time it is drawn.
+    takes_keyboard: bool,
     answers: Answers,
     /// What a screen reader is to be told once the page is drawn, which shows it already.
     spoken: Option<String>,
@@ -192,6 +194,7 @@ impl StartArea {
             registry: ActionRegistry::standard().ok(),
             page: Page::Overview,
             turned: false,
+            takes_keyboard: false,
             answers: Answers::default(),
             spoken: None,
             limits: default_limits(),
@@ -531,12 +534,21 @@ impl StartArea {
         // The strip below goes when there is a project to list. With ids that do not depend on
         // it, what has the keyboard focus on the page keeps it.
         let scope = UiBuilder::new().scope_id(Id::unique("easylabs.start.main"));
+        // The controls of the page come after all that is drawn already.
+        let first = std::mem::take(&mut self.takes_keyboard)
+            .then(|| focus::controls(ui.ctx(), ui.layer_id()).len());
         ui.scope_builder(scope, |ui| {
             ScrollArea::vertical()
                 .id_salt(salt)
                 .auto_shrink([false, false])
                 .show(ui, |ui| column(ui, widest, page_ui));
         });
+        if let Some(first) = first {
+            let controls = focus::controls(ui.ctx(), ui.layer_id());
+            if let Some(control) = controls.get(first) {
+                ui.memory_mut(|memory| memory.request_focus(*control));
+            }
+        }
         if let Some(again) = open_again {
             self.open_failed = None;
             if again {
@@ -632,6 +644,10 @@ impl AreaView for StartArea {
                 ui.scope_builder(scope, |ui| self.main_ui(ui, ctx));
             }
         }
+    }
+
+    fn take_keyboard(&mut self) {
+        self.takes_keyboard = true;
     }
 
     /// Without a project to list, the side pane would only say that there is none.

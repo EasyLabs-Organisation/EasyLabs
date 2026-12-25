@@ -366,12 +366,20 @@ fn choices_ui(ui: &mut Ui, texts: &UiTexts, question: &mut ApproveQuestion) {
 }
 
 fn failure_ui(ui: &mut Ui, texts: &UiTexts, question: &ApproveQuestion, failure: &CoreFailure) {
+    // A failure that brings what helps says it itself; every other one can only be tried again.
+    let values = failure.values();
+    let (why, fix) = if values.is_empty() {
+        (String::new(), texts.text("approve.failed_fix"))
+    } else {
+        let explained = texts.explained_with(&failure.code, &values);
+        (explained.why, explained.fix)
+    };
     let content = CardContent {
         severity: Severity::Error,
         title: texts.text(question.key("approve.failed_title", "approve.change_failed_title")),
         what: texts.text(question.key("approve.failed_what", "approve.change_failed_what")),
-        why: String::new(),
-        fix: texts.text("approve.failed_fix"),
+        why,
+        fix,
         code: failure.code.clone(),
         technical: failure.message.clone(),
         actions: Vec::new(),

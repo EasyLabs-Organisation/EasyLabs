@@ -41,7 +41,7 @@ pub use error::DataAreaError;
 pub use limits::DataViewLimits;
 pub(crate) use remove::names_line;
 pub use source::{CoreDatasets, DatasetSource, NoDatasets};
-pub(crate) use view::{dataset_label, part_choice, part_label, size_text, whole};
+pub(crate) use view::{dataset_label, free_name, part_choice, part_label, size_text, whole};
 
 use super::{AreaContext, AreaView, ShellRequest};
 use crate::UiTexts;

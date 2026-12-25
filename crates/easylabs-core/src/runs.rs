@@ -65,7 +65,8 @@
 //! file of a later step, in the folder of a segment the log does not hold, or under another
 //! name, is work the log does not hold; an empty folder is none. Of each folder only its
 //! lowest and its highest step are kept, so a run with any number of checkpoints is read in
-//! the same memory.
+//! the same memory. A checkpoint before the last one may be gone: nothing goes on from it, and
+//! [`Core::remove_spare_checkpoints`](crate::Core::remove_spare_checkpoints) frees its space.
 //!
 //! The file of a trained adapter goes the same way, to `files/part<k>/adapter.safetensors`,
 //! after the checkpoint of the last step. A stop before the log records it leaves a file of a
@@ -83,11 +84,13 @@
 
 use crate::{
     CoreError, Failure, Left, Project, RemotePlace,
-    elsewhere::Note,
+    elsewhere::{NOTE_FILE, Note},
+    file_mark,
     log_scan::{CheckpointRecord, LogSummary, read_log},
     own_blocks::check_copies,
     project::most_listed,
     run_folder::{self, CHECKPOINTS_FOLDER, FILES_FOLDER, RUNS_FOLDER, run_folder},
+    saved_file::is_missing,
     text::clean_text,
 };
 use easylabs_ir::{
@@ -95,7 +98,11 @@ use easylabs_ir::{
     Limits, Recipe, RunFileKind, RunManifest, RunStatus, StartRecord, StartWeights,
     check_file_identifier, read_in_project, resolve_in_project, verify_file,
 };
-use std::{collections::BTreeSet, fs, path::Path};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    path::Path,
+};
 
 /// The state of a run, as the core reads it from the folder of the run.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -212,6 +219,67 @@ pub(crate) fn run_names(project: &Path, limits: &Limits) -> Result<Vec<String>, 
         }
     }
     Ok(names.into_iter().collect())
+}
+
+/// The files of a run that tell how it stands: what a list says of a run changes only with them
+/// and with its lock. What a run offers besides, such as its earlier checkpoints, changes also
+/// with the files in its folder of checkpoints.
+const TELLING_FILES: [&str; 3] = ["manifest.json", "events.jsonl", NOTE_FILE];
+
+/// The mark of every run of `project`, by the name of the run; see
+/// [`Core::run_marks`](crate::Core::run_marks).
+pub(crate) fn marks(project: &Project) -> Result<BTreeMap<String, String>, CoreError> {
+    let names = run_names(&project.folder, &project.limits)?;
+    let marked = names.into_iter().map(|run_id| {
+        let mark = mark(project, &run_id);
+        (run_id, mark)
+    });
+    Ok(marked.collect())
+}
+
+/// The mark of the run `run_id`: a line for each of the [`TELLING_FILES`] it has, one for its
+/// checkpoints, and one more while a job holds its lock. A file that leads out of its place counts
+/// as not there.
+fn mark(project: &Project, run_id: &str) -> String {
+    let (root, limits) = (&project.folder, &project.limits);
+    let mut mark = String::new();
+    for name in TELLING_FILES {
+        let relative = format!("{}/{name}", run_folder(run_id));
+        let found = resolve_in_project(root, &relative, limits.graph.max_text_bytes)
+            .ok()
+            .and_then(|path| fs::symlink_metadata(path).ok());
+        if let Some(found) = found {
+            mark.push_str(&file_mark::line(name, &found));
+        }
+    }
+    mark.push_str(&checkpoints_line(root, run_id, limits));
+    if run_folder::in_use(root, run_id, limits).unwrap_or(true) {
+        mark.push_str("in use\n");
+    }
+    mark
+}
+
+/// A line about the checkpoints of the run `run_id`: how many folders and how many files there
+/// are. They are counted and not looked at. The log tells of every checkpoint that came, but not
+/// of one that was removed to free its space.
+fn checkpoints_line(project: &Path, run_id: &str, limits: &Limits) -> String {
+    let relative = format!("{}/{CHECKPOINTS_FOLDER}", run_folder(run_id));
+    // A folder that cannot be read counts as empty. An error ends the reading: Windows may report
+    // the same one again and again.
+    let entries = |folder: &Path| {
+        let read = fs::read_dir(folder).into_iter().flatten();
+        read.map_while(Result::ok)
+    };
+    let (mut parts, mut files) = (0_usize, 0_usize);
+    if let Ok(folder) = resolve_in_project(project, &relative, limits.graph.max_text_bytes) {
+        for part in entries(&folder) {
+            parts += 1;
+            if part.file_type().is_ok_and(|kind| kind.is_dir()) {
+                files += entries(&part.path()).count();
+            }
+        }
+    }
+    format!("{CHECKPOINTS_FOLDER}\n{parts}\n{files}\n")
 }
 
 /// The short line of the run `run_id`, its state by [`assess`]; none for a folder that holds
@@ -348,6 +416,27 @@ pub(crate) fn run_events(
     assess(&project.folder, run_id, limits, visit).map(|assessed| assessed.log)
 }
 
+/// Whether what `event` of the run `run_id` tells of is still there. Only a checkpoint before the
+/// last one can be gone while the run is whole: a person can free its space
+/// ([`Core::remove_spare_checkpoints`](crate::Core::remove_spare_checkpoints)), and the log goes
+/// on telling that it was made. Whoever offers checkpoints leaves such a one out.
+pub(crate) fn is_there(project: &Path, run_id: &str, limits: &Limits, event: &Event) -> bool {
+    let Event::Checkpoint { file, .. } = event else {
+        return true;
+    };
+    let relative = format!("{}/{file}", run_folder(run_id));
+    let path = resolve_in_project(project, &relative, limits.graph.max_text_bytes);
+    !path.is_ok_and(|path| easylabs_ir::is_missing(&path))
+}
+
+/// The highest step of which the run `run_id` has the file of a checkpoint; none without such a
+/// file, and neither if nobody can say it.
+pub(crate) fn last_step_there(project: &Path, run_id: &str, limits: &Limits) -> Option<u64> {
+    let parts = checkpoint_folders(project, run_id, limits, limits.files.max_entries).ok()?;
+    let highest = parts.iter().filter_map(|part| part.steps);
+    highest.map(|(_, high)| high).max()
+}
+
 /// Whether a job holds the lock of the run `run_id` while it is still making the files of a
 /// new run: the folder holds no run yet ([`never_made`]). A lock alone proves nothing: a run
 /// that has its record is never "being made".
@@ -460,31 +549,81 @@ pub(crate) struct Origin {
     pub(crate) learned: Option<String>,
 }
 
+/// What the run `run_id` began with, as [`said_start`] finds it. For a look at many runs: none
+/// also stands for a run whose files cannot be read.
+pub(crate) fn named_start(project: &Path, run_id: &str, limits: &Limits) -> Option<StartWeights> {
+    said_start(project, run_id, limits).ok().flatten()
+}
+
+/// A file of the project that is there and cannot be read as what it should be.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Unread {
+    /// The file, inside the project.
+    pub(crate) file: String,
+    /// Why it cannot be read.
+    pub(crate) reason: String,
+}
+
+/// What something begins with as its files say it, none for random numbers; or else those of its
+/// files that are there and cannot be read, never none.
+pub(crate) type SaidStart = Result<Option<StartWeights>, Vec<Unread>>;
+
 /// What the run `run_id` began with, as the first of its files that can be read says it: its
 /// record, the note about the machine it was sent to before it had one, or its copy of the
-/// recipe. For a look at many runs: nothing is checked, and none also stands for a run whose
-/// files say nothing.
-pub(crate) fn named_start(project: &Path, run_id: &str, limits: &Limits) -> Option<StartWeights> {
-    let read = |name: &str| {
-        read_in_project(
-            project,
-            &format!("{}/{name}", run_folder(run_id)),
-            limits.graph.max_text_bytes,
-            crate::project_write::json_bytes(limits),
-        )
-        .ok()
-    };
-    let record = read("manifest.json").and_then(|bytes| RunManifest::from_json(&bytes).ok());
-    let draft = || {
-        let note = Note::glance(project, run_id, limits).ok().flatten()?;
-        note.draft.map(|draft| *draft)
-    };
-    match record.or_else(draft) {
-        Some(record) => record.start.map(|start| start.source),
-        None => read("recipe.json")
-            .and_then(|bytes| Recipe::from_json(&bytes).ok())
-            .and_then(|recipe| recipe.start),
+/// recipe. Nothing is checked. A run that has none of them began with nothing.
+pub(crate) fn said_start(project: &Path, run_id: &str, limits: &Limits) -> SaidStart {
+    let mut unread = Vec::new();
+    let record = |bytes: &[u8]| RunManifest::from_json(bytes);
+    match file_of_run(project, run_id, "manifest.json", limits, record) {
+        Ok(Some(record)) => return Ok(record.start.map(|start| start.source)),
+        Ok(None) => {}
+        Err(file) => unread.push(file),
     }
+    match Note::glance(project, run_id, limits) {
+        Ok(note) => {
+            if let Some(draft) = note.and_then(|note| note.draft) {
+                return Ok(draft.start.map(|start| start.source));
+            }
+        }
+        Err(error) => unread.push(Unread {
+            file: format!("{}/{NOTE_FILE}", run_folder(run_id)),
+            reason: error.to_string(),
+        }),
+    }
+    let recipe = |bytes: &[u8]| Recipe::from_json(bytes);
+    match file_of_run(project, run_id, "recipe.json", limits, recipe) {
+        Ok(Some(recipe)) => return Ok(recipe.start),
+        Ok(None) => {}
+        Err(file) => unread.push(file),
+    }
+    if unread.is_empty() {
+        Ok(None)
+    } else {
+        Err(unread)
+    }
+}
+
+/// The file `name` in the folder of the run `run_id` as `read` understands it; none if nothing
+/// is there.
+fn file_of_run<T, E: std::fmt::Display>(
+    project: &Path,
+    run_id: &str,
+    name: &str,
+    limits: &Limits,
+    read: impl FnOnce(&[u8]) -> Result<T, E>,
+) -> Result<Option<T>, Unread> {
+    let file = format!("{}/{name}", run_folder(run_id));
+    let max_bytes = crate::project_write::json_bytes(limits);
+    let bytes = read_in_project(project, &file, limits.graph.max_text_bytes, max_bytes);
+    let reason = match bytes {
+        Ok(bytes) => match read(&bytes) {
+            Ok(content) => return Ok(Some(content)),
+            Err(error) => error.to_string(),
+        },
+        Err(error) if !is_missing(project, &file, limits).unwrap_or(false) => error.to_string(),
+        Err(_) => return Ok(None),
+    };
+    Err(Unread { file, reason })
 }
 
 /// The checksum of the part of `dataset` a run learns from.
@@ -996,11 +1135,13 @@ fn checkpoint_folders(
             .map_err(|error| CoreError::io("reading the folder", &inner, &error))?;
         for file in files {
             let file = file.map_err(|error| CoreError::io("reading the folder", &inner, &error))?;
-            let file_name = file.file_name();
-            let regular = file
-                .path()
-                .symlink_metadata()
-                .is_ok_and(|found| found.is_file());
+            let (file_name, path) = (file.file_name(), file.path());
+            let regular = match path.symlink_metadata() {
+                Ok(found) => found.is_file(),
+                // Somebody frees the space of the run at this moment.
+                Err(error) if easylabs_ir::nothing_at(&path, &error) => continue,
+                Err(_) => false,
+            };
             let Some(step) = file_name.to_str().and_then(named_step).filter(|_| regular) else {
                 return Err(not_recorded(
                     run_id,
@@ -1349,7 +1490,8 @@ pub(crate) fn detail(
 #[cfg(test)]
 mod tests {
     use super::{
-        PartFolder, RunState, Span, assess, check_checkpoint_folders, named_step, part_number,
+        PartFolder, RunState, Span, assess, check_checkpoint_folders, checkpoint_folders,
+        named_step, part_number,
     };
     use crate::{
         Core, CoreConfig, Project, RunOptions, WorkerProgram, WorkerTimes,
@@ -1357,8 +1499,8 @@ mod tests {
         run_start::prepare_new,
         train_job::{Start, TrainPlan},
     };
-    use easylabs_ir::{EngineInfo, Event, Hardware, JsonFile, SCHEMA_VERSION};
-    use std::{fs, time::Duration};
+    use easylabs_ir::{EngineInfo, Event, Hardware, JsonFile, SCHEMA_VERSION, SafetyProfile};
+    use std::{fs, thread, time::Duration};
 
     /// The state of the run `run_id`, with every event of its log passed to `visit` on the way.
     fn state(project: &Project, run_id: &str, visit: &mut dyn FnMut(&Event)) -> RunState {
@@ -1431,6 +1573,42 @@ mod tests {
         assert_eq!(before, RunState::Running);
         assert_eq!(meanwhile, RunState::Running);
         assert_eq!(after, RunState::Interrupted);
+    }
+
+    /// Another program frees the space of a run while this one looks at it: a file that is gone
+    /// between the list of the folder and the look at the file is no reason to call the run
+    /// damaged.
+    #[test]
+    fn a_checkpoint_that_goes_while_the_folder_is_read_is_passed_over() {
+        let root = std::env::temp_dir().join(format!("easylabs-core-goes-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        let part = root.join("runs/run-1/checkpoints/part1");
+        fs::create_dir_all(&part).unwrap();
+        let limits = SafetyProfile::Learning.limits(&Hardware { memory_mib: 16_384 });
+        let files: Vec<_> = (1..=30)
+            .map(|step| part.join(format!("step{step}.safetensors")))
+            .collect();
+        let look = || checkpoint_folders(&root, "run-1", &limits, 4).map(|parts| parts.len());
+        let mut looks = Vec::new();
+        for _ in 0..25 {
+            for file in &files {
+                fs::write(file, b"weights").unwrap();
+            }
+            thread::scope(|scope| {
+                let removal = scope.spawn(|| {
+                    for file in &files {
+                        fs::remove_file(file).unwrap();
+                    }
+                });
+                while !removal.is_finished() {
+                    looks.push(look());
+                }
+            });
+        }
+        fs::remove_dir_all(&root).unwrap();
+        for look in looks {
+            assert_eq!(look.unwrap(), 1);
+        }
     }
 
     #[test]

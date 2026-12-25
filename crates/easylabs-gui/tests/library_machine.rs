@@ -20,6 +20,7 @@ use egui::{Key, Modifiers, vec2};
 use egui_kittest::kittest::{NodeT as _, Queryable as _};
 use library_support::{Lab, all_labels, click, press_on, settle, shows, wait_for_text};
 use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 
 /// The first words of the page once the computer is known.
@@ -391,6 +392,63 @@ impl Detector for Endless {
             std::thread::sleep(Duration::from_millis(5));
         }
         None
+    }
+}
+
+/// A detection that goes on for as long as the test holds it.
+#[derive(Default)]
+struct Held(AtomicBool);
+
+impl Detector for Held {
+    fn detect(&self, _limit: Duration, task: &TaskContext) -> Option<Inventory> {
+        while self.0.load(Ordering::SeqCst) {
+            if task.is_cancelled() {
+                return None;
+            }
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        Some(library_support::fixed_inventory())
+    }
+}
+
+/// The button is gone while the computer is looked at. Whoever pressed it with the keyboard goes on
+/// there afterwards, and not at the top of the window, also if they stopped it.
+#[test]
+fn after_a_detection_the_keyboard_is_at_its_button_again() {
+    let lab = Lab::new(scratch_folder("library-detect-keyboard"));
+    save_settings(&lab.scratch, |_| {});
+    let held = Arc::new(Held::default());
+    let detector: Arc<dyn Detector> = held.clone();
+    let areas = Areas::standard().with(Box::new(LibraryArea::new(detector)));
+    let mut harness = harness_with(lab.services(), areas, WIDE);
+    harness.key_press_modifiers(Modifiers::CTRL, Key::Num6);
+    library_support::calm(&mut harness);
+    click(&mut harness, "Computer");
+    wait_for_text(&mut harness, ANSWER);
+    settle(&mut harness);
+    for stopped in [false, true] {
+        held.0.store(true, Ordering::SeqCst);
+        press_on(&mut harness, "Detect again", Key::Enter);
+        wait_for_text(&mut harness, "Detecting this computer (at most 20 s)");
+        let button = harness.query_by_role_and_label(Role::Button, "Detect again");
+        assert!(button.is_none(), "it is gone");
+        if stopped {
+            // The one beside the progress stands above the one in the status bar.
+            harness
+                .query_all_by_role_and_label(Role::Button, "Cancel")
+                .min_by(|one, other| one.rect().top().total_cmp(&other.rect().top()))
+                .expect("a detection can be stopped")
+                .focus();
+            library_support::calm(&mut harness);
+            harness.key_press(Key::Enter);
+        } else {
+            held.0.store(false, Ordering::SeqCst);
+        }
+        library_support::calm(&mut harness);
+        settle(&mut harness);
+        library_support::calm(&mut harness);
+        let button = harness.get_by_role_and_label(Role::Button, "Detect again");
+        assert!(button.is_focused(), "stopped: {stopped}");
     }
 }
 

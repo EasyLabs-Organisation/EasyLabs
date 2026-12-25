@@ -55,7 +55,7 @@ use crate::{
     publish::{publish_new, remove_file},
     run_folder,
     run_start::prepare_new,
-    runs,
+    runs::{self, SaidStart, Unread},
     service::{Core, never},
     start,
     text::clean_text,
@@ -702,6 +702,20 @@ pub(crate) struct GroupAtAGlance {
     pub(crate) waiting: bool,
     /// Whether a job works on the group now, here or in another program.
     pub(crate) busy: bool,
+}
+
+/// What each group of `project` begins with, as its file says it.
+pub(crate) fn said_starts(project: &Project) -> Result<Vec<SaidStart>, CoreError> {
+    let said = |group_id: String| match read_group(project, &group_id) {
+        Ok(file) => Ok(file.start.map(|start| start.source)),
+        // It went a moment ago.
+        Err(CoreError::SeedGroup(SeedGroupError::UnknownGroup { .. })) => Ok(None),
+        Err(error) => Err(vec![Unread {
+            file: group_path(&group_id),
+            reason: error.to_string(),
+        }]),
+    };
+    Ok(group_names(project)?.into_iter().map(said).collect())
 }
 
 /// The groups of `project`, oldest first, without those whose file cannot be read: no run is

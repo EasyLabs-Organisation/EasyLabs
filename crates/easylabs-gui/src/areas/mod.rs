@@ -201,6 +201,16 @@ pub enum ShellRequest {
     /// Delete these runs with everything that belongs to them. The window asks first, says what
     /// follows from it, and tells every area which ones are gone ([`AreaView::runs_removed`]).
     RemoveRuns(Vec<NamedRun>),
+    /// Delete the checkpoints of this finished run that nothing needs any more. The window asks
+    /// first and says how much space that frees, and tells every area that what it shows of the
+    /// runs may be old ([`AreaView::runs_removed`]).
+    FreeSpace {
+        /// The run.
+        run: NamedRun,
+        /// The step of the run that the recipe on screen begins with, if it begins with one. That
+        /// checkpoint stays also while the recipe is not saved.
+        needed: Option<u64>,
+    },
 }
 
 /// A graph of the open project that is to be shown in place of the open one.
@@ -504,6 +514,11 @@ pub trait AreaView {
     /// [`DockLayout::default_for`]: easylabs_workbench::DockLayout::default_for
     fn pane_ui(&mut self, ui: &mut Ui, pane: PaneKind, ctx: &mut AreaContext<'_>);
 
+    /// Gives the keyboard to the first control of the page, the next time that is drawn. The
+    /// window asks for it where the keyboard would be nowhere, as after the first start. Only
+    /// asked of the area shown.
+    fn take_keyboard(&mut self) {}
+
     /// Does `action` if it belongs to this area; `false` if the area does not do it (yet).
     fn run_action(&mut self, _action: ActionId, _ctx: &mut AreaContext<'_>) -> bool {
         false
@@ -746,8 +761,8 @@ pub trait AreaView {
     fn evaluate(&mut self, _run: &RunId, _ctx: &mut AreaContext<'_>) {}
 
     /// The runs `gone` of the open project were deleted: the area forgets them, wherever it
-    /// names one, and reads its runs again. None are named if none of those asked for could go:
-    /// what the area shows of the runs may be old then.
+    /// names one, and reads its runs again. None are named if none of those asked for could go, or
+    /// if only checkpoints of a run went: what the area shows of the runs may be old then.
     fn runs_removed(&mut self, _gone: &[RunId], _ctx: &mut AreaContext<'_>) {}
 }
 

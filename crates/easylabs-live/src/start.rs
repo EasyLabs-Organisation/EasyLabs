@@ -58,9 +58,9 @@ impl LiveCore {
         Ok(runs.chain(models).collect())
     }
 
-    /// Takes the installed model `offer` into the project, which calls it by the id of its
-    /// entry. A task cancelled before the core begins changes nothing; from then on the call
-    /// goes on to its end. The answer names the revision that is installed and was taken.
+    /// Takes the installed model `offer` into the project, under the name the offer gives it. A
+    /// task cancelled before the core begins changes nothing; from then on the call goes on to
+    /// its end. The answer names the revision that is installed and was taken.
     pub(crate) fn take(
         &self,
         project: &ProjectInfo,
@@ -74,7 +74,7 @@ impl LiveCore {
         let shown = self.inside(&opened.folder);
         let taken = self
             .core
-            .take_installed_model(&opened, &offer.folder, Some(&offer.entry))
+            .take_installed_model(&opened, &offer.folder, Some(&offer.name))
             .map_err(|error| {
                 self.left.note(error.left_over(), &shown);
                 self.fail(&error, &opened.folder)

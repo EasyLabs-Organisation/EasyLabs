@@ -1,7 +1,7 @@
 //! The detail pane: the dataset chosen, what it holds back for checking and the first entries
 //! of one part. The words of those entries and the files with their checksums are put into
 //! folds, the bounds of the area into one that only experts see. Of a damaged dataset it shows
-//! why it cannot be used.
+//! why it cannot be used, and how to remove it.
 
 use super::in_front::title_id;
 use super::limits::{DataViewLimits, MIB};
@@ -59,25 +59,32 @@ fn added_ui(ui: &mut Ui, name: &str, idle: bool, texts: &UiTexts) -> bool {
     clicked
 }
 
-/// Why `dataset` cannot be used, and that nothing of it was taken away.
-fn damaged_ui(ui: &mut Ui, dataset: &DamagedDataset, texts: &UiTexts) {
-    ScrollArea::vertical()
-        .id_salt("data.damaged")
-        .auto_shrink([false, false])
-        .show(ui, |ui| {
-            let gap = theme(ui).metrics().gap_m;
-            page::details_title(ui, title_id(), &visible_line(&dataset.name));
-            ui.add_space(gap);
-            let title = texts.text("media.window.unusable");
-            let known = [("dataset", dataset.name.as_str())];
-            let content = card(&dataset.problem, title, &known, texts, Vec::new());
-            message_card(ui, &content);
-            ui.add_space(gap);
-            page::hint(ui, &texts.text("data.unusable.nothing_removed"));
-        });
-}
-
 impl DataArea {
+    /// Why `dataset` cannot be used, that nothing of it was taken away, and the way to remove it,
+    /// if there is one.
+    fn damaged_ui(&mut self, ui: &mut Ui, dataset: &DamagedDataset, ctx: &AreaContext<'_>) {
+        let texts = ctx.texts;
+        ScrollArea::vertical()
+            .id_salt("data.damaged")
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                let gap = theme(ui).metrics().gap_m;
+                page::details_title(ui, title_id(), &visible_line(&dataset.name));
+                ui.add_space(gap);
+                let title = texts.text("media.window.unusable");
+                let known = [("dataset", dataset.name.as_str())];
+                let content = card(&dataset.problem, title, &known, texts, Vec::new());
+                message_card(ui, &content);
+                ui.add_space(gap);
+                page::hint(ui, &texts.text("data.unusable.nothing_removed"));
+                if dataset.removable {
+                    self.with_parts(|parts, area| {
+                        parts.remove.damaged_ui(ui, &dataset.name, area, ctx);
+                    });
+                }
+            });
+    }
+
     /// Draws the detail pane.
     pub(super) fn detail_ui(&mut self, ui: &mut Ui, ctx: &mut AreaContext<'_>) {
         let texts = ctx.texts;
@@ -95,8 +102,8 @@ impl DataArea {
         if taken {
             return;
         }
-        if let Some(dataset) = self.chosen_damaged() {
-            damaged_ui(ui, dataset, texts);
+        if let Some(dataset) = self.chosen_damaged().cloned() {
+            self.damaged_ui(ui, &dataset, ctx);
             return;
         }
         let Some(dataset) = self.chosen().cloned() else {

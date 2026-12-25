@@ -11,6 +11,7 @@ use super::recipe_file::{DEFAULT_RECIPE, NotSaved, RecipeFile, RecipeWrite};
 use super::seeds::SeedsPlan;
 use super::source::{ConsentSubject, FreeConsent, GatewaySource, RunEntry, RunPhase, TrainSource};
 use super::spot::WantedSpot;
+use super::watch::{Found, RunsWatch, put_into};
 use super::{sync_badge, text};
 use crate::names::ListedRuns;
 use crate::saving::{RunQuestion, Status};
@@ -67,7 +68,7 @@ const OTHER_CONNECTION: &str = "EL-CORE-185";
 
 /// A reading that goes on in the background. Let go of before its end it is stopped: nobody
 /// waits for it any more, and it takes no thread from what is read next.
-pub(super) struct Underway<T>(TaskHandle<T>);
+pub(super) struct Underway<T>(pub(super) TaskHandle<T>);
 
 impl<T> std::ops::Deref for Underway<T> {
     type Target = TaskHandle<T>;
@@ -436,7 +437,8 @@ enum Newest {
     Done,
 }
 
-/// The run the person chose while another one is on screen. That one stays until the log of
+/// The run that comes on screen next: the one the person chose while another one is there, or the
+/// same one once more after another program went on with it. What is there stays until the log of
 /// this one is read, so that the name, the curve and all that stands with them are of one run.
 struct Next {
     run: RunId,
@@ -520,6 +522,8 @@ pub(super) struct TrainState {
     pub(super) runs: Load<Vec<RunEntry>>,
     /// The runs as the list said them before, while it is read again.
     runs_before: Option<Vec<RunEntry>>,
+    /// What other programs do to the runs.
+    pub(super) watch: RunsWatch,
     /// The runs of the list, and the one that is computed, with their names.
     pub(super) names: ListedRuns,
     pub(super) shown: Option<Shown>,
@@ -625,6 +629,7 @@ impl TrainState {
             devices_asked: false,
             runs: Load::NotAsked,
             runs_before: None,
+            watch: RunsWatch::default(),
             names: ListedRuns::default(),
             shown: None,
             next: None,
@@ -740,6 +745,7 @@ impl TrainState {
         self.devices = Load::NotAsked;
         self.runs = Load::NotAsked;
         self.runs_before = None;
+        self.watch.forget();
         self.shown = None;
         self.next = None;
         self.newest = Newest::Due;
@@ -818,6 +824,18 @@ impl TrainState {
         if let Some(runs) = &mut self.runs_before {
             runs.retain(|entry| !gone.contains(&entry.run));
         }
+        self.forget_runs(gone, ctx);
+        self.read_runs(ctx);
+        if gone.is_empty() {
+            // What is shown of the one on screen may be old, such as its checkpoints.
+            self.read_shown_again(ctx);
+        }
+        self.show_newest(ctx);
+    }
+
+    /// Forgets the runs `gone` everywhere but in the list, and lets the parts read again what they
+    /// say of the runs.
+    fn forget_runs(&mut self, gone: &[RunId], ctx: &mut AreaContext<'_>) {
         self.next.take_if(|next| gone.contains(&next.run));
         self.ended.take_if(|(run, _)| gone.contains(run));
         self.given_up
@@ -838,8 +856,47 @@ impl TrainState {
                 part.runs_removed(gone, state, ctx);
             }
         });
-        self.read_runs(ctx);
+    }
+
+    /// Takes over what another program did to the runs. The run on screen stays there until its
+    /// log is read again. Where none is, the newest one comes, as when the person comes here
+    /// first.
+    pub(super) fn take_runs(&mut self, found: Found, ctx: &mut AreaContext<'_>) {
+        let Load::Ready(listed) = &mut self.runs else {
+            return;
+        };
+        let Found { changed, read, .. } = found;
+        let taken = put_into(listed, &changed, read);
+        if taken.is_news {
+            self.forget_runs(&taken.gone, ctx);
+        }
+        if self.shown.is_none() {
+            self.newest = Newest::Due;
+        }
         self.show_newest(ctx);
+        if let Some(shown) = &self.shown
+            && changed.contains(&shown.run)
+        {
+            self.read_shown_again(ctx);
+        }
+    }
+
+    /// Reads the log of the run on screen again, unless the person has chosen another one
+    /// meanwhile.
+    fn read_shown_again(&mut self, ctx: &AreaContext<'_>) {
+        let Some(Shown {
+            run,
+            view: ShownView::Ready(_) | ShownView::Failed(_),
+        }) = &self.shown
+        else {
+            return;
+        };
+        if self.next.is_some() {
+            return;
+        }
+        let run = run.clone();
+        let task = self.read_log(&run, ctx);
+        self.next = task.map(|task| Next { run, task });
     }
 
     /// Reads the recipe of the project again; the one in the form goes.
@@ -878,6 +935,9 @@ impl TrainState {
         if self.runs.poll() {
             self.runs_before = None;
         }
+        let window = self.window.as_ref();
+        let focused = window.is_some_and(|window| window.input(|input| input.focused));
+        self.watch_runs(focused, ctx);
         self.show_newest(ctx);
         self.poll_shown();
         self.poll_starting(ctx);
@@ -948,10 +1008,15 @@ impl TrainState {
         if let Load::Ready(runs) = &mut self.runs {
             self.runs_before = Some(std::mem::take(runs));
         }
+        let marks = self.watch.list_is_read();
         self.runs = Load::reading(ctx.tasks.spawn(
             Msg::new("train.task.runs"),
             true,
-            move |task| source.runs(&project, task),
+            move |task| {
+                // Taken first: what changes while the list is read is then seen at the next look.
+                marks.keep(source.run_marks(&project).ok());
+                source.runs(&project, task)
+            },
         ));
     }
 
@@ -1195,10 +1260,10 @@ impl TrainState {
         self.job.is_some() || self.starting.is_some() || !self.left_starting.is_empty()
     }
 
-    /// Whether a run of the open project goes on or is being started. One of a project before,
-    /// which only has to stop yet, is none.
+    /// Whether a run of the open project goes on or is being started, or a group of runs is between
+    /// two of them. One of a project before, which only has to stop yet, is none.
     pub(super) fn is_in_project(&self) -> bool {
-        self.job.is_some() || self.starting.is_some()
+        self.job.is_some() || self.starting.is_some() || self.parts.seeds.goes_on()
     }
 
     /// While the window waits to close: a run that started meanwhile is stopped too, and
@@ -2357,6 +2422,8 @@ impl TrainState {
             return;
         }
         if self.shown.as_ref().is_some_and(|shown| shown.run == run) {
+            // Its log may be read again because another program went on with it.
+            self.next = next.filter(|next| next.run == run);
             return;
         }
         let task = match next {

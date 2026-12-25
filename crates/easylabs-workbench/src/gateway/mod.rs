@@ -72,7 +72,7 @@ pub use own_blocks::{
     BlockMade, ComparedWith, NewBlock, SourceChange, SourceLine, SourcePlace, VariantDifference,
 };
 pub use preference::{LengthSummary, PreferenceDescription, PreferenceInfo, chosen_longer_share};
-pub use run_removal::{RunRemoval, RunUse};
+pub use run_removal::{RunRemoval, RunUse, SpareCheckpoints};
 pub use seed_groups::{SeedGroupId, SeedGroupInfo, SeedGroupRun, SeedMember};
 pub use start::{LearnedIds, ModelInfo, ModelOffer, StartChoice, StartOrigin};
 #[cfg(feature = "fake")]
@@ -87,7 +87,11 @@ use crate::{TaskContext, WbError};
 use easylabs_api::{CommandSpec, DeviceInfo};
 use easylabs_graph_model::GraphLayout;
 use easylabs_ir::{BlockId, Event, Graph, Recipe, SafetyProfile};
-use std::{collections::BTreeSet, path::Path, time::Duration};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    path::Path,
+    time::Duration,
+};
 
 /// Everything the interface asks of the core.
 ///
@@ -244,6 +248,29 @@ pub trait Core: Send + Sync + 'static {
         task: &TaskContext,
     ) -> Result<Vec<RunSummary>, CoreFailure> {
         unless_cancelled(task, || self.runs(project))
+    }
+
+    /// Those runs of the project that are in `among`, as [`Core::runs_for`] reads them; one that
+    /// is gone is left out. Without a way of its own, a core reads every run for it.
+    fn runs_among(
+        &self,
+        project: &ProjectInfo,
+        among: &BTreeSet<RunId>,
+        task: &TaskContext,
+    ) -> Result<Vec<RunSummary>, CoreFailure> {
+        let mut runs = self.runs_for(project, task)?;
+        runs.retain(|summary| among.contains(&summary.run));
+        Ok(runs)
+    }
+
+    /// A mark of every run of the project: another one once the run went on, ended, was given up
+    /// on its machine or lost checkpoints to free their space, whichever program did it. Cheap, so
+    /// that the window can ask again and again and read only the runs whose mark differs
+    /// ([`Core::runs_among`]). A run that is only being made may have a mark before [`Core::runs`]
+    /// lists it.
+    fn run_marks(&self, project: &ProjectInfo) -> Result<BTreeMap<RunId, String>, CoreFailure> {
+        let _ = project;
+        not_available(CoreMethod::RunMarks)
     }
 
     /// Everything about one run as [`Core::run_detail`] reads it, for a task that can be
@@ -533,6 +560,9 @@ pub trait Core: Send + Sync + 'static {
     /// Removes the dataset of text called `dataset` with its files, and returns how many files
     /// that were. The file it was added from stays, and so do every run and every recipe. While
     /// a run computes with it, and if one of its files was changed, nothing is removed.
+    ///
+    /// One whose description is damaged ([`UnusableDatasets::damaged`]) goes as well. Nobody can
+    /// check then whether its files were changed, so the question before it has to say that.
     fn remove_dataset(
         &self,
         project: &ProjectInfo,
@@ -569,6 +599,37 @@ pub trait Core: Send + Sync + 'static {
     ) -> Result<RunRemoval, CoreFailure> {
         let _ = (project, run, task);
         not_available(CoreMethod::RemoveRun)
+    }
+
+    /// The checkpoints of the finished run `run` that nothing needs any more: all but the last
+    /// one and those that another run, a group with several seeds or a recipe begins with.
+    /// `needed` is the step of one more, if there is one: the recipe on screen may begin with it
+    /// without being saved yet. A run that is not finished has none to spare. Nothing is changed.
+    fn spare_checkpoints(
+        &self,
+        project: &ProjectInfo,
+        run: &RunId,
+        needed: Option<u64>,
+        task: &TaskContext,
+    ) -> Result<SpareCheckpoints, CoreFailure> {
+        let _ = (project, run, needed, task);
+        not_available(CoreMethod::SpareCheckpoints)
+    }
+
+    /// Removes those of the `files` that are checkpoints of `run` which nothing needs.
+    /// [`Core::spare_checkpoints`] tells of them, and no other one goes. The run stays finished,
+    /// with its last checkpoint and its whole curve, and [`Core::run_events`] leaves out the
+    /// checkpoints that are gone. While something else uses the run, nothing is removed. Once it
+    /// began, a removal is not stopped.
+    fn remove_spare_checkpoints(
+        &self,
+        project: &ProjectInfo,
+        run: &RunId,
+        files: &[String],
+        task: &TaskContext,
+    ) -> Result<RunRemoval, CoreFailure> {
+        let _ = (project, run, files, task);
+        not_available(CoreMethod::RemoveSpareCheckpoints)
     }
 
     /// The media datasets of the project. They are not among [`Core::datasets`], because no
@@ -1130,11 +1191,17 @@ pub enum CoreMethod {
     LeaveJob,
     /// [`Core::save_recipe`]
     SaveRecipe,
+    /// [`Core::run_marks`]
+    RunMarks,
+    /// [`Core::spare_checkpoints`]
+    SpareCheckpoints,
+    /// [`Core::remove_spare_checkpoints`]
+    RemoveSpareCheckpoints,
 }
 
 impl CoreMethod {
     /// Every method that can fail.
-    pub const ALL: [CoreMethod; 79] = [
+    pub const ALL: [CoreMethod; 82] = [
         Self::Templates,
         Self::CreateProject,
         Self::OpenProject,
@@ -1214,6 +1281,9 @@ impl CoreMethod {
         Self::GiveUpRun,
         Self::LeaveJob,
         Self::SaveRecipe,
+        Self::RunMarks,
+        Self::SpareCheckpoints,
+        Self::RemoveSpareCheckpoints,
     ];
 
     /// The name of the method, as in the trait.
@@ -1298,6 +1368,9 @@ impl CoreMethod {
             Self::GiveUpRun => "give_up_run",
             Self::LeaveJob => "leave_job",
             Self::SaveRecipe => "save_recipe",
+            Self::RunMarks => "run_marks",
+            Self::SpareCheckpoints => "spare_checkpoints",
+            Self::RemoveSpareCheckpoints => "remove_spare_checkpoints",
         }
     }
 }

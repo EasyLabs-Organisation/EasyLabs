@@ -17,7 +17,7 @@ alike: everything, from a single setting down to the source code, is yours to re
 
 https://github.com/user-attachments/assets/8f1c4e43-427e-49ab-bee8-53bc71b9c01a
 
-> **Early development, version 0.1.0-alpha.1.** File formats and commands may still change.
+> **Early development, version 0.1.0-alpha.2.** File formats and commands may still change.
 > It runs on Windows, Linux and macOS. So far, people have only used it on Windows.
 
 ## Put a model together

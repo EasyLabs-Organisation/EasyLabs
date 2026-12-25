@@ -271,6 +271,7 @@ checked = "Die Quellen wurden gefragt. Neuer: {moved}. Nicht erreicht: {failed}.
 title = "Im Projekt benutzen"
 hint = "EasyLabs legt die Dateien des Modells in den Ordner deines Projekts. Das braucht dort höchstens {size} Platz. Es wird dafür nichts heruntergeladen."
 take = "Ins Projekt übernehmen"
+other_name = "Im Projekt heißt es dann {name}: Den Namen {taken} hat dort schon ein anderes Modell, und es behält ihn."
 taking = "Das Modell wird geprüft und ins Projekt übernommen …"
 cannot_stop = "Das lässt sich nicht abbrechen. Das Fenster schließt erst, wenn es fertig ist."
 done = "Übernommen. Im Projekt heißt das Modell {name}. Du findest es im Bereich Trainieren unter „Womit beginnen?“."

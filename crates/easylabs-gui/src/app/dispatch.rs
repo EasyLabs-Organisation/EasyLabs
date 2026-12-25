@@ -6,6 +6,7 @@
 //! read the window through [`Look`], and carries out the [`Effect`]s it answers with.
 
 use super::App;
+use super::free_space::Wanted;
 use super::work::WorkEvent;
 use crate::dialogs::{
     FreeProfileReply, PromptOnScreen, approve_dialog_id, bring_forward, first_start_dialog_id,
@@ -282,6 +283,11 @@ impl App {
                             self.ask_to_remove(runs);
                         }
                     }
+                    ShellRequest::FreeSpace { run, needed } => {
+                        if !self.refused_behind_question() {
+                            self.ask_to_free(Wanted { run, needed });
+                        }
+                    }
                     ShellRequest::ShowTerm(term) => {
                         if !self.refused_behind_question() {
                             self.run_action(ActionId::GoTo(Area::Start));
@@ -335,7 +341,7 @@ impl App {
         failure: &CoreFailure,
         args: &[(&str, &str)],
     ) -> String {
-        let explained = self.texts.explained(&failure.code);
+        let explained = self.texts.explained_with(&failure.code, &failure.values());
         let mut values = vec![
             ("code", failure.code.as_str()),
             ("what", explained.what.as_str()),
@@ -405,6 +411,9 @@ impl App {
     pub(super) fn poll_work(&mut self) {
         for event in self.work.poll() {
             match event {
+                WorkEvent::ProjectOpened(info, _) if self.is_open_with_a_run(&info) => {
+                    self.say_it_is_open(&info);
+                }
                 WorkEvent::ProjectOpened(info, task) => {
                     self.leave_step(Event::Opened {
                         task,
@@ -897,10 +906,14 @@ impl App {
         for intent in intents {
             match intent {
                 Intent::Run(action) => self.run_user_action(action),
-                Intent::CancelTask(task) => self.cancel_task(task),
+                Intent::CancelTask(task) => {
+                    self.keyboard_to_next_control();
+                    self.cancel_task(task);
+                }
                 Intent::CopyCommand => self.copy_command(),
                 Intent::DismissNotice(index) => {
                     if index < self.ui.notices.len() {
+                        self.keyboard_to_next_control();
                         let gone = self.ui.notices.remove(index);
                         self.ui.notice_details.remove(&gone);
                     }
@@ -1061,10 +1074,12 @@ impl Look for App {
             // The one on screen comes before one that waits in line.
             let free = self.ui.free_asks.front();
             let on_screen = self.state.dialogs.contains(&Dialog::ConfirmFreeProfile);
-            // While runs are deleted there is nothing to answer any more: whoever wants to close
-            // waits for the end of that ([`Look::writing`]), and is not sent to the question.
+            // While runs or checkpoints are deleted there is nothing to answer any more: whoever
+            // wants to close waits for the end of that ([`Look::writing`]), and is not sent to the
+            // question.
             let is_answered = |question: &RunQuestion| {
-                *question == RunQuestion::RemoveRuns && self.ui.removal.is_removing()
+                matches!(question, RunQuestion::RemoveRuns | RunQuestion::FreeSpace)
+                    && self.ui.removal.is_removing()
             };
             let of_runs = self
                 .run_question()

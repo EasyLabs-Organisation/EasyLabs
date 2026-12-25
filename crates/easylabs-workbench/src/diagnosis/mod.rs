@@ -166,7 +166,10 @@ fn rank(failure: &CoreFailure) -> u8 {
         FailureDetail::Use(_) => 2,
         FailureDetail::Plan(error) => plan_rank(error),
         FailureDetail::Engine(easylabs_api::EngineError::Plan(error)) => plan_rank(error),
-        FailureDetail::Engine(_) | FailureDetail::Worker { .. } | FailureDetail::Other => 6,
+        FailureDetail::Engine(_)
+        | FailureDetail::Worker { .. }
+        | FailureDetail::OtherAccount { .. }
+        | FailureDetail::Other => 6,
     }
 }
 

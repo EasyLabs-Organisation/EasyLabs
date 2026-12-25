@@ -1,7 +1,7 @@
 //! Why a step on a dataset failed. Each kind has a stable code.
 
 use crate::FieldKind;
-use easylabs_ir::{FormatError, LeftOver, WriteError};
+use easylabs_ir::{FormatError, LeftOver, MigrateError, ReadError, WriteError};
 
 /// What is wrong with one entry of a dataset file. Each kind has a stable code.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -486,6 +486,21 @@ impl DataError {
         match self {
             Self::LeftBehind { left_over, .. } => left_over,
             _ => &[],
+        }
+    }
+
+    /// Whether the manifest of a dataset of text was read and makes no sense: its form, its
+    /// values or the name it states. Not one that cannot be opened right now, nor one that a newer
+    /// EasyLabs wrote: that one reads it.
+    pub fn is_damaged_manifest(&self) -> bool {
+        match self {
+            Self::ManifestName { .. } => true,
+            Self::Manifest { source, .. } => !matches!(
+                source,
+                FormatError::Read(ReadError::File { .. })
+                    | FormatError::Migrate(MigrateError::NewerThanProgram { .. })
+            ),
+            _ => false,
         }
     }
 

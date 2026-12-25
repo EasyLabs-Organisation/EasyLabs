@@ -13,6 +13,8 @@
 #   {count} is the number.
 # - [error.EL-IR-108] explains one error code in three parts: what happened, why it
 #   happened, and what the person can do. The placeholders are the fields of the error.
+#   Where the systems differ, it is written for Windows, and [error.EL-IR-108.linux] and
+#   [error.EL-IR-108.macos] hold those of the three parts that read differently there.
 # - [error_unknown] is the general explanation for a code that has no entry.
 # - [field_value.<field>] says how a value of an error field is written in words.
 # - The program refuses these files if one language has an entry the other lacks, or if an
@@ -461,6 +463,7 @@ looking = "Looking for what uses this dataset…"
 task_look = "Looking for what uses a dataset"
 question = "Remove “{name}”? The copies in the project are deleted ({count}). The file you added the text from stays. If you have the text nowhere else, it is gone afterwards."
 question_no_files = "Remove “{name}”? It goes from the list. None of its files is deleted."
+question_damaged = "Remove “{name}”? EasyLabs cannot read its description, so it cannot check whether you changed the copies in the project. They are deleted all the same. The file you added the text from stays. If you have the text nowhere else, it is gone afterwards."
 unused = "No recipe and no run uses it."
 recipes = "Recipes that name it and need another dataset afterwards: {names}"
 unfinished = "Runs and groups of runs that cannot go on afterwards: {names}"
@@ -2215,7 +2218,7 @@ fix = "Name a part the dataset has with --split, or a dataset that has unseen da
 
 [error.EL-CORE-122]
 what = "There is no checkpoint of the run to evaluate."
-why = "Only a state the run recorded can be evaluated: a checkpoint its log names, with its checksum. The run has none yet, or none after the step asked for."
+why = "Only a state the run recorded can be evaluated: a checkpoint its log names, with its checksum. The run has none yet, or none after the step asked for. The older checkpoints of a finished run may also have been deleted to free space."
 fix = "Leave out --step to use the last checkpoint, or name a step the run wrote a checkpoint after; “easylabs show” lists them."
 
 [error.EL-CORE-190]
@@ -2247,7 +2250,7 @@ fix = "Continue the run until it has written a checkpoint, or choose another run
 
 [error.EL-CORE-131]
 what = "The run “{run}” has no checkpoint of step {step}."
-why = "A run saves its state only after certain steps, as its recipe says. Between them there is nothing to start from."
+why = "A run saves its state only after certain steps, as its recipe says. Between them there is nothing to start from. The older checkpoints of a finished run may also have been deleted to free space."
 fix = "Name a step the run wrote a checkpoint after; “easylabs show” lists them. Without a step the last checkpoint is used."
 
 [error.EL-CORE-132]
@@ -2273,7 +2276,7 @@ fix = "Choose a model that has both. Models whose weights are spread over severa
 [error.EL-CORE-136]
 what = "The project already has another model called “{name}”."
 why = "Runs name a model by its name. If the files behind a name changed, earlier runs could no longer be repeated. Upper and lower case do not make two names, because some systems treat them as the same folder."
-fix = "Give the new model another name, for example with its version at the end."
+fix = "Add the model once more in the library: EasyLabs then gives it a free name, for example this one with a number at its end. On the command line you choose the name yourself with `--name`."
 
 [error.EL-CORE-137]
 what = "Another file is in the way: “{file}”."
@@ -2409,7 +2412,7 @@ fix = "Shorten the input to the length the message names. A model that reads mor
 
 [error.EL-CORE-144]
 what = "The run has no checkpoint to try out, or none with this name."
-why = "Only a state the run recorded can be tried out: a checkpoint its log names, with its checksum. A run writes one every few steps and at its end."
+why = "Only a state the run recorded can be tried out: a checkpoint its log names, with its checksum. A run writes one every few steps and at its end. The older checkpoints of a finished run may also have been deleted to free space."
 fix = "Leave the checkpoint out to use the last one, or choose one the message lists. If the run has none yet, train it until it has written one."
 
 [error.EL-CORE-145]
@@ -2489,7 +2492,7 @@ what = "It cannot be read which machine this run is on."
 why = "EasyLabs notes that in the file remote.json in the folder of the run. The file is there, but another program holds it, it is damaged, or a newer version of EasyLabs wrote it. So the run may still be computing on another machine. It does not go on, so that two computers do not work on the same run."
 fix = "Close other programs that use the project and try again. If you have a copy of the project, bring the file back from there. If neither works, go on without the machine; after that the run goes on here from the last checkpoint that was fetched."
 
-# --- easylabs-core: deleting a run (EL-CORE-193 to EL-CORE-196) ---
+# --- easylabs-core: deleting a run or its older checkpoints (EL-CORE-193 to EL-CORE-197) ---
 
 [error.EL-CORE-193]
 what = "The run was not deleted: something in its folder does not belong to it."
@@ -2499,7 +2502,13 @@ fix = "Move or delete it yourself. Then delete the run again."
 [error.EL-CORE-194]
 what = "The run was not deleted: something of it is write-protected."
 why = "Someone protected it against changes, perhaps you. What comes from a disk nobody can write to is often protected like that, too. EasyLabs does not lift such a protection. The technical details name the file. Nothing was changed."
-fix = "If you no longer need the run, remove the write protection. On Windows, right-click the file and choose “Properties”. Then delete the run again."
+fix = "If you no longer need the run, remove the write protection: right-click the file, choose “Properties” and clear “Read-only”. Then delete the run again."
+
+[error.EL-CORE-194.linux]
+fix = "If you no longer need the run, remove the write protection: open the properties of the file in the file manager and allow your account to write. Then delete the run again."
+
+[error.EL-CORE-194.macos]
+fix = "If you no longer need the run, remove the write protection: open the information about the file in the Finder and allow yourself to read and write. Then delete the run again."
 
 [error.EL-CORE-195]
 what = "The run was not deleted: another program has something of it open right now."
@@ -2510,6 +2519,11 @@ fix = "Close the program or the window and wait a moment. Then delete the run ag
 what = "The run was not deleted: it may still be computing on another machine."
 why = "The connection to it broke, or EasyLabs was closed while the run computed there. If it were deleted here, it would go on computing there, and nobody could find it any more. Nothing was changed."
 fix = "Connect to the run again. Then let it finish, or pause it. If the machine is gone, go on without it. After that you can delete the run."
+
+[error.EL-CORE-197]
+what = "The older checkpoints were not deleted: EasyLabs cannot read a file that may need one of them."
+why = "Another run, a group of runs or a recipe can begin with an older checkpoint. That file says with which one, and a deleted checkpoint does not come back. The technical details name the file. Nothing was changed."
+fix = "If another program has the file open, close it and try again. If the file is damaged, repair it. If you no longer need it, delete it: a recipe in the folder of your recipes, a run with “Delete run…”."
 
 # --- easylabs-worker: a run on another machine (EL-WORKER-030 to EL-WORKER-035) ---
 
@@ -3315,6 +3329,14 @@ what = "This entry was skipped: it is a link, a junction or another redirection.
 why = "EasyLabs never follows links, so that it takes in nothing from outside the folder you chose. On Windows, a file that lives only in the cloud, as in OneDrive, counts as such a redirection too."
 fix = "Copy the file itself into the folder, or make the cloud file available on this computer as a plain file, and add the folder again."
 
+[error.EL-DATA-201.linux]
+why = "EasyLabs never follows links, so that it takes in nothing from outside the folder you chose."
+fix = "Copy the file itself into the folder, then add the folder again."
+
+[error.EL-DATA-201.macos]
+why = "EasyLabs never follows links, so that it takes in nothing from outside the folder you chose."
+fix = "Copy the file itself into the folder, then add the folder again."
+
 [error.EL-DATA-202]
 what = "This file was skipped: its name is not valid Unicode."
 why = "The name of every file is shown and kept in the manifest as text. A name that is not valid Unicode cannot be shown truthfully."
@@ -3921,7 +3943,13 @@ fix = "Connect to the run once the machine answers again: EasyLabs then removes 
 [error.EL-REMOTE-100]
 what = "The SSH client cannot be started."
 why = "EasyLabs reaches your own machine with the SSH program of the system. It is not installed, or it does not start."
-fix = "Install the OpenSSH client (on Windows: Settings, Apps, Optional features, OpenSSH Client), then try again."
+fix = "Install the OpenSSH client (Settings, Apps, Optional features, OpenSSH Client), then try again."
+
+[error.EL-REMOTE-100.linux]
+fix = "Install the OpenSSH client with the package manager of your system, then try again. The package is mostly called openssh-client or openssh-clients."
+
+[error.EL-REMOTE-100.macos]
+fix = "macOS comes with this program, as /usr/bin/ssh. If you chose another one, choose this one, then try again."
 
 [error.EL-REMOTE-101]
 what = "One of the values for the connection cannot be used."
@@ -3966,12 +3994,26 @@ fix = "Remove the configuration file from the SSH settings. Enter the real addre
 [error.EL-REMOTE-109]
 what = "EasyLabs does not start this SSH program."
 why = "EasyLabs starts the SSH client itself, as a program of its own, named by its full path. On Windows it has to be a program file ending in .exe: a batch file (.bat, .cmd) or a script (.ps1) would be run by another program such as cmd.exe, which reads the arguments its own way, and for a file without an ending Windows starts another file than the one named. A name without a full path would be searched for, so another program of that name could start. Nothing was started. The technical details say which rule the path breaks."
-fix = "Choose the file ssh.exe of the OpenSSH client with its full path, for example the one of Windows in the folder System32\\OpenSSH. On Linux and macOS choose the program ssh with its full path, usually /usr/bin/ssh."
+fix = "Choose the file ssh.exe of the OpenSSH client with its full path, for example the one of Windows in the folder System32\\OpenSSH."
+
+[error.EL-REMOTE-109.linux]
+why = "EasyLabs starts the SSH client itself, as a program of its own, named by its full path. A name without a full path would be searched for, so another program of that name could start. Nothing was started. The technical details say which rule the path breaks."
+fix = "Choose the program ssh with its full path, usually /usr/bin/ssh."
+
+[error.EL-REMOTE-109.macos]
+why = "EasyLabs starts the SSH client itself, as a program of its own, named by its full path. A name without a full path would be searched for, so another program of that name could start. Nothing was started. The technical details say which rule the path breaks."
+fix = "Choose the program ssh with its full path, usually /usr/bin/ssh."
 
 [error.EL-REMOTE-110]
 what = "EasyLabs does not use this SSH program."
 why = "Before its first connection EasyLabs asks the SSH program what it is, without connecting: it has to answer as an OpenSSH client and show that with -F none it reads no configuration file at all. Only then is it certain that no file decides where the connection goes or which program runs. This program did not show that: it is not an OpenSSH client, it is too old to answer, or it read a file named none. No connection was made. The technical details say which."
-fix = "Install a current version of the OpenSSH client of your system (on Windows: Settings, Apps, Optional features, OpenSSH Client), then try again."
+fix = "Install a current version of the OpenSSH client (Settings, Apps, Optional features, OpenSSH Client), then try again."
+
+[error.EL-REMOTE-110.linux]
+fix = "Install a current version of the OpenSSH client with the package manager of your system, then try again."
+
+[error.EL-REMOTE-110.macos]
+fix = "Choose the program that macOS comes with, /usr/bin/ssh, then try again."
 
 [error.EL-REMOTE-111]
 what = "The connection to the run was closed. The run may go on on the other machine."
@@ -4194,6 +4236,11 @@ fix = "Remove this entry from the keys, or assign the combination to an existing
 what = "This work was not started: too much other work is waiting."
 why = "Background work waits in a line of limited length, so that the window stays responsive. The line is full, usually because earlier work hangs, for example on a network drive that does not answer. Saving is never held up by this."
 fix = "Wait until some of the work shown in the status bar has ended, or cancel some of it, then try again."
+
+[error.EL-WB-031]
+what = "Your settings cannot be saved: the folder they lie in belongs to another account."
+why = "Mostly this comes from EasyLabs having been started with “sudo” once. What it made then belongs to the administrator of the computer, and your account may only read it."
+fix = "Type this command in a terminal, then start EasyLabs as usual, without “sudo”: {command}"
 
 [error.EL-WB-050]
 what = "The command “{command}” has no argument “{argument}”."
@@ -4798,8 +4845,8 @@ why = "An export is made only from a checkpoint whose checksum the log of the ru
 fix = "Let the run go on until it has saved its first checkpoint. For a new run you can set a smaller number in the recipe under “More settings” at “Checkpoint every … steps”."
 
 [error.EL-WEIGHTS-037]
-what = "The log of the run records no checkpoint after step {step}."
-why = "A checkpoint is saved only at some steps, as the recipe says. The step you asked for is not one of them, or its checkpoint belongs to another segment of the run."
+what = "The run has no checkpoint after step {step}."
+why = "A checkpoint is saved only at some steps, as the recipe says. The step you asked for is not one of them, or its checkpoint belongs to another segment of the run. The older checkpoints of a finished run may also have been deleted to free space."
 fix = "Leave out the step to export the last checkpoint, or name a step at which the run saved one; “easylabs show” lists them."
 
 [error.EL-WEIGHTS-038]
@@ -5035,8 +5082,14 @@ fix = "Download EasyLabs again, unpack the whole file into a new folder and star
 
 [error.EL-GUI-008]
 what = "No program could be started to open “{path}”."
-why = "EasyLabs opens the file in the text editor of the system: Notepad on Windows, the text editor set on macOS, elsewhere the first of the known text editors found in /usr/bin. It could not be started. The technical details give the message."
+why = "EasyLabs opens the file in Notepad, the text editor of Windows. It could not be started. The technical details give the message."
 fix = "Open the file yourself from its folder with an editor of your choice."
+
+[error.EL-GUI-008.linux]
+why = "EasyLabs opens the file in the first of the known text editors that is found in /usr/bin. None could be started. The technical details give the message."
+
+[error.EL-GUI-008.macos]
+why = "EasyLabs opens the file in the text editor that is set on this Mac. It could not be started. The technical details give the message."
 
 [error.EL-GUI-009]
 what = "The file “{path}” of the lessons could not be used."
@@ -5081,7 +5134,15 @@ fix = "Start EasyLabs again. If it happens again, report the problem together wi
 [error.EL-GUI-017]
 what = "EasyLabs is not complete: the program easylabs-worker, which does all the computing, is missing."
 why = "You probably started EasyLabs from inside the downloaded file. The system then takes out only this one program and not the files that belong to it. Or a virus scanner removed easylabs-worker."
-fix = "Close EasyLabs, unpack the whole downloaded file and start easylabs-gui in the unpacked folder. On Windows, right-click the ZIP file and choose “Extract All...” to unpack it. If you had unpacked it already, look into your virus scanner and unpack it once more. The window opens after this message all the same: you can look around, but nothing can be computed."
+fix = "Close EasyLabs, unpack the whole downloaded file and start easylabs-gui in the unpacked folder: right-click the ZIP file and choose “Extract All...” to unpack it. If you had unpacked it already, look into your virus scanner and unpack it once more. The window opens after this message all the same: you can look around, but nothing can be computed."
+
+[error.EL-GUI-017.linux]
+why = "The programs of EasyLabs belong together in one folder. Probably only easylabs-gui was moved or copied, or the downloaded file was not unpacked completely."
+fix = "Close EasyLabs, unpack the whole downloaded file once more and start easylabs-gui in the unpacked folder. The window opens after this message all the same: you can look around, but nothing can be computed."
+
+[error.EL-GUI-017.macos]
+why = "The app EasyLabs holds all its programs. Probably it was not copied completely, or a virus scanner removed easylabs-worker."
+fix = "Close EasyLabs, download it once more, drag it to the folder “Applications” and choose “Replace”. The window opens after this message all the same: you can look around, but nothing can be computed."
 
 [error.EL-GUI-018]
 what = "The graphics driver failed or was restarted. EasyLabs could no longer draw its window and had to close."
@@ -6251,7 +6312,7 @@ fix = "Download the new version from the page of the releases and unpack it to a
 
 [error.EL-UPDATE-051]
 what = "EasyLabs cannot replace itself here: it may not write to the place it lies in."
-why = "An update puts the new files beside the old ones. The system refused that. Its message: {detail}"
+why = "An update puts the new files beside the old ones. The system refused that, for example because the folder belongs to another account. Its message: {detail}"
 fix = "Move EasyLabs with everything that belongs to it to a place where you may write, for example to your home folder, and start it from there. Or download the new version from the page of the releases and put it in such a place."
 
 [error.EL-UPDATE-052]
@@ -6278,6 +6339,11 @@ fix = "Download this one release by hand from the page of the releases and unpac
 what = "EasyLabs cannot replace itself here: it still runs from the downloaded file."
 why = "Nothing can be written there. Until you have moved a program from the internet yourself, macOS may also start it from a place of its own, where the same is true."
 fix = "Drag EasyLabs to the folder “Applications” and start it from there. From then on updates come with one click. This version you can also download from the page of the releases."
+
+[error.EL-UPDATE-057]
+what = "EasyLabs cannot use its folder “{folder}”: it belongs to another account."
+why = "Mostly this comes from EasyLabs having been started with “sudo” once. What it made then belongs to the administrator of the computer, and your account may not change it."
+fix = "Open a terminal in the folder of EasyLabs and type the command below. Then start EasyLabs as usual, without “sudo”. The command: {command}"
 
 [error.EL-UPDATE-060]
 what = "This release carries no valid signature of ours. Do not download it by hand either."
@@ -6329,6 +6395,14 @@ what = "“{path}” could not be exchanged. The version you have is as it was."
 why = "Mostly another program holds the file at the moment, for example an editor, a virus scanner or a backup. Windows does not exchange a read-only file either. The details: {detail}"
 fix = "Close programs that have files from the folder of EasyLabs open, and try again. If the file is marked as read-only, clear “Read-only” in the properties of the folder first, for all files in it."
 
+[error.EL-UPDATE-074.linux]
+why = "The system refused it. Mostly your account may not change this file or its folder, or nothing can be written to the drive. The details: {detail}"
+fix = "Check that the folder of EasyLabs belongs to you and that you may write there, then try again. If it stays that way, unpack EasyLabs into a folder of your own and start it from there."
+
+[error.EL-UPDATE-074.macos]
+why = "The system refused it. Mostly your account may not change this file or its folder, or nothing can be written to the drive. The details: {detail}"
+fix = "Check that you may change the folder EasyLabs lies in, then try again. If it stays that way, download EasyLabs once more, drag it to the folder “Applications” and choose “Replace”."
+
 [error.EL-UPDATE-075]
 what = "macOS did not let EasyLabs replace itself. The version you have is as it was."
 why = "macOS keeps a program from being changed by another one until you allow it. Its message: {detail}"
@@ -6342,14 +6416,22 @@ fix = "Nothing to do on your side. If you would like to have the new version, st
 [error.EL-UPDATE-081]
 what = "An update was cut short, and “{path}” could not be put back yet. EasyLabs does not start like this."
 why = "Parts of two versions lie side by side right now, and a mixture never starts. Mostly another program holds the file. The message of the system: {detail}"
-fix = "Close other programs or restart the computer, then start EasyLabs again: it goes on where it stopped. If you may not write to its folder, for example in “Program Files”, start it once as administrator. If that does not help, download EasyLabs from the page of the releases and unpack it into a new, empty folder; on a Mac, drag it to the folder “Applications” and choose “Replace”. Your projects and settings stay as they are."
+fix = "Close other programs or restart the computer, then start EasyLabs again: it goes on where it stopped. If you may not write to its folder, for example in “Program Files”, start it once as administrator. If that does not help, download EasyLabs from the page of the releases and unpack it into a new, empty folder. Your projects and settings stay as they are."
+
+[error.EL-UPDATE-081.linux]
+why = "Parts of two versions lie side by side right now, and a mixture never starts. Mostly your account may not change the folder of EasyLabs, or the drive is full. The message of the system: {detail}"
+fix = "Check that the folder of EasyLabs belongs to you, that you may write there and that there is space, then start EasyLabs again: it goes on where it stopped. Do not start it with “sudo”: its files would belong to the administrator afterwards. If that does not help, download EasyLabs from the page of the releases and unpack it into a new, empty folder. Your projects and settings stay as they are."
+
+[error.EL-UPDATE-081.macos]
+why = "Parts of two versions lie side by side right now, and a mixture never starts. Mostly your account may not change the folder of EasyLabs, or the drive is full. The message of the system: {detail}"
+fix = "Check that you may change the folder EasyLabs lies in and that there is space, then start EasyLabs again: it goes on where it stopped. If that does not help, download EasyLabs from the page of the releases, drag it to the folder “Applications” and choose “Replace”. Your projects and settings stay as they are."
 
 [error.EL-UPDATE-082]
 what = "EasyLabs cannot replace itself here: its folder holds the files of version {version}, and this program is another one."
 why = "Somebody may have exchanged the files by hand while EasyLabs was running. An update only leads from one whole version to the next."
 fix = "Close EasyLabs and start it again. If it stays that way, download a whole version from the page of the releases and unpack it over your folder; on a Mac, drag it to the folder “Applications” and choose “Replace”."
 
-# --- easylabs-core: projects, runs and the worker (EL-CORE-001 to 026, and 032) ---
+# --- easylabs-core: projects, runs and the worker (EL-CORE-001 to 026, 032 and 033) ---
 # The worker is the separate program in which EasyLabs computes a run. The core starts it,
 # puts a limit on it and checks everything it reports.
 
@@ -6357,6 +6439,12 @@ fix = "Close EasyLabs and start it again. If it stays that way, download a whole
 what = "A step on a file or folder failed."
 why = "The operating system refused the step, for example because the file is missing, the drive is full or EasyLabs may not read or write there. “Controlled folder access” of Windows, for example, keeps programs Windows does not know out of folders such as Documents and Desktop. The technical details give the step and the message of the operating system."
 fix = "Check that the file or folder is still there, that there is space on the drive and that EasyLabs may write there, then try again."
+
+[error.EL-CORE-001.linux]
+why = "The operating system refused the step, for example because the file is missing, the drive is full or your account may not read or write there. The technical details give the step and the message of the operating system."
+
+[error.EL-CORE-001.macos]
+why = "The operating system refused the step, for example because the file is missing, the drive is full or EasyLabs may not read or write there. macOS, for example, keeps programs out of folders such as Documents and Desktop until you allow it in the system settings under “Privacy & Security”. The technical details give the step and the message of the operating system."
 
 [error.EL-CORE-002]
 what = "This folder is not an EasyLabs project."
@@ -6393,10 +6481,22 @@ what = "A new file could not be saved under its name."
 why = "Either a file of that name exists already, and EasyLabs never replaces an existing file with a new one. Or the operating system refused to write it, for example because the drive is full or EasyLabs may not write in this folder. “Controlled folder access” of Windows, for example, keeps programs Windows does not know out of folders such as Documents and Desktop. The technical details give the reason."
 fix = "Check that there is space on the drive and that EasyLabs may write in the folder, or use another folder. If a file of that name exists already, the technical details name it."
 
+[error.EL-CORE-008.linux]
+why = "Either a file of that name exists already, and EasyLabs never replaces an existing file with a new one. Or the operating system refused to write it, for example because the drive is full or your account may not write in this folder. The technical details give the reason."
+
+[error.EL-CORE-008.macos]
+why = "Either a file of that name exists already, and EasyLabs never replaces an existing file with a new one. Or the operating system refused to write it, for example because the drive is full or EasyLabs may not write in this folder. macOS, for example, keeps programs out of folders such as Documents and Desktop until you allow it in the system settings under “Privacy & Security”. The technical details give the reason."
+
 [error.EL-CORE-009]
 what = "The worker could not be started."
 why = "The worker is the separate program in which EasyLabs computes a run. It was not started, for example because the program is missing or may not be run, or because the computer had no room left to start it. The technical details give the message."
 fix = "The program easylabs-worker has to lie in the same folder as EasyLabs. If you downloaded a ZIP file, unpack all of it into one folder and start EasyLabs there, not from inside the ZIP file. If that does not help, report the problem together with the technical details."
+
+[error.EL-CORE-009.linux]
+fix = "The program easylabs-worker has to lie in the same folder as EasyLabs, and your account has to be allowed to run it. Unpack the whole downloaded file into one folder and start EasyLabs there. If that does not help, report the problem together with the technical details."
+
+[error.EL-CORE-009.macos]
+fix = "The app EasyLabs holds the program easylabs-worker. Download EasyLabs once more, drag it to the folder “Applications” and choose “Replace”. If that does not help, report the problem together with the technical details."
 
 [error.EL-CORE-010]
 what = "The worker (the program that computes the run) could not be put under its limit, so it was ended."
@@ -6422,6 +6522,11 @@ fix = "Try again. If it stops again, try a smaller batch size or a smaller model
 what = "The worker (the program that computes the run) held more memory than it may have, so EasyLabs ended it."
 why = "macOS sets no bound for the memory of a program. EasyLabs therefore looks many times a second and ends the worker once it goes over its bound, before the whole computer gets stuck. What the graphics uses counts as well, because a Mac has one memory for everything. The technical details name both numbers."
 fix = "Choose a smaller batch size or a smaller context, use a smaller model, or switch the project to a safety profile with more memory."
+
+[error.EL-CORE-033]
+what = "EasyLabs cannot read or write down what you decided: the folder with your settings belongs to another account."
+why = "Mostly this comes from EasyLabs having been started with “sudo” once. What it made then belongs to the administrator of the computer. Your account may not change it, and sometimes not even read it."
+fix = "Type this command in a terminal, then start EasyLabs as usual, without “sudo”: {command}"
 
 [error.EL-CORE-014]
 what = "The worker (the program that computes the run) reported something that breaks the rules of a run, so it was ended."
@@ -7380,6 +7485,7 @@ devices = "Looking for devices"
 devices_first = "Looking for devices"
 recipe = "Reading the recipe"
 runs = "Reading the runs"
+other_runs = "Looking for runs of other programs"
 run_log = "Reading a run"
 start = "Starting a run"
 resume = "Continuing a run"

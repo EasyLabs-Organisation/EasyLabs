@@ -70,15 +70,12 @@ pub(crate) enum RemoveRunsAnswer {
     Again,
 }
 
-/// Draws the dialog as `state` says. With large text and much to say its body scrolls, and its
-/// answers stay in view.
+/// Draws the dialog as `state` says.
 pub(crate) fn remove_runs_ui(
     ctx: &Context,
     texts: &UiTexts,
     state: RemoveRunsState<'_>,
 ) -> RemoveRunsAnswer {
-    let mut answer = RemoveRunsAnswer::Open;
-    let forward = super::take_forward(ctx, super::run_question_id());
     let (title, said) = match state {
         RemoveRunsState::Asking { runs, used } | RemoveRunsState::Removing { runs, used, .. } => (
             question(runs, texts),
@@ -92,56 +89,60 @@ pub(crate) fn remove_runs_ui(
             others.map(|(_, line)| line.to_owned()).unwrap_or_default(),
         ),
     };
-    let modal = egui::Modal::new(Id::unique("easylabs.remove_runs")).frame(dialog_frame(ctx));
+    let body = |ui: &mut Ui| match state {
+        RemoveRunsState::Asking { runs, used } | RemoveRunsState::Removing { runs, used, .. } => {
+            question_ui(ui, &title, runs, used, texts);
+        }
+        RemoveRunsState::Kept { kept, others } => kept_ui(ui, kept, others, texts),
+    };
+    let answers = |ui: &mut Ui, focus: bool| match state {
+        RemoveRunsState::Asking { .. } => {
+            let delete = ActionButton::new(&texts.text("remove_runs.delete"));
+            let delete = delete.primary().danger();
+            let keep = texts.text("remove_runs.keep");
+            answers_ui(ui, &keep, focus, (delete, RemoveRunsAnswer::Delete))
+        }
+        RemoveRunsState::Removing { done, .. } => {
+            progress_row(ui, &texts.text("remove_runs.running"), done, false);
+            RemoveRunsAnswer::Open
+        }
+        RemoveRunsState::Kept { .. } => {
+            let again = ActionButton::new(&texts.text("action.retry"));
+            let close = texts.text("action.close");
+            answers_ui(ui, &close, focus, (again, RemoveRunsAnswer::Again))
+        }
+    };
+    let goes_on = matches!(state, RemoveRunsState::Removing { .. });
+    delete_dialog(ctx, "remove_runs", (&title, &said), goes_on, body, answers)
+}
+
+/// Draws the dialog `name` about deleting, with a title and what is read out besides it. With
+/// large text and much to say its `body` scrolls, and its `answers` stay in view; these are told
+/// whether the safe one takes the keyboard. While it `goes_on` there is nothing to answer.
+pub(super) fn delete_dialog(
+    ctx: &Context,
+    name: &str,
+    (title, said): (&str, &str),
+    goes_on: bool,
+    body: impl FnOnce(&mut Ui),
+    answers: impl FnOnce(&mut Ui, bool) -> RemoveRunsAnswer,
+) -> RemoveRunsAnswer {
+    let mut answer = RemoveRunsAnswer::Open;
+    let forward = super::take_forward(ctx, super::run_question_id());
+    let modal = egui::Modal::new(Id::unique(("easylabs.delete", name))).frame(dialog_frame(ctx));
     let modal = modal.show(ctx, |ui| {
         if forward {
             ui.ctx().move_to_top(ui.layer_id());
         }
         ui.set_max_width(super::question_width(ctx));
-        let spoken = (!said.is_empty()).then_some(said.as_str());
-        a11y::named_scope(ui, A11yRole::Dialog, &title, spoken, |ui| {
-            answer = fitted(
-                ui,
-                "remove_runs",
-                |ui| match state {
-                    RemoveRunsState::Asking { runs, used }
-                    | RemoveRunsState::Removing { runs, used, .. } => {
-                        question_ui(ui, &title, runs, used, texts);
-                    }
-                    RemoveRunsState::Kept { kept, others } => kept_ui(ui, kept, others, texts),
-                },
-                |ui| {
-                    ui.separator();
-                    match state {
-                        RemoveRunsState::Asking { .. } => {
-                            let delete = ActionButton::new(&texts.text("remove_runs.delete"));
-                            answers_ui(
-                                ui,
-                                &texts.text("remove_runs.keep"),
-                                forward,
-                                (delete.primary().danger(), RemoveRunsAnswer::Delete),
-                            )
-                        }
-                        RemoveRunsState::Removing { done, .. } => {
-                            progress_row(ui, &texts.text("remove_runs.running"), done, false);
-                            RemoveRunsAnswer::Open
-                        }
-                        RemoveRunsState::Kept { .. } => {
-                            let again = ActionButton::new(&texts.text("action.retry"));
-                            answers_ui(
-                                ui,
-                                &texts.text("action.close"),
-                                forward,
-                                (again, RemoveRunsAnswer::Again),
-                            )
-                        }
-                    }
-                },
-            );
+        let spoken = (!said.is_empty()).then_some(said);
+        a11y::named_scope(ui, A11yRole::Dialog, title, spoken, |ui| {
+            answer = fitted(ui, name, body, |ui| {
+                ui.separator();
+                answers(ui, forward)
+            });
         });
     });
-    // Once they go there is nothing to answer any more.
-    let goes_on = matches!(state, RemoveRunsState::Removing { .. });
     if answer == RemoveRunsAnswer::Open && !goes_on && modal.should_close() {
         answer = RemoveRunsAnswer::Keep;
     }
@@ -150,7 +151,7 @@ pub(crate) fn remove_runs_ui(
 
 /// The two answers, in a narrow window one below the other: the safe one with the text `keep`,
 /// which takes the keyboard with `focus`, then `other` with what it means.
-fn answers_ui(
+pub(super) fn answers_ui(
     ui: &mut Ui,
     keep: &str,
     focus: bool,
@@ -293,7 +294,7 @@ fn kept_ui(ui: &mut Ui, kept: &[KeptRun], others: Option<(Sign, &str)>, texts: &
 }
 
 /// Why the runs `kept` stayed, all for the reason with the code `code`.
-fn reason_card(kept: &[&KeptRun], code: &str, texts: &UiTexts) -> CardContent {
+pub(super) fn reason_card(kept: &[&KeptRun], code: &str, texts: &UiTexts) -> CardContent {
     let explained = texts.explained(code);
     let (what, why, fix) = if code == IN_USE {
         let part = |name: &str| texts.text(&format!("remove_runs.in_use.{name}"));

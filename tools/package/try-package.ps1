@@ -45,8 +45,10 @@ try {
     $env:EASYLABS_HOME = Join-Path $place 'settings'
     $project = Join-Path $place 'My first model'
     $easylabs = Join-Path $folder 'easylabs.exe'
-    $told = (& $easylabs --version | Out-String).Trim()
-    if ($told -ne "easylabs $version") { Stop-With "the program says ""$told""" }
+    foreach ($program in 'easylabs-gui', 'easylabs', 'easylabs-worker') {
+        $told = (& (Join-Path $folder "$program.exe") --version | Out-String).Trim()
+        if ($told -cne "$program $version") { Stop-With "$program says ""$told""" }
+    }
     foreach ($command in 'new --folder', 'check --project', 'run --project', 'runs --project') {
         $words = $command -split ' '
         "> easylabs $command ""My first model"""

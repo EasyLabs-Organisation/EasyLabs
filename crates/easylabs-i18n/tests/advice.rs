@@ -188,6 +188,42 @@ fn the_list_of_components_is_looked_for_in_the_library() {
 }
 
 #[test]
+fn a_checkpoint_the_run_does_not_have_may_have_been_deleted() {
+    // `easylabs-core`, `spare_checkpoints.rs`: the older ones of a finished run can go to free
+    // their space, and the log of the run goes on naming them.
+    for code in [
+        "EL-CORE-122",
+        "EL-CORE-131",
+        "EL-CORE-144",
+        "EL-WEIGHTS-037",
+    ] {
+        for (language, deleted, log) in [
+            (Language::En, "deleted to free space", " log "),
+            (Language::De, "gelöscht, um Platz zu schaffen", "Protokoll"),
+        ] {
+            let [what, why, _] = explanation(code, language);
+            assert!(why.contains(deleted), "{code} {language:?}: {why}");
+            assert!(!what.contains(log), "{code} {language:?}: {what}");
+        }
+    }
+}
+
+#[test]
+fn what_the_person_decided_may_be_closed_to_reading_as_well_as_to_changes() {
+    // `easylabs-core`, `trust_store.rs`: both end in this error.
+    for (language, both, wrong) in [
+        (Language::En, ["read", "write down"], "may only read"),
+        (Language::De, ["lesen", "aufschreiben"], "darf es nur lesen"),
+    ] {
+        let [what, why, _] = explanation("EL-CORE-033", language);
+        for one in both {
+            assert!(what.contains(one), "{language:?}: {one}: {what}");
+        }
+        assert!(!why.contains(wrong), "{language:?}: {why}");
+    }
+}
+
+#[test]
 fn settings_of_another_version_are_not_called_foreign() {
     // The settings of the library are refused for their format version too.
     for (language, version) in [

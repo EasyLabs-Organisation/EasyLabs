@@ -158,6 +158,9 @@ pub fn present(failure: &CoreFailure) -> Presentation {
         FailureDetail::Format(error) => run_errors::format(error),
         FailureDetail::Event(error) => run_errors::event(error),
         FailureDetail::Worker { node } => Typed::bare(&failure.code).with_node(node.as_ref()),
+        FailureDetail::OtherAccount { command } => {
+            Typed::new(&failure.code).text("command", command)
+        }
         FailureDetail::Other => Typed::bare(&failure.code),
     };
     let typed = typed.with_actions_by_code(&failure.code);

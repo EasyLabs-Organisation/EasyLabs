@@ -5,7 +5,7 @@ mod common;
 
 use common::{home, save_settings, scratch_folder};
 use easylabs_gui::{GuiError, LastMessage, language_without_window, watch_faults};
-use easylabs_i18n::{Language, Translator};
+use easylabs_i18n::{Language, System, Translator};
 use easylabs_update::InstallError;
 #[cfg(debug_assertions)]
 use easylabs_workbench::HOME_VARIABLE;
@@ -91,17 +91,29 @@ fn what_easylabs_refuses_itself_keeps_its_own_code() {
 }
 
 /// Whoever double-clicks the window inside the ZIP file gets this one program alone: Windows
-/// unpacks nothing else. They read so at once, and what to do.
+/// unpacks nothing else. They read so at once, and what to do. On the other systems the download is
+/// another file and is opened in another way.
 #[test]
 fn a_start_without_the_program_that_computes_says_to_unpack_the_zip_file() {
     let scratch = scratch_folder("no-worker");
     let worker = scratch.join("easylabs-worker.exe");
     let message = LastMessage::of_missing_worker(&worker).expect("it is not there");
     assert_eq!(message.code(), "EL-GUI-017");
-    for (language, steps) in [
-        (Language::En, ["ZIP", "Extract All", "virus scanner"]),
-        (Language::De, ["ZIP", "Alle extrahieren", "Virenscanner"]),
-    ] {
+    let steps = match System::here() {
+        System::Windows => [
+            ["ZIP", "Extract All", "virus scanner"],
+            ["ZIP", "Alle extrahieren", "Virenscanner"],
+        ],
+        System::Linux => [
+            ["in one folder", "unpack the whole", "easylabs-gui"],
+            ["in einen Ordner", "noch einmal ganz", "easylabs-gui"],
+        ],
+        System::MacOs => [
+            ["The app EasyLabs", "“Applications”", "“Replace”"],
+            ["der App EasyLabs", "„Programme“", "„Ersetzen“"],
+        ],
+    };
+    for (language, steps) in [Language::En, Language::De].into_iter().zip(steps) {
         let text = message.text(language);
         for step in steps {
             assert!(text.contains(step), "{step}: {text}");

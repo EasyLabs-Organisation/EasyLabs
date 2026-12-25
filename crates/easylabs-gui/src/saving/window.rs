@@ -72,6 +72,9 @@ pub enum RunQuestion {
     /// Whether runs may be deleted; also while they are, and while the person reads why one of
     /// them stayed.
     RemoveRuns,
+    /// Whether the older checkpoints of a run may be deleted; also while they are, and while the
+    /// person reads why they stayed.
+    FreeSpace,
 }
 
 /// A question on screen that waits for the user. Only one is on screen at a time.
@@ -107,6 +110,7 @@ impl Waiting {
             Self::Run(RunQuestion::NewProject) => "waiting.new_project",
             Self::Run(RunQuestion::NewBlock) => "waiting.new_block",
             Self::Run(RunQuestion::RemoveRuns) => "waiting.remove_runs",
+            Self::Run(RunQuestion::FreeSpace) => "waiting.free_space",
             Self::Unsaved(About::CloseWindow) => "waiting.unsaved_close_window",
             Self::Unsaved(About::CloseProject) => "waiting.unsaved_close_project",
             Self::Unsaved(About::OpenProject) => "waiting.unsaved_open_project",

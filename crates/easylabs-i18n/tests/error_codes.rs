@@ -9,7 +9,7 @@ mod common;
 use common::{
     SOURCES, all_assigned_codes, all_mentioned_codes, code_prefixes_in, crates_folder, rust_files,
 };
-use easylabs_i18n::{LANGUAGES, Translator};
+use easylabs_i18n::{LANGUAGES, Language, System, Translator};
 use std::{collections::BTreeSet, fs};
 
 fn explained(translator: &Translator<'_>) -> BTreeSet<String> {
@@ -196,6 +196,74 @@ fn an_explanation_names_only_fields_its_error_has() {
     }
 }
 
+/// Every language on every system.
+fn everywhere() -> impl Iterator<Item = (Language, System)> {
+    LANGUAGES
+        .into_iter()
+        .flat_map(|language| System::ALL.map(|system| (language, system)))
+}
+
+/// What only one system has: names of its folders, menus, programs and settings.
+#[test]
+fn an_explanation_sends_nobody_to_what_only_another_system_has() {
+    let windows = [
+        (
+            Language::En,
+            [
+                "Controlled folder access",
+                "right-click",
+                "“Properties”",
+                "“Read-only”",
+                "as administrator",
+                "Program Files",
+                "ZIP",
+                "Extract All",
+                "Notepad",
+                ".exe",
+                "OneDrive",
+                "Optional features",
+            ],
+        ),
+        (
+            Language::De,
+            [
+                "Überwachte Ordnerzugriff",
+                "rechten Maustaste",
+                "„Eigenschaften“",
+                "„Schreibgeschützt“",
+                "als Administrator",
+                "Häkchen",
+                "ZIP",
+                "Alle extrahieren",
+                "Notepad",
+                ".exe",
+                "OneDrive",
+                "Optionale Features",
+            ],
+        ),
+    ];
+    for (language, words) in windows {
+        let translator = Translator::builtin(language).unwrap();
+        for word in words {
+            let naming = |system: System| -> Vec<&str> {
+                let says = |code: &&str| {
+                    let said = translator.explain_on(system, code, &[]);
+                    said.to_string().contains(word)
+                };
+                translator.explained_codes().filter(says).collect()
+            };
+            assert!(!naming(System::Windows).is_empty(), "{language:?}: {word}");
+            for system in [System::Linux, System::MacOs] {
+                let codes = naming(system);
+                assert!(
+                    codes.is_empty(),
+                    "{language:?}, {system:?}: {word}: {codes:?}"
+                );
+            }
+        }
+    }
+}
+
 #[test]
 fn every_explanation_reads_complete_when_all_fields_are_given() {
     for (code, fields) in all_assigned_codes() {
@@ -207,27 +275,28 @@ fn every_explanation_reads_complete_when_all_fields_are_given() {
             .iter()
             .map(|(name, value)| (name.as_str(), value.as_str()))
             .collect();
-        for language in LANGUAGES {
+        for (language, system) in everywhere() {
             let translator = Translator::builtin(language).unwrap();
-            let explanation = translator.explain(&code, &given);
-            assert!(explanation.known, "{language:?}: {code} counts as unknown");
+            let explanation = translator.explain_on(system, &code, &given);
+            let place = format!("{language:?}, {system:?}");
+            assert!(explanation.known, "{place}: {code} counts as unknown");
             assert_eq!(explanation.code, code);
             let parts = [&explanation.what, &explanation.why, &explanation.fix];
             for part in parts {
                 assert!(
                     part.chars().count() >= 20,
-                    "{language:?}: a part of {code} is too short: {part:?}"
+                    "{place}: a part of {code} is too short: {part:?}"
                 );
                 assert!(
                     !part.contains("[missing") && !part.contains('{') && !part.contains('}'),
-                    "{language:?}: a part of {code} has a gap or a stray brace: {part:?}"
+                    "{place}: a part of {code} has a gap or a stray brace: {part:?}"
                 );
             }
             assert!(
                 explanation.what != explanation.why
                     && explanation.why != explanation.fix
                     && explanation.what != explanation.fix,
-                "{language:?}: the three parts of {code} are not three different texts"
+                "{place}: the three parts of {code} are not three different texts"
             );
         }
     }

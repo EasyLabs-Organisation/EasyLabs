@@ -150,6 +150,9 @@ pub(crate) struct ViewState {
     pub(crate) state_filter: StateFilter,
     pub(crate) selected: Option<String>,
     pub(crate) device: Option<DeviceItem>,
+    /// What had the keyboard when the computer was to be detected, or that was stopped, with it.
+    /// It is gone by then, and the button that detects gets the keyboard once it is there again.
+    pub(crate) detect_pressed: Option<egui::Id>,
     /// "Install although it does not fit", for the entry shown.
     pub(crate) allow_unsuitable: bool,
     /// "Install without knowing whether it fits", for the entry shown.
@@ -168,6 +171,7 @@ impl Default for ViewState {
             state_filter: StateFilter::All,
             selected: None,
             device: None,
+            detect_pressed: None,
             allow_unsuitable: false,
             allow_unknown: false,
             wants_free: false,
@@ -486,6 +490,8 @@ impl AreaView for LibraryArea {
             self.library.own_blocks.question_ui(window, ctx);
         } else {
             self.library.own_blocks.drop_question();
+            // Whoever went elsewhere has the keyboard there.
+            self.library.view.detect_pressed = None;
         }
     }
 

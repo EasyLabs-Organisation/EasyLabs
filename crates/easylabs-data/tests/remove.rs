@@ -7,9 +7,9 @@ use common::{Scratch, go, limits};
 use easylabs_data::{
     Content, DataError, HoldOut, ImportRequest, MediaImportRequest, MediaLabels, TRAIN_SPLIT,
     check_dataset, hold_out_part, import_in_parts, import_media, list_datasets, load_manifest,
-    remove_dataset, remove_unfinished,
+    remove_dataset, remove_dataset_or_damaged, remove_unfinished,
 };
-use easylabs_ir::{DatasetFormat, JsonFile as _};
+use easylabs_ir::{DatasetFormat, FormatError, JsonFile as _, MigrateError, ReadError};
 use std::fs;
 
 fn code(result: Result<impl std::fmt::Debug, DataError>) -> String {
@@ -207,6 +207,102 @@ fn what_is_no_finished_dataset_of_text_is_refused_and_stays() {
         assert_eq!(code(removed), expected, "{name}");
         assert_eq!(scratch.project_tree(), before, "{name}");
     }
+    scratch.remove();
+}
+
+/// Cuts the manifest of `name` off, as a disk that ran full does.
+fn damage(scratch: &Scratch, name: &str) {
+    let manifest = scratch.project.join(format!("data/{name}.json"));
+    fs::write(manifest, b"{\"schema_version\": 1").unwrap();
+}
+
+#[test]
+fn a_manifest_that_is_only_out_of_reach_is_not_called_damaged() {
+    let refused = |source: FormatError| DataError::Manifest {
+        file: "data/story.json".to_owned(),
+        source,
+    };
+    let detail = "x".to_owned();
+    // Another program holds the file, or a newer EasyLabs wrote it.
+    let held = ReadError::File {
+        detail: detail.clone(),
+    };
+    let newer = MigrateError::NewerThanProgram {
+        found: 99,
+        supported: 1,
+    };
+    for source in [held.into(), newer.into()] {
+        assert!(!refused(source).is_damaged_manifest());
+    }
+    for source in [
+        ReadError::Syntax { detail }.into(),
+        MigrateError::VersionNotStated.into(),
+    ] {
+        assert!(refused(source).is_damaged_manifest());
+    }
+
+    let scratch = Scratch::new("remove-newer");
+    scratch.import("story", DatasetFormat::Text, b"one\n");
+    let manifest = scratch.project.join("data/story.json");
+    fs::write(&manifest, b"{\"schema_version\": 99}").unwrap();
+    let before = scratch.project_tree();
+    let removed = remove_dataset_or_damaged(&scratch.dataset("story"), &limits());
+    assert_eq!(code(removed), "EL-IR-211");
+    assert_eq!(scratch.project_tree(), before);
+    scratch.remove();
+}
+
+#[test]
+fn a_dataset_whose_manifest_is_damaged_goes_when_that_is_asked_for() {
+    let scratch = Scratch::new("remove-damaged");
+    scratch.import("notes", DatasetFormat::Text, b"kept\n");
+    let before = scratch.project_tree();
+    import_with_parts(&scratch, "story");
+    damage(&scratch, "story");
+    let damaged = scratch.project_tree();
+    let story = scratch.dataset("story");
+    // The usual removal checks every file against the manifest, so it cannot do it.
+    let refused = code(remove_dataset(&story, &limits()));
+    assert!(refused.starts_with("EL-IR-"), "{refused}");
+    assert_eq!(scratch.project_tree(), damaged);
+
+    // Both parts and the manifest.
+    assert_eq!(remove_dataset_or_damaged(&story, &limits()), Ok(3));
+    assert_eq!(scratch.project_tree(), before);
+    assert_eq!(remove_dataset_or_damaged(&story, &limits()), Ok(0));
+    // The file it was taken from stays, and the name is free again.
+    assert!(scratch.outside.join("story.txt").is_file());
+    import_with_parts(&scratch, "story");
+    scratch.remove();
+}
+
+#[test]
+fn a_file_no_import_names_so_keeps_a_damaged_dataset() {
+    for named in ["ideas.txt", "train.csv", "train.txt.bak"] {
+        let scratch = Scratch::new("remove-damaged-foreign");
+        import_with_parts(&scratch, "story");
+        damage(&scratch, "story");
+        fs::write(scratch.project.join("data/story").join(named), b"mine").unwrap();
+        let before = scratch.project_tree();
+        let error = remove_dataset_or_damaged(&scratch.dataset("story"), &limits()).unwrap_err();
+        assert!(
+            matches!(&error, DataError::NotOwnFile { path } if path.ends_with(named)),
+            "{named}: {error:?}"
+        );
+        assert_eq!(scratch.project_tree(), before, "{named}");
+        scratch.remove();
+    }
+}
+
+#[test]
+fn a_manifest_that_can_be_read_is_held_to_whoever_asks() {
+    let scratch = Scratch::new("remove-damaged-not");
+    scratch.import("story", DatasetFormat::Text, b"one\ntwo\n");
+    fs::write(scratch.project.join("data/story/train.txt"), b"two\none\n").unwrap();
+    let before = scratch.project_tree();
+    let removed = remove_dataset_or_damaged(&scratch.dataset("story"), &limits());
+    assert_eq!(code(removed), "EL-DATA-025");
+    assert_eq!(scratch.project_tree(), before);
     scratch.remove();
 }
 

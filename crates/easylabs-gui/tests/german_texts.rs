@@ -436,6 +436,7 @@ const NOT_OF_THE_WINDOW: &[(&str, &str)] = &[
     ("App-Verwaltung", "a part of the settings of macOS"),
     ("Desktop", "a folder of Windows"),
     ("Dokumente", "a folder of Windows"),
+    ("Schreibtisch", "a folder of macOS"),
     ("Third-party apps", "a part of a Google account"),
     ("Drittanbieter-Apps", "a part of a Google account"),
     ("UTF-8", "an encoding, as editors name it"),

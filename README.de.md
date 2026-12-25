@@ -18,7 +18,7 @@ Quelltext, lässt sich lesen und ändern.
 
 https://github.com/user-attachments/assets/8f1c4e43-427e-49ab-bee8-53bc71b9c01a
 
-> **Frühe Entwicklung, Version 0.1.0-alpha.1.** Dateiformate und Befehle können sich noch ändern.
+> **Frühe Entwicklung, Version 0.1.0-alpha.2.** Dateiformate und Befehle können sich noch ändern.
 > Es läuft unter Windows, Linux und macOS. Benutzt haben es Menschen bisher nur unter Windows.
 
 ## Ein Modell zusammensetzen

@@ -75,6 +75,13 @@ pub enum WbError {
         /// What the writer said.
         detail: String,
     },
+    /// The folder of the settings belongs to another account, since EasyLabs was started with `sudo`
+    /// once, and nothing can be saved there.
+    #[error("the folder of the settings belongs to another account; this gives it back: {command}")]
+    SettingsOfAnotherAccount {
+        /// The command that gives it back to the person, for a terminal.
+        command: String,
+    },
     /// Something other than a file stands where the settings file belongs.
     #[error("\"{path}\" is not a file, so the settings cannot be saved there")]
     SettingsNotAFile {
@@ -321,6 +328,7 @@ impl WbError {
             Self::ShortcutTaken { .. } => "EL-WB-028",
             Self::ShortcutUnknownAction { .. } => "EL-WB-029",
             Self::TooManyTasks => "EL-WB-030",
+            Self::SettingsOfAnotherAccount { .. } => "EL-WB-031",
             Self::CliUnknownArgument { .. } => "EL-WB-050",
             Self::CliMissingArgument { .. } => "EL-WB-051",
             Self::CliArgumentValue { .. } => "EL-WB-052",
@@ -364,6 +372,7 @@ mod tests {
             },
             WbError::SettingsVersion { detail: text() },
             WbError::SettingsWrite { detail: text() },
+            WbError::SettingsOfAnotherAccount { command: text() },
             WbError::SettingsNotAFile { path: text() },
             WbError::SettingsSetAside { detail: text() },
             WbError::SettingsMigration {
@@ -443,6 +452,7 @@ mod tests {
                 | WbError::SettingsNewer { .. }
                 | WbError::SettingsVersion { .. }
                 | WbError::SettingsWrite { .. }
+                | WbError::SettingsOfAnotherAccount { .. }
                 | WbError::SettingsNotAFile { .. }
                 | WbError::SettingsSetAside { .. }
                 | WbError::SettingsMigration { .. }

@@ -558,15 +558,46 @@ impl Core {
         project: &Project,
         cancelled: &dyn Fn() -> bool,
     ) -> Result<Vec<RunSummary>, CoreError> {
+        self.list_runs(project, &|_| true, cancelled)
+    }
+
+    /// Those runs of `project` whose names are in `among`, as [`Core::runs_until`] lists them. The
+    /// others are not read, so a window that knows from [`Core::run_marks`] which runs changed
+    /// gets them at once. A name that no run has is left out.
+    pub fn runs_among(
+        &self,
+        project: &Project,
+        among: &BTreeSet<String>,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Vec<RunSummary>, CoreError> {
+        self.list_runs(project, &|run_id| among.contains(run_id), cancelled)
+    }
+
+    fn list_runs(
+        &self,
+        project: &Project,
+        wanted: &dyn Fn(&str) -> bool,
+        cancelled: &dyn Fn() -> bool,
+    ) -> Result<Vec<RunSummary>, CoreError> {
         let names =
             runs::run_names(&project.folder, &project.limits).map_err(self.within(project))?;
         let folders = self.inside(project);
         Ok(names
             .iter()
+            .filter(|run_id| wanted(run_id))
             .take_while(|_| !cancelled())
             .filter_map(|run_id| runs::summary(project, run_id, &self.config.hardware))
             .map(|summary| named_summary(summary, &folders))
             .collect())
+    }
+
+    /// A mark of every run of `project`, by the name of the run: another one once the run went
+    /// on, ended, was given up on its machine or lost checkpoints to free their space, whichever
+    /// program did it. It is taken from the sizes and the times of its files, from the number of
+    /// its checkpoints and from its lock, so a window can ask often and read only those runs again
+    /// whose mark differs ([`Core::runs_among`]). A folder that holds no run yet has a mark too.
+    pub fn run_marks(&self, project: &Project) -> Result<BTreeMap<String, String>, CoreError> {
+        runs::marks(project).map_err(self.within(project))
     }
 
     /// Everything about the run `run_id` of `project`.
@@ -606,7 +637,9 @@ impl Core {
             .map_err(self.within(project))
     }
 
-    /// Reads the event log of the run `run_id` and passes every event to `visit`, in order.
+    /// Reads the event log of the run `run_id` and passes every event to `visit`, in order,
+    /// without the checkpoints that were removed to free their space
+    /// ([`Core::remove_spare_checkpoints`]): nothing can be done with them any more.
     pub fn run_events(
         &self,
         project: &Project,
@@ -614,8 +647,17 @@ impl Core {
         visit: &mut dyn FnMut(&Event),
     ) -> Result<LogSummary, CoreError> {
         let folders = self.inside(project);
-        let mut named = |event: &Event| visit(&named_event(event, &folders));
-        runs::run_events(project, run_id, &project.limits, &mut named)
+        let (root, limits) = (&project.folder, &project.limits);
+        // One that is gone without a later one that is there was not removed: the run lost it,
+        // and is damaged.
+        let last = runs::last_step_there(root, run_id, limits);
+        let mut named = |event: &Event| {
+            let removed = last > Some(event.step()) && !runs::is_there(root, run_id, limits, event);
+            if !removed {
+                visit(&named_event(event, &folders));
+            }
+        };
+        runs::run_events(project, run_id, limits, &mut named)
             .map(|log| named_log(log, &folders))
             .map_err(self.within(project))
     }

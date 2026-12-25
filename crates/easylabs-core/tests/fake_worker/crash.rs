@@ -6,7 +6,7 @@
 //! passed.
 
 use crate::common::{config, no_worker};
-use easylabs_core::{Core, RunOptions, WorkerProgram, crash_points};
+use easylabs_core::{Core, CoreError, Project, RunOptions, WorkerProgram, crash_points};
 use std::{path::Path, process::ExitCode};
 
 pub fn core(arguments: &[String]) -> ExitCode {
@@ -40,6 +40,26 @@ pub fn core(arguments: &[String]) -> ExitCode {
 /// Started with `--crash-removal <point> <settings> <project> <run>`, the core arms the point and
 /// removes the run. It ends as [`core`] does.
 pub fn removal(arguments: &[String]) -> ExitCode {
+    removes(arguments, |core, project, run| {
+        core.remove_run(project, run)
+            .map(|removal| format!("{removal:?}"))
+    })
+}
+
+/// Started with `--crash-spare <point> <settings> <project> <run>`, the core arms the point and
+/// removes the checkpoints of the run that nothing needs. It ends as [`core`] does.
+pub fn spare(arguments: &[String]) -> ExitCode {
+    removes(arguments, |core, project, run| {
+        let spare = core.spare_checkpoints(project, run, None)?;
+        core.remove_spare_checkpoints(project, run, &spare.files)
+            .map(|removal| format!("{removal:?}"))
+    })
+}
+
+fn removes(
+    arguments: &[String],
+    remove: fn(&Core, &Project, &str) -> Result<String, CoreError>,
+) -> ExitCode {
     let [point, settings, project, run] = arguments else {
         return ExitCode::from(2);
     };
@@ -49,8 +69,8 @@ pub fn removal(arguments: &[String]) -> ExitCode {
     let core = Core::new(config(Path::new(settings), no_worker()));
     let project = core.open_project(Path::new(project)).unwrap();
     crash_points::arm(point);
-    let end = match core.remove_run(&project, run) {
-        Ok(removal) => format!("{removal:?}"),
+    let end = match remove(&core, &project, run) {
+        Ok(removal) => removal,
         Err(error) => format!("refused: {error}"),
     };
     println!("passed {} points: {end}", crash_points::passed());

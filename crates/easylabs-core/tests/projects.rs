@@ -280,6 +280,38 @@ fn every_run_graph_and_recipe_is_listed_whatever_the_profile() {
     assert_eq!(listed(&after_three), names[..3]);
 }
 
+/// Whoever knows which runs changed reads only those again: the whole list takes long where the
+/// runs are many or large.
+#[test]
+fn only_the_runs_asked_for_are_read() {
+    let scratch = Scratch::new("runs-among");
+    let core = core(&scratch, "settings");
+    let folder = scratch.path("lab");
+    let project = core.create_project(&folder, "lab", "tiny-bytes").unwrap();
+    for name in ["run-1", "run-2", "run-3"] {
+        let run = folder.join(RUNS_FOLDER).join(name);
+        fs::create_dir_all(&run).unwrap();
+        fs::write(run.join("manifest.json"), b"{ not json").unwrap();
+    }
+    let all = core.runs(&project).unwrap();
+    assert_eq!(all.len(), 3);
+    let read = std::cell::Cell::new(0);
+    let among = |names: &[&str]| {
+        let names = names.iter().map(|name| (*name).to_owned()).collect();
+        // The question whether to go on comes before each run that is read.
+        let go_on = || {
+            read.set(read.get() + 1);
+            false
+        };
+        core.runs_among(&project, &names, &go_on).unwrap()
+    };
+    let some = among(&["run-3", "run-1", "run-gone", "../runs/run-2"]);
+    assert_eq!(some, [all[0].clone(), all[2].clone()]);
+    assert_eq!(read.get(), 2);
+    assert!(among(&[]).is_empty());
+    assert_eq!(read.get(), 2);
+}
+
 #[test]
 fn the_core_can_be_shared_between_threads_and_a_job_handle_moved() {
     fn shared<T: Send + Sync + 'static>() {}
@@ -420,6 +452,63 @@ fn a_project_opens_while_the_settings_folder_cannot_be_written() {
     let opened = reader.open_project(&folder);
     assert!(opened.is_ok(), "{opened:?}");
     assert_eq!(fs::read(scratch.path("blocked")).unwrap(), b"no folder");
+}
+
+/// The command line and the window work on the runs of one project. Whatever one of them does to
+/// a run, the other one sees it at the mark of that run, and only there.
+#[test]
+fn the_mark_of_a_run_moves_with_all_that_happens_to_it() {
+    let scratch = Scratch::new("run-marks");
+    let core = core(&scratch, "settings");
+    let project = core
+        .create_project(&scratch.path("lab"), "lab", "tiny-bytes")
+        .unwrap();
+    let marks = || core.run_marks(&project).unwrap();
+    assert!(marks().is_empty());
+    let folder = |name: &str| project.folder.join(RUNS_FOLDER).join(name);
+    for name in ["run-1", "run-2"] {
+        fs::create_dir_all(folder(name)).unwrap();
+        fs::write(folder(name).join("events.jsonl"), "{}\n").unwrap();
+    }
+    let mut before = marks();
+    assert!(before.keys().eq(["run-1", "run-2"]), "{before:?}");
+    assert_eq!(marks(), before, "nothing happened");
+
+    let run = folder("run-1");
+    let mut moves = |what: &str| {
+        let now = marks();
+        assert_ne!(now["run-1"], before["run-1"], "{what}");
+        assert_eq!(now["run-2"], before["run-2"], "{what}");
+        before = now;
+    };
+    fs::write(run.join("events.jsonl"), "{}\n{}\n").unwrap();
+    moves("its log grows");
+    fs::write(run.join("manifest.json"), "{}").unwrap();
+    moves("it gets its record");
+    fs::write(run.join("remote.json"), "{}").unwrap();
+    moves("it goes to another machine");
+    // Its log does not say that an older checkpoint went to free its space.
+    let part = run.join("checkpoints/part1");
+    fs::create_dir_all(&part).unwrap();
+    for step in ["step1.safetensors", "step2.safetensors"] {
+        fs::write(part.join(step), "weights").unwrap();
+        moves("it saves a checkpoint");
+    }
+    fs::remove_file(part.join("step1.safetensors")).unwrap();
+    moves("an older checkpoint goes");
+    let lock = fs::OpenOptions::new()
+        .write(true)
+        .create(true)
+        .truncate(false)
+        .open(run.join("run.lock"))
+        .unwrap();
+    lock.lock().unwrap();
+    moves("a job takes it up");
+    lock.unlock().unwrap();
+    moves("its job ends");
+    drop(lock);
+    fs::remove_dir_all(&run).unwrap();
+    assert!(marks().keys().eq(["run-2"]));
 }
 
 /// A project in `folder` whose file asks for the free profile and that the user allows it.

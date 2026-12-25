@@ -1152,11 +1152,12 @@ fn reading_the_first_list_of_runs_can_be_cancelled_and_started_again() {
 }
 
 /// The sizes of window and text the menu of the table is looked at in.
-const MENU_SIZES: [(Vec2, u16); 4] = [
+const MENU_SIZES: [(Vec2, u16); 5] = [
     (vec2(800.0, 600.0), 100),
     (vec2(800.0, 600.0), 200),
     (vec2(640.0, 480.0), 100),
     (vec2(640.0, 480.0), 200),
+    (vec2(480.0, 640.0), 200),
 ];
 
 #[test]

@@ -12,6 +12,7 @@ use easylabs_gui::{App, Areas};
 use easylabs_i18n::Language;
 use easylabs_ir::{
     BlockId, BlockUse, DeviceChoice, Event, Graph, Recipe, SCHEMA_VERSION, SafetyProfile,
+    StartWeights,
 };
 use easylabs_workbench::{
     AppSettings, Arrangement, Clock, Core as _, Difficulty, FakeCore, FakeTryOut, JobEnd,
@@ -121,28 +122,32 @@ fn graph() -> Graph {
 }
 
 /// The messages of a run of 4 steps, all at once; with `checkpoint` it writes one at its
-/// end. Unless it is `finished`, it was stopped there and can go on.
-fn script(checkpoint: bool, finished: bool) -> Vec<(u64, JobMessage)> {
-    let mut events = vec![
-        Event::Started {
-            schema_version: SCHEMA_VERSION,
-            run_id: "run-1".to_owned(),
-            step: 0,
-            device: "cpu".to_owned(),
-            inputs_sha256: None,
-        },
-        Event::Step {
-            step: 4,
-            loss: 1.5,
-            learning_rate: 0.1,
-        },
-    ];
+/// end, and before that one after each of the steps `earlier`. Unless it is `finished`, it was
+/// stopped there and can go on.
+fn script(checkpoint: bool, earlier: &[u64], finished: bool) -> Vec<(u64, JobMessage)> {
+    let mut events = vec![Event::Started {
+        schema_version: SCHEMA_VERSION,
+        run_id: "run-1".to_owned(),
+        step: 0,
+        device: "cpu".to_owned(),
+        inputs_sha256: None,
+    }];
+    let done = |step| Event::Step {
+        step,
+        loss: 1.5,
+        learning_rate: 0.1,
+    };
+    let saved = |step| Event::Checkpoint {
+        step,
+        file: format!("checkpoints/part1/step{step}.safetensors"),
+        sha256: "0".repeat(64),
+    };
+    for step in earlier {
+        events.extend([done(*step), saved(*step)]);
+    }
+    events.push(done(4));
     if checkpoint {
-        events.push(Event::Checkpoint {
-            step: 4,
-            file: "checkpoints/part1/step4.safetensors".to_owned(),
-            sha256: "0".repeat(64),
-        });
+        events.push(saved(4));
     }
     let end = if finished {
         events.push(Event::Finished { step: 4, loss: 1.5 });
@@ -175,8 +180,12 @@ pub struct Setup {
     pub names: Vec<&'static str>,
     /// Whether the runs have a checkpoint.
     pub checkpoints: bool,
+    /// The steps before the last one after which they have one, too.
+    pub earlier: Vec<u64>,
     /// Whether the runs reached their last step; otherwise they can go on.
     pub finished: bool,
+    /// What the recipe of the project begins with. The runs began with random numbers.
+    pub recipe_start: Option<StartWeights>,
     pub try_out: FakeTryOut,
     /// The profile of the project.
     pub profile: SafetyProfile,
@@ -193,7 +202,9 @@ impl Setup {
             runs: try_out.models.as_ref().map_or(0, Vec::len),
             names: Vec::new(),
             checkpoints: true,
+            earlier: Vec::new(),
             finished: true,
+            recipe_start: None,
             try_out,
             profile: SafetyProfile::Learning,
             language: Language::En,
@@ -216,6 +227,10 @@ impl Setup {
             (self.settings)(settings);
         });
         let clock = Arc::new(ManualClock::new(0));
+        let next = Recipe {
+            start: self.recipe_start,
+            ..recipe()
+        };
         let mut builder = FakeCore::builder()
             .clock(Arc::clone(&clock) as Arc<dyn Clock>)
             .template(TemplateInfo {
@@ -227,8 +242,8 @@ impl Setup {
                 difficulty: Difficulty::Beginner,
             })
             .graph("graphs/main.json", graph())
-            .recipe("recipes/default.json", recipe())
-            .run_script(script(self.checkpoints, self.finished))
+            .recipe("recipes/default.json", next)
+            .run_script(script(self.checkpoints, &self.earlier, self.finished))
             .run_names(&self.names)
             .fake_try_out(self.try_out);
         // The real descriptions, so that the lines shown are those the program takes.

@@ -436,9 +436,7 @@ pub enum TryOutError {
 
 fn no_checkpoint_text(run: &str, asked: &Option<String>, known: &str) -> String {
     match asked {
-        Some(asked) => format!(
-            "the log of the run \"{run}\" records no checkpoint \"{asked}\"; it records: {known}"
-        ),
+        Some(asked) => format!("the run \"{run}\" has no checkpoint \"{asked}\"; it has: {known}"),
         None => format!(
             "the run \"{run}\" has no checkpoint yet; it writes one every few steps and at \
              its end"

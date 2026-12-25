@@ -48,7 +48,9 @@ impl Installation {
     /// # Errors
     ///
     /// The program must not go on: [`InstallError::BeingReplaced`] if the exchange is still
-    /// being made, and [`InstallError::NotUndone`] if a file cannot be put back.
+    /// being made, [`InstallError::NotUndone`] if a file cannot be put back, and
+    /// [`InstallError::OtherAccount`] or [`InstallError::NotWritable`] if nobody can look whether
+    /// one is over.
     pub fn begin(&self, current: &Version, patience: Duration) -> Result<Begun, InstallError> {
         self.begin_with(current, patience, Duration::ZERO, false)
     }
@@ -113,7 +115,7 @@ impl Installation {
             Ok(Asked::Busy) => return Err(InstallError::BeingReplaced),
             // Without the lock nobody may put the files back, and nobody runs a mixture.
             Err(why) if self.is_unsettled() => {
-                return Err(InstallError::not_undone(&self.own_name(), why));
+                return Err(self.held_up_by(&why));
             }
             Err(why) => return go_without(why),
         };
@@ -121,7 +123,7 @@ impl Installation {
         if let Some(why) = in_use.hindrance()
             && self.is_unsettled()
         {
-            return Err(InstallError::not_undone(&self.own_name(), why));
+            return Err(self.held_up_by(why));
         }
         let interrupted = settled == Settled::PutBack;
         changed |= settled != Settled::Nothing;
@@ -133,6 +135,18 @@ impl Installation {
             in_use: Ok(in_use),
             interrupted,
         })
+    }
+
+    /// Why no program begins while `why` keeps this one from looking whether an exchange is over, or
+    /// from ending it.
+    fn held_up_by(&self, why: &InstallError) -> InstallError {
+        match why {
+            // One command gives the folder back, and the next start goes on from there.
+            InstallError::OtherAccount { .. } => why.clone(),
+            // Nobody could look, so nobody can say that an update was cut short.
+            why if self.is_closed() => why.clone(),
+            why => InstallError::not_undone(&self.own_name(), why),
+        }
     }
 
     /// Asks once for the lock. Holding it together with others counts only while nothing is
@@ -149,11 +163,51 @@ impl Installation {
         }
         let file = match self.make_own_folder().and_then(|()| lock::open(self)) {
             Ok(file) => file,
-            Err(error) => return lock::ask_to_read(self, InstallError::not_writable(error)),
+            Err(error) => return lock::ask_to_read(self, self.kept_out_by(error)),
         };
         match lock::ask(self, file).map_err(InstallError::drive_cannot)? {
             Asked::Together(_) if self.is_unsettled() => Ok(Asked::Busy),
             asked => Ok(asked),
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::{InstallError, Installation, System};
+    use std::{
+        fs,
+        io::{self, ErrorKind},
+        path::Path,
+    };
+
+    /// A program is not told that an update was cut short when nobody could look whether one was:
+    /// the folder of the update belongs to another account, and one command gives it back.
+    #[test]
+    fn a_folder_of_another_account_is_not_called_an_update_that_was_cut_short() {
+        let installation = Installation::new(Path::new("EasyLabs"), System::LINUX);
+        let foreign = InstallError::OtherAccount {
+            folder: "easylabs-update".to_owned(),
+            command: "sudo".to_owned(),
+        };
+        assert_eq!(installation.held_up_by(&foreign), foreign);
+        let refused = InstallError::not_writable("no");
+        let held_up = installation.held_up_by(&refused);
+        assert_eq!(held_up.code(), "EL-UPDATE-081", "{held_up}");
+    }
+
+    /// What this account made itself, and a failure of another kind, are no reason for the command.
+    #[test]
+    fn only_what_belongs_to_another_account_is_said_to() {
+        let folder = std::env::temp_dir().join(format!("easylabs-kept-out-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&folder);
+        fs::create_dir_all(folder.join("easylabs-update")).unwrap();
+        let installation = Installation::new(&folder, System::LINUX);
+        let said = [ErrorKind::PermissionDenied, ErrorKind::StorageFull]
+            .map(|kind| installation.kept_out_by(io::Error::from(kind)));
+        fs::remove_dir_all(&folder).unwrap();
+        for why in said {
+            assert!(matches!(why, InstallError::NotWritable { .. }), "{why}");
         }
     }
 }

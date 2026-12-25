@@ -51,6 +51,15 @@ pub enum InstallError {
     /// place of macOS for programs from the internet that nobody has moved yet.
     #[error("this version runs from its disk image, or from a place macOS runs it from")]
     NotInPlace,
+    /// The folder of the update in the folder of the program belongs to the administrator, since
+    /// EasyLabs was started with `sudo` once.
+    #[error("the folder \"{folder}\" belongs to another account; this gives it back: {command}")]
+    OtherAccount {
+        /// The name of the folder.
+        folder: String,
+        /// The command that gives it back to the person, for a terminal.
+        command: String,
+    },
     /// The release carries no valid signature of ours: it may come from anybody.
     #[error("the release carries no valid signature of ours")]
     NotOurs,
@@ -213,6 +222,7 @@ impl InstallError {
             Self::InTheWay { .. } => "EL-UPDATE-054",
             Self::NewerForm => "EL-UPDATE-055",
             Self::NotInPlace => "EL-UPDATE-056",
+            Self::OtherAccount { .. } => "EL-UPDATE-057",
             Self::NotOurs => "EL-UPDATE-060",
             Self::OtherFile => "EL-UPDATE-061",
             Self::OtherRelease => "EL-UPDATE-062",
@@ -257,6 +267,9 @@ impl InstallError {
                 ("free_mib", free_mib.to_string()),
             ],
             Self::InTheWay { path } => vec![("path", path.clone())],
+            Self::OtherAccount { folder, command } => {
+                vec![("folder", folder.clone()), ("command", command.clone())]
+            }
             Self::Silent { program, detail } => vec![
                 ("program", program.clone()),
                 ("detail", as_sentence(detail)),

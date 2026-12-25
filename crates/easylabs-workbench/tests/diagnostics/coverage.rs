@@ -75,6 +75,7 @@ fn every_code_of_the_workbench_the_user_can_meet_is_explained() {
         "EL-WB-011",
         "EL-WB-012",
         "EL-WB-013",
+        "EL-WB-031",
         "EL-WB-101",
         "EL-WB-102",
         "EL-WB-103",

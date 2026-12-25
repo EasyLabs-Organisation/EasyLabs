@@ -110,7 +110,7 @@ pub enum StartError {
         reason: String,
     },
     /// The project has another model of this name.
-    #[error("the project already has another model called \"{name}\"")]
+    #[error("the project already has another model called \"{name}\"; this one needs another name")]
     ModelNameTaken {
         /// The name.
         name: String,
@@ -655,6 +655,7 @@ fn from_run(
     let assessed = runs::assess(&project.folder, run_id, limits, &mut |event| {
         if let Event::Checkpoint { step: at, .. } = event
             && step.is_none_or(|step| step == *at)
+            && runs::is_there(&project.folder, run_id, limits, event)
         {
             chosen = Some(event.clone());
         }

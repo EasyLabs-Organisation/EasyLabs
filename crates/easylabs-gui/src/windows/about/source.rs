@@ -76,7 +76,7 @@ impl LicenceFile {
     /// ([`own_files`](easylabs_core::own_files)), or `None` if the system does not say where the
     /// program is.
     pub fn beside_program() -> Option<Self> {
-        let program = std::env::current_exe().ok()?;
+        let program = easylabs_core::own_program().ok()?;
         Some(Self::at(easylabs_core::own_files(&program).join(FILE_NAME)))
     }
 }

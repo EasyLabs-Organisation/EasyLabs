@@ -47,13 +47,13 @@ fn removed(lab: &Lab, core: &Core, run: &str) -> RunUse {
 }
 
 /// Waits until no job holds `run`.
-fn let_go(lab: &Lab, run: &str) {
+pub fn let_go(lab: &Lab, run: &str) {
     let lock = lab.run_path(run).join("run.lock");
     assert!(lock_frees(&lock, Duration::from_secs(20)), "{run}");
 }
 
 /// A run of `recipe` that was stopped after `steps` steps, whose job let go of it.
-fn stopped_run(lab: &Lab, core: &Core, recipe: &Recipe, steps: u64) -> String {
+pub fn stopped_run(lab: &Lab, core: &Core, recipe: &Recipe, steps: u64) -> String {
     let options = RunOptions {
         stop_after: Some(steps),
         ..RunOptions::default()
@@ -231,11 +231,11 @@ pub fn goes_in_every_state() {
     none_of(problems);
 }
 
-/// Starts the core of `lab` as a program of its own that removes `run` and ends hard at the
-/// crash point `point`. Returns whether it did, and what it wrote.
-fn crash_removal(lab: &Lab, point: u64, run: &str) -> (bool, String) {
+/// Starts the core of `lab` as a program of its own that removes something of `run`, as `mode`
+/// says, and ends hard at the crash point `point`. Returns whether it did, and what it wrote.
+pub fn crash_removal(lab: &Lab, mode: &str, point: u64, run: &str) -> (bool, String) {
     let output = std::process::Command::new(std::env::current_exe().unwrap())
-        .arg("--crash-removal")
+        .arg(mode)
         .arg(point.to_string())
         .arg(lab.scratch.path("settings"))
         .arg(&lab.project.folder)
@@ -330,7 +330,7 @@ fn ended_at_every_point(name: &str, seeds: &[u64]) {
         let _ = fs::remove_dir_all(lab.run_path(&run));
         copy_folder(&kept, &lab.run_path(&run));
         fs::write(file_of(&lab, &group), &of_the_group).unwrap();
-        let (crashed, said) = crash_removal(&lab, point, &run);
+        let (crashed, said) = crash_removal(&lab, "--crash-removal", point, &run);
         match after_the_end(&lab, &group, &run, &whole, &said) {
             Ok(true) if !crashed => problems.push(format!("{said}: the run is still there")),
             Ok(true) => whole_after += 1,

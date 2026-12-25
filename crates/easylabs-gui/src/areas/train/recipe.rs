@@ -7,6 +7,7 @@
 
 use super::chart::{NextStep, next_step, side_card};
 use super::choice_box::choice_box;
+use super::dataset::MOMENT_MS;
 use super::kind::{kind_ui, uses_slot};
 use super::known::Offered;
 use super::more::more_fold;
@@ -32,7 +33,8 @@ use easylabs_workbench::{
     Acceptance, ActionId, Arrangement, BlockInfo, BlockSlot, FieldState as FormState, LearningRate,
     Msg, ProjectInfo, RecipeField, learning_rate, parse_decimal, with_learning_rate,
 };
-use egui::{Label, Response, RichText, ScrollArea, TextStyle, Ui};
+use egui::{Id, Label, Response, RichText, ScrollArea, TextStyle, Ui, UiBuilder};
+use std::time::Duration;
 
 /// What the person did in the pane this frame.
 enum Act {
@@ -239,9 +241,15 @@ pub(super) fn recipe_ui(ui: &mut Ui, state: &mut TrainState, ctx: &mut AreaConte
     // with nothing to learn from, adding a text. Their button stands out, not this one. Nor does
     // it where the pane of the run says what is missing for the first run.
     let beside = state.known.offered != Offered::Nothing;
+    // Until the runs are read nobody knows whether the start belongs there. Here it would come and
+    // go again at once.
+    let unplaced = !waits && state.start_has_no_place_yet(ctx.services.clock.now_ms());
+    if unplaced {
+        ctx.request(ShellRequest::WakeAfter(Duration::from_millis(MOMENT_MS)));
+    }
     // In the place of the run to come that pane has the start itself. A second one here would only
     // ask which of the two is meant.
-    let starts = state.known.offered != Offered::Start;
+    let starts = state.known.offered != Offered::Start && !unplaced;
     let step = next_step(state, ctx);
     let next = step == NextStep::Start && !beside;
     // While a run computes, nobody has to add a text.
@@ -348,24 +356,34 @@ fn start_ui(ui: &mut Ui, foot: &Foot<'_>, texts: &UiTexts, acts: &mut Vec<Act>) 
         "train.recipe.save_graph" => Icon::Save,
         _ => Icon::Play,
     };
-    page::button_row(ui, |ui| {
-        if foot.starts {
-            let start = ActionButton::new(&texts.text(label)).icon(icon);
-            let start = if foot.main { start.primary() } else { start };
-            let mut start = ui.add_enabled(foot.blocked.is_none(), start);
-            if let Some(key) = foot.key {
-                start = start.on_hover_text(key);
+    // While a project is read, lines above the buttons and buttons beside them come and go. Each
+    // button stays the same one all the while: otherwise it would lose the keyboard, and a click
+    // that falls into such a moment would not count.
+    let own_id = UiBuilder::new().scope_id(Id::unique("easylabs.train.start_row"));
+    ui.scope_builder(own_id, |ui| {
+        page::button_row(ui, |ui| {
+            if foot.starts {
+                let start = ActionButton::new(&texts.text(label)).icon(icon);
+                let start = if foot.main { start.primary() } else { start };
+                let mut start = ui.add_enabled(foot.blocked.is_none(), start);
+                if let Some(key) = foot.key {
+                    start = start.on_hover_text(key);
+                }
+                if start.clicked() {
+                    acts.push(Act::Start);
+                }
+            } else {
+                ui.skip_ahead_auto_ids(1);
             }
-            if start.clicked() {
-                acts.push(Act::Start);
+            if !foot.waits {
+                ui.skip_ahead_auto_ids(1);
+            } else if ui.button(texts.text("train.recipe.take_back")).clicked() {
+                acts.push(Act::TakeBack);
             }
-        }
-        if foot.waits && ui.button(texts.text("train.recipe.take_back")).clicked() {
-            acts.push(Act::TakeBack);
-        }
-        if foot.can_save && ui.button(texts.text("train.recipe.save")).clicked() {
-            acts.push(Act::Save);
-        }
+            if foot.can_save && ui.button(texts.text("train.recipe.save")).clicked() {
+                acts.push(Act::Save);
+            }
+        });
     });
     if foot.said {
         return;

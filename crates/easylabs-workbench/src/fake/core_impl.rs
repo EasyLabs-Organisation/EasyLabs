@@ -1,6 +1,6 @@
 //! The answers of [`FakeCore`] to every method of [`Core`].
 
-use super::state::{FakeProject, not_found};
+use super::state::{FakeProject, FakeRun, not_found};
 use super::{CheckRule, FakeCore, agents::FakeAgents};
 use crate::{
     Acceptance, AgentRelease, AgentsInfo, AgreedStart, DatasetAdded, DatasetUse, EvaluationChoice,
@@ -8,7 +8,7 @@ use crate::{
     MediaCheckInfo, MediaChoice, MediaDatasets, MediaDescription, MediaFolder, MediaImportInfo,
     ModelInfo, ModelOffer, NewFolder, NoProject, OldProject, OldProjectTaken, PreferenceInfo,
     RecipeCheck, RunRemoval, RunUse, SeedGroupId, SeedGroupInfo, SeedGroupRun, SentFile,
-    StartChoice, TryOutModel, TryOutRequest, UnusableDatasets,
+    SpareCheckpoints, StartChoice, TryOutModel, TryOutRequest, UnusableDatasets,
 };
 use crate::{
     ActiveJob, BlockInfo, BlockMade, ChangedInput, Core, CoreFailure, CoreMethod, DatasetInfo,
@@ -378,6 +378,18 @@ impl Core for FakeCore {
             .collect())
     }
 
+    /// The number of its events stands for the files of a run, and a job that plays for its lock.
+    fn run_marks(&self, project: &ProjectInfo) -> Result<BTreeMap<RunId, String>, CoreFailure> {
+        self.enter(CoreMethod::RunMarks, None)?;
+        let state = self.lock();
+        let runs = &state.project(&project.folder)?.runs;
+        let mark = |(id, run): (&RunId, &FakeRun)| {
+            let (events, running) = (run.events.len(), state.is_running(id));
+            (id.clone(), format!("{events} {running} {:?}", run.machine))
+        };
+        Ok(runs.iter().map(mark).collect())
+    }
+
     fn run_detail(&self, project: &ProjectInfo, run: &RunId) -> Result<RunDetail, CoreFailure> {
         self.enter(CoreMethod::RunDetail, None)?;
         let state = self.lock();
@@ -726,6 +738,26 @@ impl Core for FakeCore {
         task: &TaskContext,
     ) -> Result<RunRemoval, CoreFailure> {
         self.answer_remove_run(project, run, task)
+    }
+
+    fn spare_checkpoints(
+        &self,
+        project: &ProjectInfo,
+        run: &RunId,
+        needed: Option<u64>,
+        task: &TaskContext,
+    ) -> Result<SpareCheckpoints, CoreFailure> {
+        self.answer_spare_checkpoints(project, run, needed, task)
+    }
+
+    fn remove_spare_checkpoints(
+        &self,
+        project: &ProjectInfo,
+        run: &RunId,
+        files: &[String],
+        task: &TaskContext,
+    ) -> Result<RunRemoval, CoreFailure> {
+        self.answer_remove_spare_checkpoints(project, run, files, task)
     }
 
     fn media_datasets(

@@ -28,6 +28,7 @@ use std::{
     collections::BTreeMap,
     fs,
     path::{Path, PathBuf},
+    sync::atomic::{AtomicUsize, Ordering},
 };
 
 /// A use of the block `id` with the parameters `params`.
@@ -94,10 +95,13 @@ fn with_request<T>(test: impl FnOnce(&CompileRequest<'_>, &Identities) -> T) -> 
     test(&request, &identities)
 }
 
-/// A path in the folder for temporary files, for this test process.
+/// A path in the folder for temporary files. The tests of a process run at the same time: every call
+/// gives a path of its own.
 fn scratch(name: &str) -> PathBuf {
+    static NEXT: AtomicUsize = AtomicUsize::new(0);
+    let number = NEXT.fetch_add(1, Ordering::Relaxed);
     std::env::temp_dir().join(format!(
-        "easylabs-engine-revision-files-{}-{name}",
+        "easylabs-engine-revision-files-{}-{number}-{name}",
         std::process::id()
     ))
 }

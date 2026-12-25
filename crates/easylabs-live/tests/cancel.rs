@@ -10,6 +10,7 @@ use easylabs_ir::Hardware;
 use easylabs_live::LiveCore;
 use easylabs_workbench::{Core, CoreFailure, RunId, TaskContext, WbError};
 use std::{
+    collections::BTreeSet,
     ffi::OsString,
     fs,
     path::Path,
@@ -130,6 +131,7 @@ fn a_call_that_reads_the_settings_another_program_holds_answers_at_once_or_on_a_
     let project = new_project(&core, &scratch.path("lab"));
     let graph = core.load_graph(&project, "graphs/main.json").unwrap();
     let run = RunId::new("20260101-000000-000");
+    let among = BTreeSet::from([run.clone()]);
     let calls: Vec<(&str, TaskCall)> = vec![
         (
             "blocks",
@@ -153,6 +155,10 @@ fn a_call_that_reads_the_settings_another_program_holds_answers_at_once_or_on_a_
         (
             "runs",
             Box::new(|task| core.runs_for(&project, task).map(drop)),
+        ),
+        (
+            "some of the runs",
+            Box::new(|task| core.runs_among(&project, &among, task).map(drop)),
         ),
         (
             "a run",

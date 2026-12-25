@@ -28,6 +28,7 @@ impl LiveCore {
         let damaged = found.damaged.into_iter().map(|dataset| DamagedDataset {
             problem: other_failure(&dataset.problem, &shown),
             name: dataset.name,
+            removable: dataset.removable,
         });
         Ok(UnusableDatasets {
             damaged: damaged.collect(),

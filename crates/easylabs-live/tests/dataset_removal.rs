@@ -56,6 +56,23 @@ fn the_window_hears_what_uses_a_dataset() {
 }
 
 #[test]
+fn a_dataset_whose_description_is_damaged_goes_too() {
+    let scratch = Scratch::new("dataset-damaged");
+    let (core, project) = with_story(&scratch);
+    fs::write(scratch.path("lab/data/story.json"), "{").unwrap();
+    let task = &TaskContext::detached();
+    let damaged = |core: &LiveCore| core.unusable_datasets(&project, task).unwrap().damaged;
+    let told = damaged(&core);
+    assert!(told.len() == 1 && told[0].removable, "{told:?}");
+    let used = core.dataset_use(&project, "story", task).unwrap();
+    assert_eq!(used, DatasetUse::default());
+    assert_eq!(core.remove_dataset(&project, "story", task).unwrap(), 2);
+    assert!(damaged(&core).is_empty());
+    assert!(!scratch.path("lab/data/story").exists());
+    assert!(scratch.path("story.txt").is_file());
+}
+
+#[test]
 fn a_file_that_changed_is_named_inside_the_project_and_nothing_goes() {
     let scratch = Scratch::new("dataset-changed");
     let (core, project) = with_story(&scratch);

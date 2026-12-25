@@ -10,11 +10,13 @@
 //! 4. Every area and the window "Try it" forget the runs that are gone.
 
 use super::App;
+use super::free_space::FreeSpace;
 use crate::NamedRun;
 use crate::areas::size_text;
 use crate::dialogs::{
     KeptRun, RemoveRunsAnswer, RemoveRunsState, bring_forward, remove_runs_ui, run_question_id,
 };
+use crate::saving::RunQuestion;
 use easylabs_egui_kit::Sign;
 use easylabs_workbench::{
     ActionId, Area, Core, CoreFailure, Dialog, Msg, ProjectInfo, RunId, RunUse, TaskContext,
@@ -81,28 +83,39 @@ enum Step {
     },
 }
 
-/// Deleting runs, as the window holds it between frames.
+/// Deleting runs, or older checkpoints of one, as the window holds it between frames.
 #[derive(Debug, Default)]
 pub(super) struct Removal {
     step: Step,
+    /// Freeing the space of a finished run. Only one of the two is on its way at a time.
+    pub(super) space: FreeSpace,
 }
 
 impl Removal {
     /// Whether the window shows something about it that waits for the person, or for its end.
     pub(super) fn is_on_screen(&self) -> bool {
-        !matches!(self.step, Step::Idle | Step::Looking { .. })
+        self.question().is_some()
     }
 
-    /// Whether runs are being deleted right now.
+    /// What is on screen about it, if something is.
+    pub(super) fn question(&self) -> Option<RunQuestion> {
+        if self.space.is_on_screen() {
+            return Some(RunQuestion::FreeSpace);
+        }
+        let of_runs = !matches!(self.step, Step::Idle | Step::Looking { .. });
+        of_runs.then_some(RunQuestion::RemoveRuns)
+    }
+
+    /// Whether runs or checkpoints are being deleted right now.
     pub(super) fn is_removing(&self) -> bool {
-        matches!(self.step, Step::Removing { .. })
+        matches!(self.step, Step::Removing { .. }) || self.space.is_removing()
     }
 
     /// Cancels the look at the runs if `task` does it. Deleting is not cancelled.
     pub(super) fn cancel_task(&mut self, task: TaskId) -> bool {
         match &self.step {
             Step::Looking { task: looks, .. } if looks.id() == task => looks.cancel(),
-            _ => false,
+            _ => self.space.cancel_task(task),
         }
     }
 
@@ -113,6 +126,7 @@ impl Removal {
             task.cancel();
         }
         self.step = Step::Idle;
+        self.space.forget();
     }
 }
 
@@ -314,14 +328,14 @@ impl App {
 
     /// The question or the reason comes up: its safe answer gets the keyboard, and nothing stands
     /// before it.
-    fn bring_removal_forward(&mut self) {
+    pub(super) fn bring_removal_forward(&mut self) {
         self.state.close_dialog(&Dialog::Palette);
         bring_forward(&self.ctx, run_question_id());
     }
 
     /// Tells everybody who shows runs which ones are `gone`. With none, only that what they show
     /// may be old.
-    fn tell_removed(&mut self, gone: &[RunId]) {
+    pub(super) fn tell_removed(&mut self, gone: &[RunId]) {
         for area in Area::ALL {
             self.with_area(area, |view, ctx| view.runs_removed(gone, ctx));
         }

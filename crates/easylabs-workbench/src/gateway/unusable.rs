@@ -44,6 +44,9 @@ pub struct DamagedDataset {
     pub name: String,
     /// Why its description cannot be used.
     pub problem: CoreFailure,
+    /// Whether [`Core::remove_dataset`](crate::Core::remove_dataset) can remove it. Not if its
+    /// description only cannot be opened right now or is from a newer EasyLabs.
+    pub removable: bool,
 }
 
 /// The name [`Core::import_dataset`](crate::Core::import_dataset) gives the dataset of `file`:
@@ -88,6 +91,7 @@ mod tests {
             damaged: vec![DamagedDataset {
                 name: "words".to_owned(),
                 problem: CoreFailure::other("EL-DATA-021", "another name"),
+                removable: true,
             }],
             unfinished: vec!["story".to_owned()],
         };

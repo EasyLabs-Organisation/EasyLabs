@@ -6,8 +6,8 @@
 mod common;
 
 use common::{
-    WIDE, create_project, fake_core, harness, open_project, press, save_settings, scratch_folder,
-    services, wait_until_idle,
+    WIDE, create_project, fake_core, gated::GatedCore, harness, open_project, press, save_settings,
+    scratch_folder, services, services_of, wait_until_idle,
 };
 use easylabs_workbench::{Area, Arrangement, Dialog, KeyChord, Navigation};
 use egui::accesskit::Role;
@@ -250,6 +250,32 @@ fn tab_goes_through_the_header_in_reading_order() {
 fn focus(harness: &mut Harness<'_, App>, label: &str) {
     harness.get_by_role_and_label(Role::Button, label).focus();
     harness.run();
+}
+
+/// "Cancel" in the status bar goes as soon as it is pressed. Whoever pressed it with the keyboard
+/// goes on at the control after it, and not at the top of the window.
+#[test]
+fn after_a_cancel_in_the_status_bar_the_next_control_has_the_keyboard() {
+    let scratch = scratch_folder("cancel-hands-on");
+    save_settings(&scratch, |_| {});
+    let core = fake_core(Duration::ZERO);
+    create_project(&core, &scratch);
+    let (core, gate) = GatedCore::new(core);
+    let mut harness = harness(services_of(core, &scratch), WIDE);
+    harness.key_press_modifiers(Modifiers::CTRL, Key::O);
+    harness.run();
+    gate.wait_for_arrival();
+    harness.run_steps(3);
+    focus(&mut harness, "Cancel");
+    harness.key_press(Key::Enter);
+    harness.run();
+    let cancel = harness.query_by_role_and_label(Role::Button, "Cancel");
+    assert!(cancel.is_none(), "it is gone");
+    assert_eq!(focused_name(&harness).as_deref(), Some("Start"));
+
+    gate.open();
+    wait_until_idle(&mut harness);
+    assert_eq!(focused_name(&harness).as_deref(), Some("Start"));
 }
 
 /// A window takes the keyboard while it is open; whoever closes it goes on at the control

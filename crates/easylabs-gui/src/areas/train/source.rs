@@ -8,8 +8,9 @@ use easylabs_api::DeviceInfo;
 use easylabs_ir::{Event, Recipe};
 use easylabs_workbench::{
     AgreedStart, Core, CoreFailure, CoreMethod, GraphBase, JobId, JobTicket, MachineInfo,
-    ProjectInfo, RunId, RunPlace, RunState, SentFile, TaskContext, WbError,
+    ProjectInfo, RunId, RunPlace, RunState, RunSummary, SentFile, TaskContext, WbError,
 };
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -149,6 +150,26 @@ pub trait TrainSource: Send + Sync {
     fn runs(&self, project: &ProjectInfo, task: &TaskContext)
     -> Result<Vec<RunEntry>, CoreFailure>;
 
+    /// Those runs of the project that are in `among`, as [`TrainSource::runs`] lists them; one
+    /// that is gone is left out. Without a way of its own, a source reads every run for it.
+    fn runs_among(
+        &self,
+        project: &ProjectInfo,
+        among: &BTreeSet<RunId>,
+        task: &TaskContext,
+    ) -> Result<Vec<RunEntry>, CoreFailure> {
+        let mut runs = self.runs(project, task)?;
+        runs.retain(|entry| among.contains(&entry.run));
+        Ok(runs)
+    }
+
+    /// A mark of every run of the project: another one once something happened to the run,
+    /// whichever program did it, as [`Core::run_marks`] says. Without marks the area sees what
+    /// another program did only when it reads the list for another reason.
+    fn run_marks(&self, _project: &ProjectInfo) -> Result<BTreeMap<RunId, String>, CoreFailure> {
+        not_available(CoreMethod::RunMarks)
+    }
+
     /// Passes the events of `run` so far to `visit`, in order, as they stream by, and says
     /// what else is known of the run. A log may hold millions of events: nobody keeps them.
     fn run_log(
@@ -287,6 +308,21 @@ impl From<RunState> for RunPhase {
     }
 }
 
+impl From<RunSummary> for RunEntry {
+    fn from(summary: RunSummary) -> Self {
+        Self {
+            run: summary.run,
+            phase: summary.state.into(),
+            last_step: summary.last_step,
+            last_loss: summary.last_loss,
+            has_checkpoint: summary.has_checkpoint,
+            problem: summary.problem,
+            resumable: summary.resumable,
+            place: summary.place,
+        }
+    }
+}
+
 impl TrainSource for GatewaySource {
     fn abilities(&self) -> TrainAbilities {
         TrainAbilities {
@@ -309,21 +345,22 @@ impl TrainSource for GatewaySource {
         project: &ProjectInfo,
         task: &TaskContext,
     ) -> Result<Vec<RunEntry>, CoreFailure> {
-        Ok(self
-            .core
-            .runs_for(project, task)?
-            .into_iter()
-            .map(|summary| RunEntry {
-                run: summary.run,
-                phase: summary.state.into(),
-                last_step: summary.last_step,
-                last_loss: summary.last_loss,
-                has_checkpoint: summary.has_checkpoint,
-                problem: summary.problem,
-                resumable: summary.resumable,
-                place: summary.place,
-            })
-            .collect())
+        let runs = self.core.runs_for(project, task)?;
+        Ok(runs.into_iter().map(RunEntry::from).collect())
+    }
+
+    fn runs_among(
+        &self,
+        project: &ProjectInfo,
+        among: &BTreeSet<RunId>,
+        task: &TaskContext,
+    ) -> Result<Vec<RunEntry>, CoreFailure> {
+        let runs = self.core.runs_among(project, among, task)?;
+        Ok(runs.into_iter().map(RunEntry::from).collect())
+    }
+
+    fn run_marks(&self, project: &ProjectInfo) -> Result<BTreeMap<RunId, String>, CoreFailure> {
+        self.core.run_marks(project)
     }
 
     fn run_log(

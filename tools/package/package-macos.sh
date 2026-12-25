@@ -63,8 +63,12 @@ if grep -aqF EASYLABS_LOCAL_RELEASES "$from/easylabs-gui"; then
 else
   [ -z "$trial" ] || stop 'easylabs-gui takes releases from the page of the project only; build it with macos-programs.sh --for-trial'
 fi
-told=$("$from/easylabs" --version)
-[ "$told" = "easylabs $version" ] || stop "the command line says \"$told\", Cargo.toml says $version; build again"
+# Each of them: a program that an earlier build left there would go in with the new ones, and an
+# update asks every program before it uses a package.
+for program in easylabs-gui easylabs easylabs-worker; do
+  told=$("$from/$program" --version) || stop "$program does not say its version; build again"
+  [ "$told" = "$program $version" ] || stop "$program says \"$told\", Cargo.toml says $version; build again"
+done
 # An ELF file for x86_64: its magic number, 64 bits, little endian, and machine 0x3E.
 [ -f "$linux_worker" ] || stop "there is no worker for Linux at $linux_worker"
 start=$(od -An -v -tx1 -N20 "$linux_worker" | tr -d ' \n')

@@ -247,11 +247,9 @@ impl TryOutState {
     }
 
     /// Forgets the runs `gone`, which were deleted: their models answer no more, and in the place
-    /// of a chosen one comes the newest that is still there.
+    /// of a chosen one comes the newest that is still there. With none, what is shown of the runs
+    /// may be old, such as their checkpoints. Either way it is read again.
     pub fn runs_removed(&mut self, gone: &[RunId]) {
-        if gone.is_empty() {
-            return;
-        }
         for side in &mut self.sides {
             // The answer may be one of the run chosen before.
             let answer = &mut side.answer;
@@ -381,7 +379,13 @@ impl TryOutState {
             let Some(run) = &side.run else {
                 continue;
             };
-            if !project.models.iter().any(|(known, _)| known == run) {
+            let mut models = project.models.iter();
+            let known = models.find(|(known, _)| known == run);
+            if let Some(model) = known.and_then(|(_, model)| model.ready()) {
+                // In the place of a chosen checkpoint that was deleted comes the last one.
+                let is_there = |name: &str| model.checkpoints.iter().any(|at| at.name == name);
+                side.checkpoint.take_if(|name| !is_there(name));
+            } else if known.is_none() {
                 let model = read_model(info, run, ctx);
                 project.models.push((run.clone(), model));
             }

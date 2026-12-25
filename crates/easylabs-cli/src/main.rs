@@ -46,7 +46,7 @@ mod update;
 use args::{Invocation, Request, Value, parse};
 use easylabs_core::{
     Core, CoreConfig, CoreError, KnownFolders, WorkerProgram, WorkerTimes, clean_text,
-    command_specs,
+    command_specs, own_program,
 };
 use easylabs_ir::Hardware;
 use std::{
@@ -203,7 +203,7 @@ fn config() -> Result<(CoreConfig, Vec<(PathBuf, String)>), String> {
     let worker = match env::var_os("EASYLABS_WORKER") {
         Some(program) => PathBuf::from(program),
         None => {
-            let own = env::current_exe()
+            let own = own_program()
                 .map_err(|error| format!("the folder of this program is not known: {error}"))?;
             if let Some(folder) = own.parent() {
                 names.push((folder.to_owned(), "<the folder of easylabs>".to_owned()));

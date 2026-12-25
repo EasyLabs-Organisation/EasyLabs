@@ -46,6 +46,7 @@ mod elsewhere;
 mod error;
 mod evaluate;
 mod export;
+mod file_mark;
 mod graph_files;
 mod graph_layout;
 mod hosted;
@@ -77,6 +78,7 @@ mod segment_rules;
 mod service;
 mod settings_folder;
 mod shown_paths;
+mod spare_checkpoints;
 mod start;
 mod start_offers;
 mod template;
@@ -124,6 +126,7 @@ pub use service::Core;
 pub use shown_paths::{
     KnownFolders, PROGRAM_FOLDER, SETTINGS_FOLDER, TEMP_FOLDER, USER_FOLDER, name_folder,
 };
+pub use spare_checkpoints::{CheckpointRemoval, SpareCheckpoints};
 pub use start::{
     MODELS_FOLDER, MODELS_LOCK_FILE, ModelFile, ModelToTake, StartError, StartFile, StartFileKind,
     TakenModel,
@@ -162,7 +165,7 @@ pub use easylabs_data::{
 pub use graph_files::{GRAPHS_FOLDER, GraphWrite, LAYOUT_SUFFIX};
 pub use graph_layout::{GraphBase, GraphFile, GraphSaved, LayoutFile};
 pub use media::{MediaDatasetList, MediaDatasetState, MediaFolderState, MediaImportChoice};
-pub use own_files::own_files;
+pub use own_files::{own_files, own_program};
 pub use project_new::ProjectRequest;
 pub use recipe_files::{RECIPES_FOLDER, RecipeSaved};
 pub use settings_folder::{

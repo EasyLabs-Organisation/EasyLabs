@@ -1,5 +1,7 @@
 //! What the standard library does not offer for folders: two that take each other's name in one
-//! step ([`exchange_names`]), and whether this account may write to one ([`may_write`]).
+//! step ([`exchange_names`]), whether this account may write to one ([`may_write`]), and whether one
+//! belongs to another account ([`is_of_another_account`]) or to the administrator
+//! ([`is_of_administrator`]).
 
 use std::{io, path::Path};
 
@@ -30,12 +32,29 @@ pub fn may_write(folder: &Path) -> io::Result<()> {
     system::may_write(folder)
 }
 
+/// Whether the file or folder `path` belongs to another account than the one this program runs as.
+/// A link is not followed.
+///
+/// `false` where there is nothing or nobody can tell, and on every system but Unix: elsewhere what an
+/// account may do with a file does not hang on whom it belongs to.
+pub fn is_of_another_account(path: &Path) -> bool {
+    system::is_of_another_account(path)
+}
+
+/// Whether the file or folder `path` belongs to the administrator of the computer. A link is not
+/// followed.
+///
+/// `false` where there is nothing or nobody can tell, and on every system but Unix.
+pub fn is_of_administrator(path: &Path) -> bool {
+    system::is_of_administrator(path)
+}
+
 #[cfg(unix)]
 mod system {
     use std::{
         ffi::{CString, c_char, c_int},
         io,
-        os::unix::ffi::OsStrExt as _,
+        os::unix::{ffi::OsStrExt as _, fs::MetadataExt as _},
         path::Path,
     };
 
@@ -45,6 +64,9 @@ mod system {
     unsafe extern "C" {
         /// `access` of `unistd.h`.
         fn access(path: *const c_char, mode: c_int) -> c_int;
+
+        /// `geteuid` of `unistd.h`. Linux and macOS number the accounts with 32 bits.
+        fn geteuid() -> u32;
     }
 
     /// `path` as the system takes it.
@@ -65,6 +87,16 @@ mod system {
         let folder = text(folder)?;
         // SAFETY: the text ends with a zero and lives until the call has returned.
         answer(unsafe { access(folder.as_ptr(), TO_WRITE) })
+    }
+
+    pub(super) fn is_of_another_account(path: &Path) -> bool {
+        // SAFETY: the call takes nothing, changes nothing and cannot fail.
+        let own = unsafe { geteuid() };
+        std::fs::symlink_metadata(path).is_ok_and(|found| found.uid() != own)
+    }
+
+    pub(super) fn is_of_administrator(path: &Path) -> bool {
+        std::fs::symlink_metadata(path).is_ok_and(|found| found.uid() == 0)
     }
 
     #[cfg(target_os = "macos")]
@@ -119,11 +151,19 @@ mod system {
     pub(super) fn may_write(_folder: &Path) -> io::Result<()> {
         Err(io::ErrorKind::Unsupported.into())
     }
+
+    pub(super) fn is_of_another_account(_path: &Path) -> bool {
+        false
+    }
+
+    pub(super) fn is_of_administrator(_path: &Path) -> bool {
+        false
+    }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{exchange_names, may_write};
+    use super::{exchange_names, is_of_administrator, is_of_another_account, may_write};
     use std::{
         fs, io,
         path::{Path, PathBuf},
@@ -194,6 +234,8 @@ mod tests {
             ("one".to_owned(), "other".to_owned())
         );
         assert!(may_write(&one).is_err(), "nobody can be asked");
+        assert!(!is_of_another_account(&one), "it stands in nobody's way");
+        assert!(!is_of_administrator(&one), "nobody can be asked");
     }
 
     #[cfg(unix)]
@@ -215,5 +257,34 @@ mod tests {
         let missing = may_write(&scratch.0.join("missing")).unwrap_err();
         assert_eq!(missing.kind(), io::ErrorKind::NotFound);
         assert!(may_write(Path::new("a\0b")).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn what_this_program_made_belongs_to_its_own_account() {
+        use std::os::unix::fs::MetadataExt as _;
+        let scratch = Scratch::new("own");
+        let folder = scratch.folder("folder", "one");
+        for own in [folder.clone(), folder.join("who.txt")] {
+            assert!(!is_of_another_account(&own), "{own:?}");
+        }
+        assert!(!is_of_another_account(&scratch.0.join("missing")));
+        // The topmost folder belongs to the superuser.
+        let is_superuser = fs::metadata(&folder).unwrap().uid() == 0;
+        assert_eq!(is_of_another_account(Path::new("/")), !is_superuser);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn the_administrator_is_told_from_everybody_else() {
+        use std::os::unix::fs::MetadataExt as _;
+        let scratch = Scratch::new("administrator");
+        let folder = scratch.folder("folder", "one");
+        let is_superuser = fs::metadata(&folder).unwrap().uid() == 0;
+        for own in [folder.clone(), folder.join("who.txt")] {
+            assert_eq!(is_of_administrator(&own), is_superuser, "{own:?}");
+        }
+        assert!(!is_of_administrator(&scratch.0.join("missing")));
+        assert!(is_of_administrator(Path::new("/")));
     }
 }

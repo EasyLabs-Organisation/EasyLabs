@@ -770,11 +770,12 @@ fn pictures_of_the_question_before_a_variant_is_deleted() {
 }
 
 /// The sizes of window and text the menu of the canvas is looked at in.
-const MENU_SIZES: [(Vec2, u16); 4] = [
+const MENU_SIZES: [(Vec2, u16); 5] = [
     (vec2(800.0, 600.0), 100),
     (vec2(800.0, 600.0), 200),
     (vec2(640.0, 480.0), 100),
     (vec2(640.0, 480.0), 200),
+    (vec2(480.0, 640.0), 200),
 ];
 
 #[test]

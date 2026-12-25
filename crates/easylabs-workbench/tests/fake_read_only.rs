@@ -80,6 +80,7 @@ fn failure_of_writing(
         M::TakeModel => {
             let offer = ModelOffer {
                 entry: "model.tiny".to_owned(),
+                name: "model.tiny".to_owned(),
                 version: "1".to_owned(),
                 folder: "components/model.tiny".into(),
             };
@@ -100,6 +101,9 @@ fn failure_of_writing(
         }
         M::RemoveDataset => core.remove_dataset(project, "taste", task).err(),
         M::RemoveRun => core.remove_run(project, &run, task).err(),
+        M::RemoveSpareCheckpoints => core
+            .remove_spare_checkpoints(project, &run, &[], task)
+            .err(),
         M::RemoveMedia => core.remove_media(project, "pets", task).err(),
         M::RemoveMediaLeftovers => core.remove_media_leftovers(project, "pets", task).err(),
         // Deciding about agents changes files, and an agent sees nothing of such a project.
@@ -143,6 +147,7 @@ fn failure_of_writing(
         | M::RunGraph
         | M::ChangedSinceRun
         | M::BlocksMark
+        | M::RunMarks
         | M::VariantChanges
         | M::WaitingAgentProposals
         | M::BrokenOffAgentChanges
@@ -150,6 +155,7 @@ fn failure_of_writing(
         | M::UnusableDatasets
         | M::DatasetUse
         | M::RunUse
+        | M::SpareCheckpoints
         | M::Machines
         | M::AddMachine
         | M::ChangeMachine

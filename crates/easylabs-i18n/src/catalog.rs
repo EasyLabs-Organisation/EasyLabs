@@ -4,7 +4,8 @@
 //!
 //! - `[plural.<key>]` holds a text with the two forms `one` and `other`;
 //! - `[error.<code>]` holds the explanation of an error code in the three parts `what`,
-//!   `why` and `fix`;
+//!   `why` and `fix`; `[error.<code>.linux]` and `[error.<code>.macos]` hold those of them that
+//!   read differently on that system;
 //! - `[error_unknown]` holds the same three parts for a code that has no entry;
 //! - `[field_value.<field>]` holds, for a field of an error, the words that stand for its
 //!   values (`nodes` is put as "Bausteine"): `<value> = "<text>"`. A value may contain dots;
@@ -12,7 +13,7 @@
 //! - every other section holds plain texts, which may sit in nested sections. The key of a
 //!   text is its path with dots: `area.start`.
 
-use crate::{I18nError, Language, template::Template};
+use crate::{I18nError, Language, System, template::Template};
 use std::collections::{BTreeMap, BTreeSet};
 use toml::Value;
 
@@ -20,6 +21,8 @@ use toml::Value;
 const MAX_DEPTH: usize = 6;
 /// The parts of an explanation, in the order they are shown.
 pub(crate) const PARTS: [&str; 3] = ["what", "why", "fix"];
+/// The sections of an explanation with the words for one system.
+const SYSTEMS: [&str; 2] = [System::Linux.section(), System::MacOs.section()];
 /// The forms of a plural text.
 const FORMS: [&str; 2] = ["one", "other"];
 
@@ -42,22 +45,35 @@ impl Plural {
 /// The three parts of an explanation: what happened, why, and what to do.
 #[derive(Debug)]
 pub(crate) struct ExplanationTexts {
-    pub(crate) what: Template,
-    pub(crate) why: Template,
-    pub(crate) fix: Template,
+    what: Template,
+    why: Template,
+    fix: Template,
+    /// The parts that read differently on one system, by its section and the name of the part.
+    by_system: BTreeMap<(&'static str, &'static str), Template>,
 }
 
 impl ExplanationTexts {
-    /// The parts with their names.
+    /// The general parts with their names.
     fn parts(&self) -> [(&'static str, &Template); 3] {
         [("what", &self.what), ("why", &self.why), ("fix", &self.fix)]
     }
 
-    /// The placeholders of the three parts together.
+    /// What happened, why, and what to do, in the words for `system`.
+    pub(crate) fn on(&self, system: System) -> [&Template; 3] {
+        self.parts().map(|(part, general)| {
+            self.by_system
+                .get(&(system.section(), part))
+                .unwrap_or(general)
+        })
+    }
+
+    /// The placeholders of the three parts together, on every system.
     pub(crate) fn placeholders(&self) -> BTreeSet<String> {
         self.parts()
-            .iter()
-            .flat_map(|(_, template)| template.placeholders())
+            .into_iter()
+            .map(|(_, general)| general)
+            .chain(self.by_system.values())
+            .flat_map(Template::placeholders)
             .collect()
     }
 }
@@ -143,12 +159,35 @@ impl Reader {
         }
     }
 
-    fn explanation(&self, key: &str, value: &Value) -> Result<ExplanationTexts, I18nError> {
-        let table = self.table(key, value, &PARTS)?;
+    /// An explanation; the sections `systems` in it may replace parts of it on one system.
+    fn explanation(
+        &self,
+        key: &str,
+        value: &Value,
+        systems: &[&'static str],
+    ) -> Result<ExplanationTexts, I18nError> {
+        let table = self.table(key, value, &[&PARTS[..], systems].concat())?;
+        let mut by_system = BTreeMap::new();
+        for &system in systems {
+            let Some(value) = table.get(system) else {
+                continue;
+            };
+            let key = format!("{key}.{system}");
+            let own = self.table(&key, value, &PARTS)?;
+            if own.is_empty() {
+                return Err(self.entry(&key, "is empty: leave it out, or replace a part in it"));
+            }
+            for part in PARTS {
+                if own.contains_key(part) {
+                    by_system.insert((system, part), self.text(&key, own, part)?);
+                }
+            }
+        }
         Ok(ExplanationTexts {
             what: self.text(key, table, "what")?,
             why: self.text(key, table, "why")?,
             fix: self.text(key, table, "fix")?,
+            by_system,
         })
     }
 
@@ -262,10 +301,13 @@ impl Catalog {
                                 reader.entry(&key, "the name is not an error code like EL-IR-108")
                             );
                         }
-                        explanations.insert(code.clone(), reader.explanation(&key, entry)?);
+                        let explanation = reader.explanation(&key, entry, &SYSTEMS)?;
+                        explanations.insert(code.clone(), explanation);
                     }
                 }
-                "error_unknown" => unknown = Some(reader.explanation("error_unknown", value)?),
+                "error_unknown" => {
+                    unknown = Some(reader.explanation("error_unknown", value, &[])?);
+                }
                 "field_value" => field_values = reader.field_values(value)?,
                 section => {
                     if matches!(value, Value::String(_)) {
@@ -304,6 +346,11 @@ impl Catalog {
             what: explanation.what.pseudo(),
             why: explanation.why.pseudo(),
             fix: explanation.fix.pseudo(),
+            by_system: explanation
+                .by_system
+                .iter()
+                .map(|(of, template)| (*of, template.pseudo()))
+                .collect(),
         };
         Self {
             texts: map(&self.texts),
@@ -344,6 +391,12 @@ impl Catalog {
         for (code, explanation) in &self.explanations {
             for (part, template) in explanation.parts() {
                 all.insert(format!("error.{code}.{part}"), template.placeholders());
+            }
+            for ((system, part), template) in &explanation.by_system {
+                all.insert(
+                    format!("error.{code}.{system}.{part}"),
+                    template.placeholders(),
+                );
             }
         }
         for (part, template) in self.unknown.parts() {

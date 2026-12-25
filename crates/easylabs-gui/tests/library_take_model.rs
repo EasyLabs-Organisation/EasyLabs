@@ -142,6 +142,7 @@ fn a_loaded_model_is_taken_into_the_open_project() {
     let asked = core.fake_start(|start| start.asked.clone());
     assert_eq!(asked.len(), 1);
     assert_eq!(asked[0].entry, "model.tiny");
+    assert_eq!(asked[0].name, "model.tiny");
     assert_eq!(asked[0].version, REVISION);
     let files = Path::new("installed").join("model.tiny").join("files");
     assert!(asked[0].folder.ends_with(files), "{:?}", asked[0].folder);
@@ -173,6 +174,98 @@ fn a_model_the_project_has_already_is_not_taken_again() {
     let (harness, _) = with_model("take-model-again", Language::En, LEARNING, start);
     expect(&harness, "This project has the model already");
     assert!(!shows(&harness, TAKE));
+}
+
+/// An earlier version of the model, which the project took under the name of the entry.
+fn earlier() -> StartChoice {
+    let model = ModelInfo {
+        revision: "an-earlier-one".to_owned(),
+        ..tiny()
+    };
+    StartChoice {
+        origin: StartOrigin::Model(model),
+        blocked: None,
+    }
+}
+
+/// The model of the library as the project has it beside the earlier version.
+fn second() -> ModelInfo {
+    ModelInfo {
+        name: "model.tiny_2".to_owned(),
+        ..tiny()
+    }
+}
+
+fn names_asked(core: &FakeCore) -> Vec<String> {
+    core.fake_start(|start| start.asked.iter().map(|offer| offer.name.clone()).collect())
+}
+
+#[test]
+fn a_model_whose_name_is_taken_gets_a_free_one_that_is_said_before_the_click() {
+    for (language, take, before, after) in [
+        (
+            Language::En,
+            TAKE,
+            "The project will call it model.tiny_2: another model there has the name model.tiny",
+            "Added. The project calls the model model.tiny_2.",
+        ),
+        (
+            Language::De,
+            "Ins Projekt übernehmen",
+            "Im Projekt heißt es dann model.tiny_2: Den Namen model.tiny hat dort schon",
+            "Übernommen. Im Projekt heißt das Modell model.tiny_2.",
+        ),
+    ] {
+        let start = FakeStart {
+            choices: Some(vec![earlier()]),
+            taken: Some(second()),
+            asked: Vec::new(),
+        };
+        let test = format!("take-model-second-{language:?}");
+        let (mut harness, core) = with_model(&test, language, LEARNING, start);
+        expect(&harness, before);
+        assert_named(&harness);
+        click(&mut harness, take);
+        common::wait_until_idle(&mut harness);
+        assert_eq!(names_asked(&core), ["model.tiny_2"]);
+        expect(&harness, after);
+        assert!(!shows(&harness, before));
+    }
+}
+
+#[test]
+fn a_model_the_project_has_under_a_name_with_a_number_is_there() {
+    let second = StartChoice {
+        origin: StartOrigin::Model(second()),
+        blocked: None,
+    };
+    let start = FakeStart {
+        choices: Some(vec![earlier(), second]),
+        ..takes()
+    };
+    let (harness, _) = with_model("take-model-second-there", Language::En, LEARNING, start);
+    expect(
+        &harness,
+        "This project has the model already, under the name model.tiny_2.",
+    );
+    assert!(!shows(&harness, TAKE));
+}
+
+/// What the project has can change after the window read it, or be impossible to read.
+#[test]
+fn after_a_refused_name_the_next_click_takes_a_free_one() {
+    let (mut harness, core) = with_model("take-model-refused", Language::En, LEARNING, takes());
+    let refused = CoreFailure::other("EL-CORE-136", "another model of this name");
+    core.set_failure(CoreMethod::TakeModel, Some(refused));
+    click(&mut harness, TAKE);
+    common::wait_until_idle(&mut harness);
+    expect(&harness, "EasyLabs then gives it a free name");
+    expect(&harness, "The project will call it model.tiny_2");
+    core.set_failure(CoreMethod::TakeModel, None);
+    click(&mut harness, TAKE);
+    common::wait_until_idle(&mut harness);
+    assert_eq!(names_asked(&core), ["model.tiny", "model.tiny_2"]);
+    assert!(!shows(&harness, "The model was not added"));
 }
 
 #[test]

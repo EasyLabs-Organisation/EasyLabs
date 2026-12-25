@@ -5,8 +5,8 @@ use super::{AppSettings, SETTINGS_SCHEMA_VERSION, migrate::migrate};
 use crate::{EasyLabsHome, WbError};
 use easylabs_ir::{
     LeftOver, MAX_JSON_BYTES, OwnFile, OwnRemoval, ReadError, RetryLimits, WriteError, WriteLimits,
-    WriteOptions, WriteStage, look_patiently, read_bounded, remove_own, write_atomic,
-    write_atomic_from,
+    WriteOptions, WriteStage, command_to_take_back, look_patiently, read_bounded, remove_own,
+    write_atomic, write_atomic_from,
 };
 use serde_json::{Map, Value};
 use std::{
@@ -469,9 +469,7 @@ fn write_locked(home: &EasyLabsHome, bytes: &[u8]) -> Result<SaveReport, WbError
 /// Takes the lock of the settings of `home`, making the folder if needed. A lock another
 /// program holds for longer than [`LOCK_WAIT`] ends in an error, not in a wait without end.
 fn lock(home: &EasyLabsHome) -> Result<File, WbError> {
-    let failed = |error: io::Error| WbError::SettingsWrite {
-        detail: error.to_string(),
-    };
+    let failed = |error: io::Error| refused(home, &error);
     fs::create_dir_all(home.root()).map_err(failed)?;
     let file = OpenOptions::new()
         .create(true)
@@ -496,6 +494,21 @@ fn lock(home: &EasyLabsHome) -> Result<File, WbError> {
             }
             Err(TryLockError::Error(error)) => return Err(failed(error)),
         }
+    }
+}
+
+/// The error for a save the system refused with `error`. A folder that belongs to another account
+/// comes with the command that gives it back.
+fn refused(home: &EasyLabsHome, error: &io::Error) -> WbError {
+    let variable = |name: &str| std::env::var_os(name);
+    let command = (error.kind() == io::ErrorKind::PermissionDenied)
+        .then(|| command_to_take_back(home.root(), &[LOCK_FILE, SETTINGS_NAME], &variable))
+        .flatten();
+    match command {
+        Some(command) => WbError::SettingsOfAnotherAccount { command },
+        None => WbError::SettingsWrite {
+            detail: error.to_string(),
+        },
     }
 }
 

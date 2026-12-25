@@ -36,6 +36,7 @@ fn unusable(damaged: &[&str], unfinished: &[&str]) -> UnusableDatasets {
     let damaged = damaged.iter().map(|name| DamagedDataset {
         name: (*name).to_owned(),
         problem: CoreFailure::other("EL-IR-003", "expected value at line 1 column 1"),
+        removable: true,
     });
     UnusableDatasets {
         damaged: damaged.collect(),
@@ -144,6 +145,83 @@ fn a_project_with_only_a_damaged_dataset_is_not_called_empty() {
         "EasyLabs has not removed anything.",
     ]);
     assert!(details_show(&mut lab.harness, "EL-IR-003"));
+    assert_named(&lab.harness);
+}
+
+#[test]
+fn a_damaged_dataset_is_removed_after_a_question_that_says_its_files_were_not_checked() {
+    for (language, name, start, keep, now, question, empty) in [
+        (
+            Language::En,
+            "old",
+            "Remove dataset…",
+            "Keep",
+            "Remove the dataset",
+            "Remove “old”? EasyLabs cannot read its description, so it cannot check",
+            EMPTY,
+        ),
+        (
+            Language::De,
+            "alt",
+            "Datensatz entfernen …",
+            "Behalten",
+            "Datensatz entfernen",
+            "„alt“ entfernen? EasyLabs kann seine Beschreibung nicht lesen und deshalb nicht",
+            "Woraus soll dein Modell lernen?",
+        ),
+    ] {
+        let test = format!("unusable-removed-{name}");
+        let mut lab = lab(&test, language, Vec::new(), unusable(&[name], &[]));
+        click(&mut lab.harness, name);
+        click(&mut lab.harness, start);
+        lab.expect(&[question]);
+        lab.expect_none(&["[missing"]);
+        assert_named(&lab.harness);
+
+        // The answer that keeps it has the focus and changes nothing.
+        let safe = lab.harness.get_by_role_and_label(Role::Button, keep);
+        assert!(safe.is_focused());
+        click(&mut lab.harness, keep);
+        assert_eq!(lab.core.calls(CoreMethod::RemoveDataset), 0);
+        lab.expect_none(&[question]);
+
+        click(&mut lab.harness, start);
+        click(&mut lab.harness, now);
+        assert_eq!(lab.core.calls(CoreMethod::RemoveDataset), 1);
+        lab.expect(&[empty]);
+        assert!(lab.core.fake_unusable(|set| set.damaged.is_empty()));
+    }
+}
+
+#[test]
+fn a_dataset_that_only_cannot_be_opened_right_now_offers_no_removal() {
+    let mut found = unusable(&["old"], &[]);
+    found.damaged[0].removable = false;
+    let mut lab = lab("unusable-held", Language::En, Vec::new(), found);
+    click(&mut lab.harness, "old");
+    lab.expect(&["EasyLabs has not removed anything."]);
+    lab.expect_none(&["Remove dataset…"]);
+}
+
+#[test]
+fn a_damaged_dataset_with_a_file_of_the_person_stays_and_says_why() {
+    let mut lab = lab(
+        "unusable-foreign-file",
+        Language::En,
+        Vec::new(),
+        unusable(&["old"], &[]),
+    );
+    let failure = CoreFailure::other("EL-DATA-025", "data/old/ideas.txt");
+    lab.core
+        .set_failure(CoreMethod::RemoveDataset, Some(failure));
+    click(&mut lab.harness, "old");
+    click(&mut lab.harness, "Remove dataset…");
+    click(&mut lab.harness, "Remove the dataset");
+    lab.expect(&[
+        "The dataset was not removed",
+        "holds a file that does not belong to it",
+        DAMAGED,
+    ]);
     assert_named(&lab.harness);
 }
 

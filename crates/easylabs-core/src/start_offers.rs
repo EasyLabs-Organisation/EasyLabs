@@ -33,7 +33,8 @@ pub struct RunOffer {
     pub created_utc: Option<String>,
     /// The graph file its recipe names; none if the recipe cannot be read.
     pub graph: Option<String>,
-    /// The steps it has a checkpoint of, in rising order.
+    /// The steps it has a checkpoint of, in rising order, without those that were removed to free
+    /// their space.
     pub steps: Vec<u64>,
     /// The loss of its last step, if it has one.
     pub last_loss: Option<f64>,
@@ -124,8 +125,11 @@ impl Core {
     /// The run `run_id` as an offer; none for a folder that holds no run yet.
     fn run_offer(&self, project: &Project, run_id: &str) -> Option<RunOffer> {
         let mut steps = Vec::new();
-        let assessed = assess(&project.folder, run_id, &project.limits, &mut |event| {
-            if let Event::Checkpoint { step, .. } = event {
+        let (root, limits) = (&project.folder, &project.limits);
+        let assessed = assess(root, run_id, limits, &mut |event| {
+            if let Event::Checkpoint { step, .. } = event
+                && runs::is_there(root, run_id, limits, event)
+            {
                 steps.push(*step);
             }
         });

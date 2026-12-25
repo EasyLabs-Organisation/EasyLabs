@@ -321,6 +321,7 @@ answer_first = "Answer {question} first; it is in front now. Nothing else was op
 left_behind = "A temporary file could not be removed: {file} ({reason}). What was saved is complete; you can delete the file."
 leaving_after_save = "Waiting until the saving under way has ended; then EasyLabs goes on."
 open_failed_short = "The project could not be opened ({code})."
+project_is_open = "“{name}” is open already, and its run goes on."
 menu_entry = "EasyLabs could not change its entry in the menu ({code}): {what} {fix}"
 
 # The names of the questions that can be open, for the sentence `answer_first`.
@@ -340,6 +341,7 @@ take_over_closes_window = "the question whether the window may close while an ol
 new_project = "the question what the new project is to be called"
 new_block = "the question what the new block is to be"
 remove_runs = "the question whether runs are deleted"
+free_space = "the question whether older checkpoints are deleted"
 
 # The question before closing the window while the library installs or loads something.
 [loads_close]
@@ -385,7 +387,7 @@ others_stay = "The other selected runs are still there, too."
 [remove_runs.in_use]
 what = "This run is in use right now, here or in another program."
 why = "It computes, or its model is being read, for example for an export. Until that is over it stays as it is."
-fix = "Pause it or wait until that is done. Then delete it again."
+fix = "Pause it or wait until that is done. Then try again."
 
 # Why the button or the entry cannot be used.
 [remove_runs.blocked]
@@ -399,6 +401,22 @@ elsewhere = "This run may still be computing on another machine. Connect to it t
 tick = "Tick the runs you want to delete first."
 one_running = "One of the selected runs is computing right now. Pause it first, or take it out of the selection."
 one_elsewhere = "One of the selected runs may still be computing on another machine. Connect to it in “Train”, or take it out of the selection."
+
+# The older checkpoints of a finished run go, and its last one stays.
+[free_space]
+button = "Free up space…"
+hint = "Deletes the older checkpoints of this run. EasyLabs asks first."
+task_look = "Looking for checkpoints nobody needs any more"
+task_remove = "Deleting older checkpoints"
+title = "Free up {size}?"
+# {run} is the day and the time: "of 23 Dec, 01:51".
+text = "Deletes {count} of {all} checkpoints of the run {run} for good. The finished model and its curve stay. You can no longer try out earlier states after that."
+begun_with = "Also stays, because another run or a recipe begins with it: step {steps}"
+# In the status bar. What is free again follows the first one.
+gone = "Older checkpoints deleted."
+rest = "Some checkpoints stay for now, because another program has them open. Try again later."
+none = "No older checkpoint of this run can go: each one is still needed or write-protected."
+kept = "The older checkpoints were not deleted"
 
 # Background tasks of the area Library.
 [library_task]

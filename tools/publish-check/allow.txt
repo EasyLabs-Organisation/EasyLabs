@@ -40,6 +40,7 @@ non-english-literal crates/easylabs-ir/tests/import_legacy.rs
 non-english-literal crates/easylabs-gui/tests/**
 non-english-literal crates/easylabs-gui/src/texts.rs
 non-english-literal crates/easylabs-gui/src/names.rs
+non-english-literal crates/easylabs-gui/src/dialogs/free_space.rs "Schritt 20"
 non-english-literal crates/easylabs-gui/src/areas/start/old_project/overview.rs
 non-english-literal crates/easylabs-gui/src/areas/start/old_project/words.rs
 

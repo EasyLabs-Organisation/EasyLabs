@@ -26,7 +26,8 @@
 //! progress callback leaves nothing behind. Nothing is ever removed that EasyLabs cannot
 //! prove it created: an import or a split first writes a journal of what it is about to
 //! create, and only what that journal names, unchanged, is removed later (see
-//! [`remove_unfinished`]).
+//! [`remove_unfinished`]). The one exception has a name of its own: a dataset whose manifest is
+//! damaged goes when a person asks for that ([`remove_dataset_or_damaged`]).
 //!
 //! There is no tokenizer here: [`Encoder`] is the narrow interface through which a caller
 //! turns the text of an [`Entry`] into ids.
@@ -91,7 +92,7 @@ pub use media::{
 pub use preference::{PreferenceDescription, PreferencePair, describe_preferences};
 pub use progress::{PROGRESS_INTERVAL_BYTES, Progress, ProgressFn, Stage};
 pub use reader::{ReaderState, TrainingReader};
-pub use remove::remove_dataset;
+pub use remove::{remove_dataset, remove_dataset_or_damaged};
 pub use scripts::Script;
 pub use split::{
     PartReport, SplitOptions, SplitReport, SplitRequest, SplitUnit, TRAIN_SPLIT, VALIDATION_SPLIT,

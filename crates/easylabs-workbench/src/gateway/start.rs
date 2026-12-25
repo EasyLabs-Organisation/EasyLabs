@@ -94,6 +94,9 @@ impl StartOrigin {
 pub struct ModelOffer {
     /// The id of the entry in the catalog of the library.
     pub entry: String,
+    /// What the project is to call the model: the id of the entry, unless another model of the
+    /// project has that name.
+    pub name: String,
     /// The version of the entry that is installed.
     pub version: String,
     /// The folder its files were installed in.

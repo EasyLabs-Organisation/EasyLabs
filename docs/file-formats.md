@@ -145,6 +145,11 @@ folder of a run holds anything that is not a file of a run, or something that is
 nothing is deleted. Only what the system puts into every folder, such as `desktop.ini`, goes with
 the run.
 
+The last checkpoint of a run proves where the run stands: without it, or if it was changed, the run
+is damaged. The ones before it may be missing. The area Train deletes them from a finished run when
+you ask for it, all but those that another run, a group with several seeds or a recipe begins with.
+The event log goes on naming them, because it tells the history of the run.
+
 A recipe may name the weights a run starts from instead of random numbers:
 `"start": { "from": "run", "run": "<run>", "step": 120 }` for a checkpoint of another run of
 the project (without `step`, its last one) or `"start": { "from": "model", "name": "<name>" }`

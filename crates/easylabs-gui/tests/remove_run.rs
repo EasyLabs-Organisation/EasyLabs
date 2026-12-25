@@ -1,6 +1,7 @@
 //! Deleting runs in the window: the question whose safe answer has the keyboard, what follows from
 //! it, what stands in the way, what is on screen once a run is gone, and several runs at once in
-//! the area Compare.
+//! the area Compare. And freeing the space of a finished run, of which only the older checkpoints
+//! go.
 
 mod common;
 mod compare_support;
@@ -10,7 +11,9 @@ mod try_out_support;
 use compare_support::{MadeRun, RunsCore, choose, open, open_more, recipe, run, shows, wait};
 use easylabs_egui_kit::{a11y, testing::assert_named};
 use easylabs_gui::App;
+use easylabs_gui::areas::RunPhase;
 use easylabs_i18n::Language;
+use easylabs_ir::{Event, StartWeights};
 use easylabs_workbench::{
     Core as _, CoreFailure, CoreMethod, LeftThere, RunId, RunPlace, RunState, RunUse, TaskContext,
 };
@@ -44,6 +47,9 @@ const DELETE_RUN: &str = "Delete run…";
 const DELETE_CHOSEN: &str = "Delete the selected runs…";
 
 const QUESTION: &str = "Delete the run of 23 Dec, 01:51?";
+const FREE_SPACE: &str = "Free up space…";
+const SPACE: &str = "Free up 72.0 MB?";
+const SPACE_KEPT: &str = "The older checkpoints were not deleted";
 const KEEP: &str = "Keep";
 const DELETE: &str = "Delete";
 const STAYED: &str = "The run of 23 Dec, 01:51 was not deleted";
@@ -58,6 +64,29 @@ fn train(test: &str, runs: &[&'static str], language: Language) -> TryOut {
     setup.names = runs.to_vec();
     let mut window = setup.closed(test);
     window.core.fake_run_removal(|set| set.used.bytes = BYTES);
+    window.press(Modifiers::CTRL, Key::Num4);
+    window
+}
+
+/// The area Train of a project with one finished run, [`NEWER`], which has checkpoints of 24 MB
+/// after each of its four steps.
+fn four_checkpoints(test: &str, language: Language) -> TryOut {
+    four_checkpoints_and(test, language, None)
+}
+
+/// The same with a recipe on screen that begins with the checkpoint of the run after `step` steps.
+fn four_checkpoints_and(test: &str, language: Language, step: Option<u64>) -> TryOut {
+    let mut setup = try_out_support::Setup::new(offering(vec![letters(NEWER)])).language(language);
+    setup.names = vec![NEWER];
+    setup.earlier = vec![1, 2, 3];
+    setup.recipe_start = step.map(|step| StartWeights::Run {
+        run: NEWER.to_owned(),
+        step: Some(step),
+    });
+    let mut window = setup.closed(test);
+    window
+        .core
+        .fake_run_removal(|set| set.checkpoint_bytes = 24 << 20);
     window.press(Modifiers::CTRL, Key::Num4);
     window
 }
@@ -239,6 +268,158 @@ fn a_run_goes_only_after_a_question_whose_safe_answer_has_the_keyboard() {
         "Run of 23 Dec, 01:51 deleted. 48.0 MB are free again."
     );
     assert!(!shows(harness, QUESTION));
+}
+
+#[test]
+fn the_space_of_a_finished_run_is_freed_only_after_a_question_that_says_how_much_it_is() {
+    let mut window = four_checkpoints("free-space-asked", Language::En);
+    let core = Arc::clone(&window.core);
+    let harness = &mut window.harness;
+    let hint = button(harness, FREE_SPACE).accesskit_node().description();
+    let expected = "Deletes the older checkpoints of this run. EasyLabs asks first.";
+    assert_eq!(hint.as_deref(), Some(expected));
+    for safe in [Key::Enter, Key::Escape] {
+        press_button(harness, FREE_SPACE);
+        assert!(shows(harness, SPACE));
+        assert!(shows(
+            harness,
+            "Deletes 3 of 4 checkpoints of the run of 23 Dec, 01:51 for good. \
+             The finished model and its curve stay."
+        ));
+        assert!(!shows(harness, "Also stays"));
+        assert_eq!(focused(harness), KEEP);
+        assert_named(harness);
+        press(harness, safe);
+        assert!(!shows(harness, SPACE), "{safe:?}");
+        assert_eq!(focused(harness), FREE_SPACE, "{safe:?}: where it began");
+    }
+    assert_eq!(core.calls(CoreMethod::RemoveSpareCheckpoints), 0);
+
+    press_button(harness, FREE_SPACE);
+    answer_and_wait(harness, SPACE, DELETE);
+    assert_eq!(core.calls(CoreMethod::RemoveSpareCheckpoints), 1);
+    assert_eq!(
+        said(harness),
+        "Older checkpoints deleted. 72.0 MB are free again."
+    );
+    // The run stays as it was, and there is nothing more to free.
+    assert!(shows(harness, "Run of 23 Dec, 01:51: finished"));
+    assert!(!shows(harness, SPACE) && !has_button(harness, FREE_SPACE));
+    assert!(has_button(harness, DELETE_RUN));
+}
+
+/// Of a run with one checkpoint nothing can go, and neither of one that can go on.
+#[test]
+fn only_a_finished_run_with_older_checkpoints_offers_to_free_space() {
+    let window = train("free-space-one", &[NEWER], Language::En);
+    assert!(has_button(&window.harness, DELETE_RUN));
+    assert!(!has_button(&window.harness, FREE_SPACE));
+
+    let mut setup = try_out_support::Setup::new(offering(vec![letters(NEWER)]));
+    setup.earlier = vec![1, 2, 3];
+    setup.finished = false;
+    let mut window = setup.closed("free-space-stopped");
+    window.press(Modifiers::CTRL, Key::Num4);
+    assert!(has_button(&window.harness, DELETE_RUN));
+    assert!(!has_button(&window.harness, FREE_SPACE));
+}
+
+#[test]
+fn a_checkpoint_something_begins_with_stays_and_the_question_says_so() {
+    let mut window = four_checkpoints("free-space-begun", Language::En);
+    let core = Arc::clone(&window.core);
+    let harness = &mut window.harness;
+    core.fake_run_removal(|set| set.begun_with = vec![2]);
+    press_button(harness, FREE_SPACE);
+    assert!(shows(harness, "Free up 48.0 MB?"));
+    assert!(shows(harness, "Deletes 2 of 4 checkpoints"));
+    let stays = "Also stays, because another run or a recipe begins with it: step 2";
+    assert!(shows(harness, stays));
+    press(harness, Key::Escape);
+
+    // Where every one is needed, nobody is asked.
+    core.fake_run_removal(|set| set.begun_with = vec![1, 2, 3]);
+    press_button(harness, FREE_SPACE);
+    assert_eq!(
+        said(harness),
+        "No older checkpoint of this run can go: each one is still needed or write-protected."
+    );
+    assert!(!has_button(harness, KEEP));
+    assert_eq!(core.calls(CoreMethod::RemoveSpareCheckpoints), 0);
+}
+
+/// Whoever chooses what the next run begins with need not have saved that: the window says it to
+/// the core, which finds it in no file.
+#[test]
+fn the_checkpoint_the_recipe_on_screen_begins_with_stays() {
+    let mut window = four_checkpoints_and("free-space-recipe", Language::En, Some(2));
+    let core = Arc::clone(&window.core);
+    let project = window.project.clone();
+    let harness = &mut window.harness;
+    press_button(harness, FREE_SPACE);
+    assert!(shows(harness, "Deletes 2 of 4 checkpoints"));
+    assert!(shows(
+        harness,
+        "another run or a recipe begins with it: step 2"
+    ));
+    answer_and_wait(harness, "Free up 48.0 MB?", DELETE);
+    let mut steps = Vec::new();
+    let mut take = |event: &Event| {
+        if let Event::Checkpoint { step, .. } = event {
+            steps.push(*step);
+        }
+    };
+    let task = &TaskContext::detached();
+    core.run_events(&project, &RunId::new(NEWER), task, &mut take)
+        .unwrap();
+    assert_eq!(steps, [2, 4]);
+}
+
+#[test]
+fn checkpoints_that_cannot_go_stay_with_the_reason_and_can_be_tried_again() {
+    let mut window = four_checkpoints("free-space-kept", Language::En);
+    let core = Arc::clone(&window.core);
+    let harness = &mut window.harness;
+    // Before the question, and between it and its answer.
+    for method in [
+        CoreMethod::SpareCheckpoints,
+        CoreMethod::RemoveSpareCheckpoints,
+    ] {
+        core.set_failure(method, Some(refusal("EL-CORE-005")));
+        press_button(harness, FREE_SPACE);
+        if method == CoreMethod::RemoveSpareCheckpoints {
+            answer_and_wait(harness, SPACE, DELETE);
+        }
+        assert!(shows(harness, SPACE_KEPT), "{}", method.name());
+        assert!(shows(harness, "This run is in use right now"));
+        assert_eq!(focused(harness), CLOSE);
+        assert_named(harness);
+        core.set_failure(method, None);
+        answer_and_wait(harness, SPACE_KEPT, AGAIN);
+        assert!(shows(harness, SPACE), "it asks before anything goes");
+        assert_eq!(focused(harness), KEEP);
+        press(harness, Key::Escape);
+    }
+    // Which one is needed stands in a file nobody can read.
+    let unread = CoreMethod::SpareCheckpoints;
+    core.set_failure(unread, Some(refusal("EL-CORE-197")));
+    press_button(harness, FREE_SPACE);
+    assert!(shows(harness, SPACE_KEPT));
+    assert!(shows(
+        harness,
+        "cannot read a file that may need one of them"
+    ));
+    core.set_failure(unread, None);
+    press(harness, Key::Escape);
+    // What another program has open stays until the next time.
+    core.fake_run_removal(|set| {
+        set.left = vec!["runs/run-1/checkpoints/part1/step1.safetensors".to_owned()];
+    });
+    press_button(harness, FREE_SPACE);
+    answer_and_wait(harness, SPACE, DELETE);
+    assert!(said(harness).ends_with(
+        "Some checkpoints stay for now, because another program has them open. Try again later."
+    ));
 }
 
 #[test]
@@ -459,6 +640,36 @@ fn a_run_that_may_compute_on_another_machine_cannot_be_deleted() {
     }
 }
 
+/// What EasyLabs still has to fetch from there may be one of the checkpoints.
+#[test]
+fn a_run_with_files_on_another_machine_keeps_its_older_checkpoints() {
+    const WHY: &str = "Files of this run may still lie on another machine. \
+                       Connect to it first, or go on without the machine.";
+    for (left, why) in [(LeftThere::Nothing, None), (LeftThere::Files, Some(WHY))] {
+        let (mut entry, mut log) = interrupted("run-0", 40);
+        (entry.phase, entry.resumable) = (RunPhase::Finished, false);
+        entry.last_step = Some(80);
+        entry.place = Some(RunPlace {
+            machine: Some("Attic".to_owned()),
+            left,
+        });
+        log.events.push(Event::Checkpoint {
+            step: 80,
+            file: "checkpoints/part1/step80.safetensors".to_owned(),
+            sha256: "0".repeat(64),
+        });
+        log.events.push(Event::Finished {
+            step: 80,
+            loss: 1.0,
+        });
+        let setup = train_support::Setup::default();
+        let lab = lab("free-space-elsewhere", setup, |core, recipe| {
+            standard(core, recipe).with_run(entry, log, Some(80))
+        });
+        assert_eq!(off_because(&lab.harness, FREE_SPACE).as_deref(), why);
+    }
+}
+
 /// A run nobody can read is the first one to go. It does not come on screen by itself.
 #[test]
 fn a_run_that_cannot_be_read_can_be_deleted_once_it_is_chosen() {
@@ -506,6 +717,30 @@ fn the_search_finds_it_and_its_command_shows_once_the_run_is_gone() {
     let line = harness.state().command_line().unwrap_or_default();
     assert!(line.starts_with("easylabs remove-run "), "{line}");
     assert!(line.contains(NEWER), "{line}");
+}
+
+/// The same while older checkpoints go: nothing breaks it off, and the window closes after it.
+#[test]
+fn while_checkpoints_go_there_is_nothing_to_answer_and_the_window_closes_after_it() {
+    let mut window = four_checkpoints("free-space-closing", Language::En);
+    let core = Arc::clone(&window.core);
+    let harness = &mut window.harness;
+    press_button(harness, FREE_SPACE);
+    core.hold(CoreMethod::RemoveSpareCheckpoints);
+    answer(harness, SPACE, DELETE);
+    step_until(harness, "the checkpoints go", |harness| {
+        shows(harness, "Deleting…")
+    });
+    assert!(!has_button(harness, KEEP) && !has_button(harness, DELETE));
+    let viewports = &mut harness.input_mut().viewports;
+    let events = &mut viewports.entry(ViewportId::ROOT).or_default().events;
+    events.push(ViewportEvent::Close);
+    harness.step();
+    assert!(commanded(harness, &ViewportCommand::CancelClose));
+    core.release(CoreMethod::RemoveSpareCheckpoints);
+    step_until(harness, "the window closes", |harness| {
+        commanded(harness, &ViewportCommand::Close)
+    });
 }
 
 /// What was begun goes on to its end, and whoever closes the window waits for that.
@@ -560,6 +795,34 @@ fn try_it_lets_go_of_a_run_that_is_gone_and_asks_the_newest_left() {
     assert_eq!(last, Some(OLDER));
 }
 
+/// Two states of a run stand beside each other, and then the earlier one is deleted.
+#[test]
+fn try_it_goes_on_with_the_last_checkpoint_where_the_chosen_one_is_gone() {
+    let mut window = four_checkpoints("free-space-try-out", Language::En);
+    window.open();
+    let beside = window.text("try_out.model.beside");
+    window.press_node(Role::CheckBox, &beside);
+    window.click("try_out.ask");
+    window.arrive(100);
+    assert!(window.shows("Run of 23 Dec, 01:51, step 2"));
+
+    let mut model = letters(NEWER);
+    model.checkpoints.retain(|checkpoint| checkpoint.step == 4);
+    window
+        .core
+        .fake_try_out(|set| set.models = Some(vec![model]));
+    window.press_node(Role::Button, FREE_SPACE);
+    answer_and_wait(&mut window.harness, SPACE, DELETE);
+    window.rest();
+    window.click("try_out.ask");
+    let asked = window.asked();
+    assert_eq!(asked.len(), 4);
+    for asked in &asked[2..] {
+        let checkpoint = asked.checkpoint.as_deref().unwrap_or_default();
+        assert!(checkpoint.ends_with("/step4.safetensors"), "{asked:?}");
+    }
+}
+
 #[test]
 fn the_german_window_asks_and_reports_in_german() {
     let mut window = train("remove-run-german", &[OLDER, NEWER], Language::De);
@@ -575,6 +838,20 @@ fn the_german_window_asks_and_reports_in_german() {
     assert_eq!(
         said(harness),
         "Lauf vom 23.12., 01:51 gelöscht. 48,0 MB sind wieder frei."
+    );
+
+    let mut window = four_checkpoints("free-space-german", Language::De);
+    let harness = &mut window.harness;
+    press_button(harness, "Platz schaffen …");
+    assert!(shows(
+        harness,
+        "Löscht 3 von 4 Checkpoints des Laufs vom 23.12., 01:51 für immer. \
+         Das fertige Modell und die Kurve bleiben."
+    ));
+    answer_and_wait(harness, "72,0 MB frei machen?", "Löschen");
+    assert_eq!(
+        said(harness),
+        "Ältere Checkpoints gelöscht. 72,0 MB sind wieder frei."
     );
 
     let mut setup = compare_support::Setup::new(three());

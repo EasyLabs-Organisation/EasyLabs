@@ -298,6 +298,11 @@ impl SeedsPart {
         }
     }
 
+    /// Whether a group is computed, also while it is between two of its runs.
+    pub(super) fn goes_on(&self) -> bool {
+        self.going.is_some()
+    }
+
     /// Whether the core has groups, as far as it has answered.
     fn is_offered(&self) -> bool {
         self.groups.value.is_some()
@@ -1057,7 +1062,8 @@ impl AreaPart<TrainState> for SeedsPart {
             runs.any(|run| gone.contains(&run.run))
         };
         let groups = self.groups.value.as_deref().unwrap_or_default();
-        if groups.is_empty() {
+        // Without a group none has lost a run. Another program may have made one.
+        if groups.is_empty() && !gone.is_empty() {
             return;
         }
         if groups.iter().any(loses_one) {
@@ -1294,7 +1300,25 @@ impl TrainPart for SeedsPart {
 
 #[cfg(test)]
 mod tests {
+    use super::super::without_a_project;
     use super::*;
+
+    /// Between two runs of a group none is computed for a moment, and the group goes on all the
+    /// same: whoever closes the project then is asked as well.
+    #[test]
+    fn a_group_goes_on_between_two_of_its_runs() {
+        without_a_project(|state, _| {
+            assert!(!state.is_in_project());
+            state.parts.seeds.going = Some(Going {
+                phase: Phase::Starting,
+                group: None,
+                place: None,
+                confirmed: false,
+                until_ms: None,
+            });
+            assert!(state.is_in_project());
+        });
+    }
 
     #[test]
     fn a_recipe_is_repeated_with_its_seed_and_the_next_ones() {

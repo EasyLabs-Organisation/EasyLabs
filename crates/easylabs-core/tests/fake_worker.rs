@@ -107,6 +107,12 @@ fn main() -> ExitCode {
     {
         return crash::removal(arguments.get(position + 1..).unwrap_or_default());
     }
+    if let Some(position) = arguments
+        .iter()
+        .position(|argument| argument == "--crash-spare")
+    {
+        return crash::spare(arguments.get(position + 1..).unwrap_or_default());
+    }
     let filter = arguments
         .iter()
         .find(|argument| !argument.starts_with('-'))

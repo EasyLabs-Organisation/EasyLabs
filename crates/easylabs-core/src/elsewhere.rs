@@ -49,7 +49,7 @@ use std::{
 };
 
 /// The note about the machine in the folder of a run.
-const NOTE_FILE: &str = "remote.json";
+pub(crate) const NOTE_FILE: &str = "remote.json";
 /// The folder of a run for what goes to a machine and comes from it beside the files of the
 /// run: the orders, and the copies of the event files.
 pub(crate) const EXCHANGE_FOLDER: &str = "remote";

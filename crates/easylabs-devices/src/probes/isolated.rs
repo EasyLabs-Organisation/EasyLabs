@@ -318,9 +318,11 @@ mod tests {
     #[track_caller]
     fn failure_of(probe: IsolatedGraphicsProbe, limit: Duration) -> &'static str {
         let inventory = detect(
+            // The memory of the test comes first: the first size that is told stays, and the
+            // processor tells the size of this computer on Windows.
             vec![
-                Box::new(ProcessorProbe),
                 Box::new(KnowsTheMemory),
+                Box::new(ProcessorProbe),
                 Box::new(probe),
             ],
             &DetectOptions {

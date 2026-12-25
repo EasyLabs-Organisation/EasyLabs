@@ -513,33 +513,53 @@ impl MenuRow {
         }
     }
 
-    /// The words and the key, each laid out on one line.
-    fn lines(&self, ui: &Ui) -> (Arc<Galley>, Arc<Galley>) {
-        let key = RichText::new(&self.key).small();
-        let key = key.color(theme(ui).color(Role::TextMuted));
-        let text = one_row(ui, RichText::new(&self.text), TextStyle::Body);
-        (text, one_row(ui, key, TextStyle::Small))
+    /// The words, in several lines where they need more than `room`.
+    fn words(&self, ui: &Ui, room: f32) -> Arc<Galley> {
+        let words = RichText::new(&self.text);
+        let line = one_row(ui, words.clone(), TextStyle::Body);
+        if line.size().x <= room + 0.5 {
+            return line;
+        }
+        let wrap = Some(TextWrapMode::Wrap);
+        WidgetText::from(words).into_galley(ui, wrap, room, TextStyle::Body)
     }
 
-    /// How wide the line is with everything on it.
-    fn width(&self, ui: &Ui) -> f32 {
+    /// The key, laid out on one line.
+    fn key_line(&self, ui: &Ui) -> Arc<Galley> {
+        let key = RichText::new(&self.key).small();
+        let key = key.color(theme(ui).color(Role::TextMuted));
+        one_row(ui, key, TextStyle::Small)
+    }
+
+    /// The width that is not for the words: the picture, the key and the room around them.
+    fn beside_the_words(&self, ui: &Ui) -> f32 {
         let metrics = *theme(ui).metrics();
-        let (text, key) = self.lines(ui);
         let key = if self.key.is_empty() {
             0.0
         } else {
-            metrics.gap_l + key.size().x
+            metrics.gap_l + self.key_line(ui).size().x
         };
         let picture = ui.text_style_height(&TextStyle::Body);
-        3.0 * metrics.gap_s + picture + text.size().x + key
+        3.0 * metrics.gap_s + picture + key
     }
 
-    /// Draws the line, `width` wide.
+    /// How wide the line is with everything on it, the words in one line.
+    fn width(&self, ui: &Ui) -> f32 {
+        self.beside_the_words(ui) + self.words(ui, f32::INFINITY).size().x
+    }
+
+    /// Draws the line, `width` wide, and higher where its words need several lines then.
     fn show(&self, ui: &mut Ui, width: f32) -> Response {
         let kit = theme(ui);
         let metrics = *kit.metrics();
         let side = ui.text_style_height(&TextStyle::Body);
-        let height = metrics.min_interactive.max(side + 2.0 * metrics.gap_xs);
+        let text = self.words(ui, width - self.beside_the_words(ui));
+        let lines = if text.rows.len() > 1 {
+            text.size().y
+        } else {
+            side
+        };
+        let height = metrics.min_interactive.max(lines + 2.0 * metrics.gap_xs);
         let sense = if self.enabled {
             Sense::click()
         } else {
@@ -574,7 +594,7 @@ impl MenuRow {
         let left = rect.left() + metrics.gap_s;
         let picture = Rect::from_center_size(pos2(left + side / 2.0, middle), vec2(side, side));
         paint_icon(painter, self.icon, picture, Stroke::new(1.6, ink));
-        let (text, key) = self.lines(ui);
+        let key = self.key_line(ui);
         let words = pos2(left + side + metrics.gap_s, middle - text.size().y / 2.0);
         painter.galley(words, text, ink);
         let right = rect.right() - metrics.gap_s;
@@ -590,9 +610,13 @@ impl MenuRow {
     }
 }
 
-/// How wide a menu of `rows` is.
+/// How wide a menu of `rows` is: as its widest line, and never wider than the window leaves.
 pub fn menu_width(ui: &Ui, rows: &[MenuRow]) -> f32 {
-    rows.iter().map(|row| row.width(ui)).fold(0.0, f32::max)
+    let widest = rows.iter().map(|row| row.width(ui)).fold(0.0, f32::max);
+    let edges = Frame::popup(ui.style()).total_margin().sum().x;
+    let gaps = 2.0 * theme(ui).metrics().gap_xs;
+    let room = ui.ctx().content_rect().width() - edges - gaps;
+    widest.min(room.max(1.0))
 }
 
 /// Draws `rows` in an open menu. The one that is chosen closes it, and its place is given.

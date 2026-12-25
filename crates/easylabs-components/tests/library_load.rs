@@ -78,9 +78,10 @@ fn a_released_entry_is_loaded_checked_and_put_into_place() {
     );
     assert!(row.used_bytes >= 200_000);
     assert_eq!(library.verify(ID).unwrap().bytes, 200_000);
+    // Compared as the system resolves them: the folder of a test can have a short name on Windows.
     assert_eq!(
-        library.files_folder(ID).unwrap(),
-        root.join("installed").join(ID).join("files")
+        fs::canonicalize(library.files_folder(ID).unwrap()).unwrap(),
+        fs::canonicalize(root.join("installed").join(ID).join("files")).unwrap()
     );
     // Only the fixed revision was asked for.
     assert_eq!(server.requested_urls(), [file_url("stories.txt")]);

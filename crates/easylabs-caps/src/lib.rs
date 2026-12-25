@@ -1,6 +1,8 @@
 //! Resource cap for worker processes, the free space of a disk ([`free_disk_bytes`]), two folders
 //! that take each other's name in one step ([`exchange_names`]), whether this account may write to
-//! a folder ([`may_write`]), checking a signature ([`signature`]), keeping the computer awake while
+//! a folder ([`may_write`]) and whether one belongs to another account ([`is_of_another_account`])
+//! or to the administrator ([`is_of_administrator`]),
+//! checking a signature ([`signature`]), keeping the computer awake while
 //! it computes ([`KeepAwake`]), how far the time of this computer is ahead of world time
 //! ([`local_offset_seconds`]), and, on Windows, opening a web page or a folder through the shell
 //! and showing a plain message window (module `shell`), on macOS what a program with a window asks
@@ -91,7 +93,7 @@ mod tests;
 pub use awake::{KeepAwake, is_kept_awake};
 pub use disk::free_disk_bytes;
 pub use error::{CapError, SpawnError};
-pub use folders::{exchange_names, may_write};
+pub use folders::{exchange_names, is_of_administrator, is_of_another_account, may_write};
 pub use limits::{CapLimits, Ended, MAX_MEMORY_MIB};
 pub use local_time::local_offset_seconds;
 

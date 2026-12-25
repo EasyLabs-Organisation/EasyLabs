@@ -33,7 +33,9 @@
 //! removes it later. No other code of EasyLabs gives a file its final name. A file of a
 //! project is opened with [`open_in_project`], which checks the opened file and not only its
 //! path. Whether a file is not there or cannot be read is told by [`nothing_at`] and
-//! [`is_missing`]. The strict JSON reader takes its size limit from [`JsonLimits`].
+//! [`is_missing`]. The command that gives a folder back which belongs to another account, since
+//! EasyLabs was started with `sudo` once, comes from [`command_to_take_back`]. The strict JSON
+//! reader takes its size limit from [`JsonLimits`].
 //! [`import_legacy`] reads the graph formats of the earlier application.
 
 mod adapter;
@@ -66,6 +68,7 @@ mod models_lock;
 mod named;
 mod order;
 mod own_file;
+mod owner;
 mod param;
 mod path_rules;
 mod place;
@@ -125,6 +128,7 @@ pub use missing::{is_missing, look_patiently, nothing_at};
 pub use models_lock::{LockedFile, LockedModel, ModelsLock};
 pub use order::order;
 pub use own_file::{OwnFile, OwnRemoval, remove_own};
+pub use owner::command_to_take_back;
 pub use param::ParamValue;
 pub use path_rules::{PortablePathFault, check_portable_path, is_device_name};
 pub use place::{PlaceError, Placed, link_or_copy, link_verified};

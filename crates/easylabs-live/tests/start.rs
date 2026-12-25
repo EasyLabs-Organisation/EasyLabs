@@ -342,6 +342,7 @@ fn installed(folder: &Path) -> ModelOffer {
         .unwrap();
     ModelOffer {
         entry: "model.tiny".to_owned(),
+        name: "model.tiny".to_owned(),
         version: "rev7".to_owned(),
         folder: components.files_folder("model.tiny").unwrap(),
     }
@@ -380,4 +381,12 @@ fn a_model_of_the_library_is_taken_and_offered_as_the_profile_allows() {
     assert_eq!(choices[0].origin, StartOrigin::Model(model));
     let blocked = choices[0].blocked.as_ref().unwrap();
     assert_eq!(blocked.code, "EL-CORE-139", "{blocked}");
+    // Where another model has the name of the entry, it goes by the name it is offered under.
+    let renamed = ModelOffer {
+        name: "model.tiny_2".to_owned(),
+        ..offer
+    };
+    let second = core.take_model(&project, &renamed, &task).unwrap();
+    assert_eq!(second.name, "model.tiny_2");
+    assert_eq!(core.start_choices(&project, &task).unwrap().len(), 2);
 }

@@ -113,6 +113,27 @@ fn a_damaged_description_is_told_with_its_reason() {
 }
 
 #[test]
+fn only_a_dataset_whose_description_makes_no_sense_is_called_removable() {
+    let lab = Lab::new("unusable-removable");
+    fs::write(lab.data("broken.json"), b"{\"schema_version\": 1").unwrap();
+    // A newer EasyLabs reads this one, and checks its files before they go.
+    fs::write(lab.data("newer.json"), b"{\"schema_version\": 99}").unwrap();
+    fs::write(lab.data(".words.journal"), b"{\"journal\":7}\n").unwrap();
+    let found = lab.core.unusable_datasets(&lab.project).unwrap().damaged;
+    let told: Vec<(&str, bool)> = found
+        .iter()
+        .map(|dataset| (dataset.name.as_str(), dataset.removable))
+        .collect();
+    assert_eq!(told, [("broken", true), ("newer", false), ("words", false)]);
+    for (name, removable) in told {
+        let removed = lab.core.remove_dataset_or_damaged(&lab.project, name);
+        assert_eq!(removed.is_ok(), removable, "{name}");
+    }
+    assert!(!lab.data("broken.json").exists());
+    assert!(lab.data("newer.json").is_file() && lab.data(".words.journal").is_file());
+}
+
+#[test]
 fn what_is_no_dataset_or_is_one_of_media_is_not_told_here() {
     let lab = Lab::new("unusable-others");
     // Files of the user beside the datasets.

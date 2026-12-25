@@ -4,6 +4,56 @@ All notable changes are listed here. A version with a day behind it was released
 without is still being worked on. The numbers follow [Semantic Versioning](https://semver.org/):
 while the first one is 0, file formats and commands may change with every version.
 
+## 0.1.0-alpha.2 (2026-12-25)
+
+The first update: faults that are gone, and small things that were in the way. Your projects and
+settings stay as they are.
+
+### Training and comparing
+
+- "Free up space…" in the area Train deletes the older checkpoints of a finished run. EasyLabs says
+  first how much space that frees, and asks. The last checkpoint stays, and so does every one that
+  another run, a group with several seeds or a recipe begins with. As long as a file cannot be read
+  that may need one of them, none is deleted.
+- What the command line computes shows up in the area Train as soon as you go there or come back to
+  the window.
+- Windows no longer goes to sleep by itself while a model is tried out or exported.
+
+### The window
+
+- Choosing the project that is open already changes nothing. Until now EasyLabs wanted to stop its run
+  for that. And the window asks before it leaves a project between two runs of a group, too.
+- Whoever works with the keyboard alone goes on at a useful place after "Cancel" at the bottom of the
+  window, after "Detect again" and after the first start. Until now the keyboard was nowhere then.
+- The menus of the area Design stay inside a narrow window, also with large text.
+- In a project without a run, "Start training" no longer shows up in the recipe for a moment and goes
+  away again. And a click on "Do not start after all" is not lost while the project is still read.
+
+### Data
+
+- The area Data can remove a dataset whose description is damaged. EasyLabs asks first, because nobody
+  can check any more whether its files were changed.
+
+### Linux and macOS
+
+- If EasyLabs was started with `sudo` once, some of its folders belong to the administrator from then
+  on, and nothing can be saved there. EasyLabs now says so and names the one command that gives them
+  back.
+- What a message about an error advises fits the system you use. Some of it was about settings only
+  Windows has.
+- On a Mac, `easylabs` finds the programs and files beside it when it is started through a link.
+
+### The pages of the project
+
+- They say where to download EasyLabs and are written in plainer words. CONTRIBUTING says how to send
+  a first change.
+
+### For developers
+
+- The scripts that make the packages ask every program for its version, not only the command line.
+- Some tests held only on some computers: they asked for 16 GB of memory, did not know the short names
+  of folders, took a virus scanner for a fault, or used one file at the same time.
+
 ## 0.1.0-alpha.1 (2026-12-25)
 
 The first public version of EasyLabs, an open laboratory for building, training and studying small

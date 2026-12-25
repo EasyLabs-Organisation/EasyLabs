@@ -74,8 +74,13 @@ foreach ($program in $programs) {
     if ($isForTrial -and -not $ForTrial) { Stop-With "$program is built to try out an update and would take releases from anybody; make the release build again without --features" }
     if ($ForTrial -and -not $isForTrial) { Stop-With "$program takes releases from the page of the project only; build it as docs/building.md says, `"Trying out an update`"" }
 }
-$told = (& (Join-Path $release 'easylabs.exe') --version | Out-String).Trim()
-if ($told -ne "easylabs $version") { Stop-With "the release build says ""$told"", Cargo.toml says $version; build again" }
+# Each of them: a program that an earlier build left there would go in with the new ones, and an
+# update asks every program before it uses a package. PowerShell waits for a program with a window
+# only while it reads what that says.
+foreach ($program in $programs) {
+    $told = (& (Join-Path $release $program) --version | Out-String).Trim()
+    if ($told -cne "$([IO.Path]::GetFileNameWithoutExtension($program)) $version") { Stop-With "$program says ""$told"", Cargo.toml says $version; build again" }
+}
 $bundle = Join-Path $root 'target\licence-bundle\THIRD-PARTY-LICENSES.txt'
 if (-not (Test-Path -LiteralPath $bundle -PathType Leaf)) { Stop-With 'the licence bundle is missing (docs/building.md, "The licence bundle")' }
 $lock = (Get-Item -LiteralPath (Join-Path $root 'Cargo.lock')).LastWriteTimeUtc

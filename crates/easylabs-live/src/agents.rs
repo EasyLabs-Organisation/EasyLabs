@@ -4,7 +4,7 @@ use crate::{LiveCore, convert::source_lines, unless_cancelled};
 use easylabs_core::{
     AgentCallEnd, AgentFileState as CoreFileState, AgentProposal as CoreProposal,
     AgentRelease as CoreRelease, AgentSender as CoreSender, CoreError, Failure, Project,
-    ProposedChange, agent_client_entry,
+    ProposedChange, agent_client_entry, own_program,
 };
 use easylabs_workbench::{
     AgentCall, AgentChange, AgentFileState, AgentProposal, AgentRelease, AgentSender, AgentsInfo,
@@ -18,7 +18,7 @@ use std::{
 
 /// The program of the command line, which serves agents, if it lies next to this one.
 fn serving_program() -> Option<PathBuf> {
-    let program = env::current_exe()
+    let program = own_program()
         .ok()?
         .with_file_name(format!("easylabs{}", env::consts::EXE_SUFFIX));
     program.is_file().then_some(program)

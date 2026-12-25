@@ -41,7 +41,7 @@ const SHOWN_AT_ONCE: usize = 6;
 const ENTRIES_LOOKED_AT: usize = 256;
 /// For how long the first reading of the datasets keeps the start out of sight, in milliseconds.
 /// Mostly it has ended by then. A large text is read for longer, and nobody has to wait for that.
-const MOMENT_MS: u64 = 500;
+pub(super) const MOMENT_MS: u64 = 500;
 
 /// Something read in the background, and read again later: what was read last stays until
 /// the new answer is there.
@@ -162,8 +162,13 @@ impl DatasetPart {
     /// Whether the datasets are read for the first time since a moment ago, so that nothing is
     /// known of them yet at `now_ms`.
     pub(super) fn is_first_read(&self, now_ms: u64) -> bool {
-        let just_now = now_ms.saturating_sub(self.began_ms) < MOMENT_MS;
-        self.datasets.value.is_none() && self.datasets.is_running() && just_now
+        self.datasets.value.is_none() && self.datasets.is_running() && self.began_just_now(now_ms)
+    }
+
+    /// Whether the last reading of the datasets began a moment ago at `now_ms`. They are read
+    /// each time the area comes to the front and each time a project is opened there.
+    pub(super) fn began_just_now(&self, now_ms: u64) -> bool {
+        now_ms.saturating_sub(self.began_ms) < MOMENT_MS
     }
 
     /// Whether the graph `recipe` names is still to be read.

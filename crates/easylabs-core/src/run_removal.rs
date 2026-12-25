@@ -112,6 +112,21 @@ pub enum RunRemovalError {
         /// The name of the machine.
         machine: String,
     },
+    /// A file that says what something begins with cannot be read, and may name a checkpoint of
+    /// the run.
+    #[error(
+        "\"{file}\" cannot be read and may begin with a checkpoint of the run \"{run}\", so none \
+         was removed: {reason}"
+    )]
+    StartUnknown {
+        /// The name of the run.
+        run: String,
+        /// The file, inside the project: of another run, of a group with several seeds, or a
+        /// recipe.
+        file: String,
+        /// Why it cannot be read.
+        reason: String,
+    },
 }
 
 impl RunRemovalError {
@@ -122,6 +137,7 @@ impl RunRemovalError {
             Self::Protected { .. } => "EL-CORE-194",
             Self::HeldOpen { .. } => "EL-CORE-195",
             Self::MayCompute { .. } => "EL-CORE-196",
+            Self::StartUnknown { .. } => "EL-CORE-197",
         }
     }
 
@@ -129,7 +145,9 @@ impl RunRemovalError {
     pub(crate) fn texts_mut(&mut self) -> Vec<&mut String> {
         match self {
             Self::Foreign { run, file } | Self::Protected { run, file } => vec![run, file],
-            Self::HeldOpen { run, file, reason } => vec![run, file, reason],
+            Self::HeldOpen { run, file, reason } | Self::StartUnknown { run, file, reason } => {
+                vec![run, file, reason]
+            }
             Self::MayCompute { run, machine } => vec![run, machine],
         }
     }
@@ -575,24 +593,24 @@ fn is_of_the_system(name: &str) -> bool {
 
 /// What lies in the folder of a run.
 #[derive(Default)]
-struct Contents {
+pub(crate) struct Contents {
     /// The files that go with the run.
-    files: Vec<Entry>,
+    pub(crate) files: Vec<Entry>,
     /// The folders of the run, each after the one it lies in.
     folders: Vec<Entry>,
     /// What does not belong to a run, by its path inside the project, sorted.
     foreign: Vec<String>,
     /// What is protected against changes, by its path inside the project, sorted.
-    protected: Vec<String>,
+    pub(crate) protected: Vec<String>,
 }
 
 /// A file or a folder of a run.
-struct Entry {
-    path: PathBuf,
+pub(crate) struct Entry {
+    pub(crate) path: PathBuf,
     /// Its path inside the project.
-    shown: String,
+    pub(crate) shown: String,
     /// The bytes of a file; 0 for a folder.
-    bytes: u64,
+    pub(crate) bytes: u64,
 }
 
 impl Contents {
@@ -604,7 +622,7 @@ impl Contents {
 
 /// Looks at everything in `folder`, the folder of a run, whose path inside the project is `shown`.
 /// Nothing is changed and no link is followed. What goes while it is looked at is not there.
-fn look_into(folder: &Path, shown: &str) -> Result<Contents, CoreError> {
+pub(crate) fn look_into(folder: &Path, shown: &str) -> Result<Contents, CoreError> {
     let mut contents = Contents::default();
     let found = fs::symlink_metadata(folder)
         .map_err(|error| CoreError::io("reading the folder", folder, &error))?;

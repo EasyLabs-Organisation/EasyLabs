@@ -1,10 +1,11 @@
 //! The keyboard goes back where it was: a question, the palette or a window takes it while it
 //! is open, and once that is closed, the control that had it before gets it again. Without
 //! this, whoever works with the keyboard alone starts at the top of the window after every
-//! answer.
+//! answer. A control that goes as soon as it is pressed, such as "Cancel" of a task, hands the
+//! keyboard on to the next one.
 
 use super::App;
-use easylabs_egui_kit::focus::place_of;
+use easylabs_egui_kit::focus::{by_keyboard, controls, place_of};
 use easylabs_workbench::Dialog;
 use egui::{Id, Key, Order, Popup};
 
@@ -24,6 +25,24 @@ enum Over {
 /// the palette is.
 type Openers = [Option<Id>; 2];
 
+/// A control that was pressed with the keyboard and may go with that.
+#[derive(Debug)]
+struct Pressed {
+    control: Id,
+    /// The pass it was pressed in, which drew it.
+    pass: u64,
+    next: Next,
+}
+
+/// Who gets the keyboard once the control that was pressed is gone.
+#[derive(Debug)]
+enum Next {
+    /// The first of these that is still there.
+    Control(Vec<Id>),
+    /// The page of the area shown.
+    Page,
+}
+
 /// What the window remembers of the keyboard while a question, the palette or a window is
 /// open.
 #[derive(Debug, Default)]
@@ -39,6 +58,8 @@ pub(super) struct FocusBack {
     windows: Vec<(Over, Openers)>,
     /// A window closed: who gets the keyboard, once nothing holds it back.
     returning: Option<Openers>,
+    /// A control was pressed that may go with that, until it is known whether it did.
+    pressed: Option<Pressed>,
 }
 
 impl App {
@@ -165,13 +186,7 @@ impl App {
             self.ui.focus_back.returning = None;
             return;
         }
-        // Held back by a question, the palette or an open list, and until the key that closed
-        // the window is let go.
-        if self.question_open()
-            || self.state.dialogs.contains(&Dialog::Palette)
-            || Popup::is_any_open(&self.ctx)
-            || self.holds_a_key_that_presses()
-        {
+        if self.keyboard_is_held_back() {
             return;
         }
         self.ui.focus_back.returning = None;
@@ -183,6 +198,76 @@ impl App {
             self.ctx.memory_mut(|memory| memory.request_focus(back));
             self.ctx.request_repaint();
         }
+    }
+
+    /// The control that has the keyboard was pressed and may go with that: then the first one
+    /// after it that is still there gets the keyboard. Called in the frame of the press, once all
+    /// of the window is drawn.
+    pub(super) fn keyboard_to_next_control(&mut self) {
+        let focus = self.ctx.memory(|memory| memory.focused());
+        let Some((layer, _)) = focus.and_then(|id| place_of(&self.ctx, id)) else {
+            return;
+        };
+        let after = controls(&self.ctx, layer)
+            .into_iter()
+            .skip_while(|id| Some(*id) != focus)
+            .skip(1);
+        self.note_press(Next::Control(after.collect()));
+    }
+
+    /// The first start is over: the page behind it gets the keyboard.
+    pub(super) fn keyboard_to_page(&mut self) {
+        self.note_press(Next::Page);
+    }
+
+    fn note_press(&mut self, next: Next) {
+        let focus = self.ctx.memory(|memory| memory.focused());
+        if let Some(control) = focus.filter(|_| by_keyboard(&self.ctx)) {
+            self.ui.focus_back.pressed = Some(Pressed {
+                control,
+                pass: self.ctx.cumulative_pass_nr(),
+                next,
+            });
+        }
+    }
+
+    /// Hands the keyboard on from a control that went as it was pressed. Called at the end of a
+    /// frame, after the questions and the windows took the keyboard or gave it back.
+    ///
+    /// Something else that took the keyboard meanwhile keeps it.
+    pub(super) fn hand_the_keyboard_on(&mut self) {
+        let Some(pressed) = &self.ui.focus_back.pressed else {
+            return;
+        };
+        if pressed.pass == self.ctx.cumulative_pass_nr() {
+            // What the press did shows in the next frame.
+            self.ctx.request_repaint();
+            return;
+        }
+        let focus = self.ctx.memory(|memory| memory.focused());
+        let has_it = focus.is_some_and(|id| self.takes_the_keyboard(id));
+        if has_it || self.takes_the_keyboard(pressed.control) {
+            self.ui.focus_back.pressed = None;
+            return;
+        }
+        if self.keyboard_is_held_back() {
+            return;
+        }
+        let Some(pressed) = self.ui.focus_back.pressed.take() else {
+            return;
+        };
+        match pressed.next {
+            Next::Control(after) => {
+                let next = after.into_iter().find(|id| self.takes_the_keyboard(*id));
+                if let Some(next) = next {
+                    self.ctx.memory_mut(|memory| memory.request_focus(next));
+                }
+            }
+            Next::Page => {
+                self.with_area(self.state.area, |view, _| view.take_keyboard());
+            }
+        }
+        self.ctx.request_repaint();
     }
 
     /// The windows over the areas that are open.
@@ -213,6 +298,15 @@ impl App {
         clicked
             .and_then(|at| self.ctx.layer_id_at(at))
             .is_some_and(|layer| layer.order == Order::Middle)
+    }
+
+    /// Whether nobody gets the keyboard now: a question, the palette or an open list has it, or
+    /// the key that closed a window or pressed a control is still held down.
+    fn keyboard_is_held_back(&self) -> bool {
+        self.question_open()
+            || self.state.dialogs.contains(&Dialog::Palette)
+            || Popup::is_any_open(&self.ctx)
+            || self.holds_a_key_that_presses()
     }
 
     /// Whether a key that presses a control, or the one that closes a window, is held down.

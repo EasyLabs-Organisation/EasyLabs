@@ -300,6 +300,7 @@ answer_first = "Beantworte zuerst {question}; sie steht jetzt vorne. Es wurde ni
 left_behind = "Eine Zwischendatei ließ sich nicht entfernen: {file} ({reason}). Was gespeichert wurde, ist vollständig; du kannst die Datei löschen."
 leaving_after_save = "EasyLabs wartet, bis das laufende Speichern fertig ist, und macht dann weiter."
 open_failed_short = "Das Projekt konnte nicht geöffnet werden ({code})."
+project_is_open = "„{name}“ ist schon geöffnet, und sein Lauf rechnet weiter."
 menu_entry = "EasyLabs konnte seinen Eintrag im Menü nicht ändern ({code}): {what} {fix}"
 
 [waiting]
@@ -318,6 +319,7 @@ take_over_closes_window = "die Frage, ob das Fenster schließen darf, während e
 new_project = "die Frage nach dem Namen des neuen Projekts"
 new_block = "die Frage, was der neue Baustein werden soll"
 remove_runs = "die Frage, ob Läufe gelöscht werden"
+free_space = "die Frage, ob ältere Checkpoints gelöscht werden"
 
 # The question before closing the window while the library installs or loads something.
 [loads_close]
@@ -363,7 +365,7 @@ others_stay = "Auch die anderen gewählten Läufe sind noch da."
 [remove_runs.in_use]
 what = "Dieser Lauf wird gerade benutzt, hier oder in einem anderen Programm."
 why = "Er rechnet, oder sein Modell wird gelesen, zum Beispiel für einen Export. Solange bleibt er, wie er ist."
-fix = "Halte ihn an oder warte, bis das fertig ist. Lösche ihn danach noch einmal."
+fix = "Halte ihn an oder warte, bis das fertig ist. Versuche es danach noch einmal."
 
 # Why the button or the entry cannot be used.
 [remove_runs.blocked]
@@ -377,6 +379,22 @@ elsewhere = "Dieser Lauf rechnet vielleicht noch auf einer anderen Maschine. Ver
 tick = "Hake zuerst die Läufe an, die du löschen willst."
 one_running = "Einer der gewählten Läufe rechnet gerade. Halte ihn zuerst an oder nimm ihn aus der Auswahl."
 one_elsewhere = "Einer der gewählten Läufe rechnet vielleicht noch auf einer anderen Maschine. Verbinde dich unter „Trainieren“ mit ihm oder nimm ihn aus der Auswahl."
+
+# The older checkpoints of a finished run go, and its last one stays.
+[free_space]
+button = "Platz schaffen …"
+hint = "Löscht die älteren Checkpoints dieses Laufs. EasyLabs fragt vorher."
+task_look = "Nachsehen, welche Checkpoints niemand mehr braucht"
+task_remove = "Ältere Checkpoints werden gelöscht"
+title = "{size} frei machen?"
+# {run} is the day and the time: "vom 23.12., 01:51".
+text = "Löscht {count} von {all} Checkpoints des Laufs {run} für immer. Das fertige Modell und die Kurve bleiben. Frühere Stände kannst du danach nicht mehr ausprobieren."
+begun_with = "Bleibt auch, weil ein anderer Lauf oder ein Rezept damit beginnt: Schritt {steps}"
+# In the status bar. What is free again follows the first one.
+gone = "Ältere Checkpoints gelöscht."
+rest = "Einige Checkpoints bleiben vorerst, weil ein anderes Programm sie offen hat. Versuche es später noch einmal."
+none = "Von diesem Lauf lässt sich kein älterer Checkpoint löschen: Jeder wird noch gebraucht oder ist schreibgeschützt."
+kept = "Die älteren Checkpoints wurden nicht gelöscht"
 
 # Background tasks of the area Library.
 [library_task]

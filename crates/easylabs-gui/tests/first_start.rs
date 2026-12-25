@@ -352,6 +352,40 @@ fn the_keyboard_alone_is_enough() {
     assert_eq!(saved.appearance.theme, ThemeChoice::Light);
 }
 
+/// Whoever starts with the keyboard goes on at the first thing there is to do, and not at the top
+/// of the window. The key that started does not press that as well, however long it is held.
+#[test]
+fn after_the_first_start_the_keyboard_is_at_the_first_step() {
+    let scratch = scratch_folder("first-start-goes-on");
+    let mut harness = window(&scratch, WIDE, |services| services);
+    for _ in 0..4 {
+        harness.key_down(Key::Enter);
+        harness.run();
+    }
+    assert!(!is_open(&harness));
+    harness.key_up(Key::Enter);
+    idle(&mut harness);
+    let at = at_keyboard(&harness).map(|(_, name, _)| name);
+    assert_eq!(at.as_deref(), Some("Train it now"));
+    assert_eq!(made(&harness), None);
+
+    harness.key_press(Key::Enter);
+    idle(&mut harness);
+    let name = made(&harness).map(|(_, name)| name);
+    assert_eq!(name.as_deref(), Some("My first model"));
+}
+
+/// Whoever uses the pointer sees no mark of the keyboard on the page.
+#[test]
+fn after_the_first_start_with_the_pointer_nothing_has_the_keyboard() {
+    let scratch = scratch_folder("first-start-pointer");
+    let mut harness = window(&scratch, WIDE, |services| services);
+    pointer(&mut harness, Role::Button, "Start EasyLabs");
+    idle(&mut harness);
+    assert!(!is_open(&harness));
+    assert_eq!(at_keyboard(&harness), None);
+}
+
 /// In the smallest window and with the largest text the page scrolls: whatever the keyboard
 /// comes to is in view as a whole, and the button that starts always is.
 #[test]

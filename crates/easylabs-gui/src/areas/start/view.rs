@@ -87,7 +87,7 @@ pub fn failure_card(
     failure: &CoreFailure,
     actions: Vec<String>,
 ) -> CardContent {
-    let explained = texts.explained(&failure.code);
+    let explained = texts.explained_with(&failure.code, &failure.values());
     let (what, fix) = if explained.known {
         (explained.what, explained.fix)
     } else {

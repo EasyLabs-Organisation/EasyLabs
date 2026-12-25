@@ -1,7 +1,7 @@
 //! Every error of the check and of a release is explained in both languages, with the fields it
 //! has and no gap, the way the texts of `easylabs-i18n` explain every code of the workspace.
 
-use easylabs_i18n::{LANGUAGES, Language, Translator};
+use easylabs_i18n::{LANGUAGES, Language, System, Translator};
 use easylabs_update::{InstallError, UpdateError, Version};
 
 fn all() -> Vec<UpdateError> {
@@ -44,6 +44,10 @@ fn all_of_a_release() -> Vec<InstallError> {
         InstallError::InTheWay { path: path() },
         InstallError::NewerForm,
         InstallError::NotInPlace,
+        InstallError::OtherAccount {
+            folder: path(),
+            command: "<command>".to_owned(),
+        },
         InstallError::NotOurs,
         InstallError::OtherFile,
         InstallError::OtherRelease,
@@ -120,37 +124,114 @@ fn every_error_is_explained_in_both_languages_without_a_gap() {
 }
 
 /// What it says has to help also where the person may not write, and where a file cannot be read
-/// for good. A version unpacked over the folder does not count in either case.
+/// for good. A version unpacked over the folder does not count in either case. On Linux a start as
+/// administrator would make it worse: what it writes belongs to that account from then on.
 #[test]
 fn the_way_out_of_an_update_nobody_can_undo_is_another_folder() {
-    for (language, words) in [
+    for (language, system, words) in [
         (
             Language::En,
+            System::Windows,
             ["as administrator", "into a new, empty folder"],
         ),
         (
             Language::De,
+            System::Windows,
             ["als Administrator", "in einen neuen, leeren Ordner"],
+        ),
+        (
+            Language::En,
+            System::Linux,
+            ["Do not start it with “sudo”", "into a new, empty folder"],
+        ),
+        (
+            Language::De,
+            System::Linux,
+            [
+                "Starte es nicht mit „sudo“",
+                "in einen neuen, leeren Ordner",
+            ],
+        ),
+        (
+            Language::En,
+            System::MacOs,
+            ["the folder “Applications”", "“Replace”"],
+        ),
+        (
+            Language::De,
+            System::MacOs,
+            ["den Ordner „Programme“", "„Ersetzen“"],
         ),
     ] {
         let translator = Translator::builtin(language).unwrap();
-        let fix = translator.explain("EL-UPDATE-081", &[]).fix;
+        let fix = translator.explain_on(system, "EL-UPDATE-081", &[]).fix;
         for word in words {
-            assert!(fix.contains(word), "{language:?}: {fix}");
+            assert!(fix.contains(word), "{language:?}, {system:?}: {fix}");
         }
     }
 }
 
-/// Closing other programs does not help with a file that is marked as read-only.
+/// Whoever started EasyLabs with `sudo` once does not know that a folder belongs to the administrator
+/// since then. What helps is one command, and it ends the text: nothing behind it is typed along.
 #[test]
-fn a_file_that_cannot_be_exchanged_sends_the_person_to_its_mark_as_well() {
-    for (language, words) in [
-        (Language::En, "marked as read-only"),
-        (Language::De, "als schreibgeschützt markiert"),
+fn a_folder_of_another_account_comes_with_the_one_command_that_gives_it_back() {
+    let command = "sudo chown -R \"$USER\" \"$HOME/EasyLabs/easylabs-update\"";
+    let error = InstallError::OtherAccount {
+        folder: "easylabs-update".to_owned(),
+        command: command.to_owned(),
+    };
+    assert_eq!(error.code(), "EL-UPDATE-057");
+    assert!(error.to_string().ends_with(command), "{error}");
+    let fields = error.fields();
+    let given: Vec<(&str, &str)> = fields
+        .iter()
+        .map(|(name, value)| (*name, value.as_str()))
+        .collect();
+    for language in LANGUAGES {
+        let said = Translator::builtin(language)
+            .unwrap()
+            .explain(error.code(), &given);
+        assert!(
+            said.what.contains("easylabs-update"),
+            "{language:?}: {said}"
+        );
+        assert!(said.why.contains("sudo"), "{language:?}: {said}");
+        assert!(said.fix.ends_with(command), "{language:?}: {said}");
+    }
+}
+
+/// Who shares EasyLabs with somebody else hears that the folder belongs to another account, and is
+/// given no command that takes it away from them.
+#[test]
+fn a_place_that_belongs_to_somebody_else_is_named_without_a_command() {
+    for (language, reason) in [
+        (Language::En, "belongs to another account"),
+        (Language::De, "einem anderen Konto gehört"),
     ] {
         let translator = Translator::builtin(language).unwrap();
-        let fix = translator.explain("EL-UPDATE-074", &[]).fix;
-        assert!(fix.contains(words), "{language:?}: {fix}");
+        let said = translator.explain("EL-UPDATE-051", &[("detail", "no")]);
+        assert!(said.why.contains(reason), "{language:?}: {said}");
+        assert!(!said.to_string().contains("sudo"), "{language:?}: {said}");
+    }
+}
+
+/// Closing other programs does not help with a file that is marked as read-only. That mark is one
+/// of Windows; elsewhere the folder decides who may exchange what is in it.
+#[test]
+fn a_file_that_cannot_be_exchanged_sends_the_person_to_its_mark_as_well() {
+    for (language, mark, folder) in [
+        (Language::En, "marked as read-only", "the folder"),
+        (Language::De, "als schreibgeschützt markiert", "der Ordner"),
+    ] {
+        let translator = Translator::builtin(language).unwrap();
+        let fix = |system| translator.explain_on(system, "EL-UPDATE-074", &[]).fix;
+        let windows = fix(System::Windows);
+        assert!(windows.contains(mark), "{language:?}: {windows}");
+        let linux = fix(System::Linux);
+        assert!(linux.contains(folder), "{language:?}: {linux}");
+        for elsewhere in [linux, fix(System::MacOs)] {
+            assert!(!elsewhere.contains(mark), "{language:?}: {elsewhere}");
+        }
     }
 }
 

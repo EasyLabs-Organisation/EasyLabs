@@ -239,9 +239,10 @@ vor allem auswendig.
 
 ### Lange Läufe
 
-Solange ein Lauf rechnet, schläft Windows nicht von selbst ein; du kannst ihn also allein lassen. Der
-Bildschirm darf ausgehen. Einen Laptop lass offen und am Strom. Unter Linux und auf einem Mac
-entscheiden die Einstellungen des Rechners: Schalte dort vor einem langen Lauf den Ruhezustand aus.
+Solange ein Lauf rechnet, schläft Windows nicht von selbst ein; du kannst ihn also allein lassen.
+Dasselbe gilt, während EasyLabs ein Modell prüft, ausprobiert oder exportiert. Der Bildschirm darf
+ausgehen. Einen Laptop lass offen und am Strom. Unter Linux und auf einem Mac entscheiden die
+Einstellungen des Rechners: Schalte dort vor einem langen Lauf den Ruhezustand aus.
 
 ### Eine neue Version
 
@@ -295,5 +296,7 @@ easylabs data-import --project "C:\Projekte\Mein zweites Modell" --file C:\Texte
 `data/sentences.json` durch `data/notizen.json`, und starte `run` noch einmal.
 
 Das Fenster und die Kommandozeile arbeiten mit denselben Ordnern: Öffne das Projekt im Fenster mit
-**Projekt öffnen …** im Bereich **Start**, und die Läufe der Kommandozeile sind da. `easylabs help`
-nennt alle Befehle, `easylabs help run` erklärt einen davon.
+**Projekt öffnen …** im Bereich **Start**, und die Läufe der Kommandozeile sind da. Was die
+Kommandozeile rechnet, während das Projekt offen ist, erscheint in **Trainieren**, sobald du dorthin
+gehst oder ins Fenster zurückkommst. `easylabs help` nennt alle Befehle, `easylabs help run` erklärt
+einen davon.

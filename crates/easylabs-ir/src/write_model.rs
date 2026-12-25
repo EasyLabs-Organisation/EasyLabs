@@ -1757,7 +1757,13 @@ fn the_model_behaves_as_the_real_file_system_when_an_answer_is_lost() {
 /// Plays every sequence within the bounds `most` on the model and on the disk, and compares
 /// what the call returned and what the names hold: for every case whose number is `part`
 /// modulo `parts`, as in [`keeps_the_rules`].
+///
+/// A virus scanner or a search index may hold a file of the test for a moment, which no sequence
+/// foresees. So a sequence that differs is played again. A difference between the model and the
+/// disk is there every time.
 fn behaves_as_the_disk(most: Bounds, part: usize, parts: usize) {
+    /// How often a sequence is played before what differs counts.
+    const PLAYS: usize = 3;
     /// Several tests play at the same time in one program: every folder has its own number.
     static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let mut played = 0;
@@ -1771,30 +1777,40 @@ fn behaves_as_the_disk(most: Bounds, part: usize, parts: usize) {
     for case in here.skip(part).step_by(parts) {
         let (_, broken) = enumerate(case, most, |model, outcome| {
             played += 1;
-            let number = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-            let real = RealRun::new(case, model.script.borrow().clone(), number);
-            let filling = |file: &mut dyn Write| {
-                real.step("filling the temporary file", || file.write_all(NEW))
+            let play = || {
+                let number = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+                let real = RealRun::new(case, model.script.borrow().clone(), number);
+                let filling = |file: &mut dyn Write| {
+                    real.step("filling the temporary file", || file.write_all(NEW))
+                };
+                let real_outcome = run_call(case.call, &real, &real.target, &real.source, &filling);
+                let mut found = real.differs.borrow().clone();
+                if real.next.get() != model.script.borrow().len() {
+                    found.push(format!(
+                        "{} steps on the disk, {} in the model",
+                        real.next.get(),
+                        model.script.borrow().len()
+                    ));
+                }
+                if summary(outcome) != summary(&real_outcome) {
+                    found.push(format!(
+                        "the model returned {}, the disk {}",
+                        summary(outcome),
+                        summary(&real_outcome)
+                    ));
+                }
+                let (expected, got) = (model_state(model), real.state());
+                if expected != got {
+                    found.push(format!("the model holds {expected:?}, the disk {got:?}"));
+                }
+                found
             };
-            let real_outcome = run_call(case.call, &real, &real.target, &real.source, &filling);
-            let mut found = real.differs.borrow().clone();
-            if real.next.get() != model.script.borrow().len() {
-                found.push(format!(
-                    "{} steps on the disk, {} in the model",
-                    real.next.get(),
-                    model.script.borrow().len()
-                ));
-            }
-            if summary(outcome) != summary(&real_outcome) {
-                found.push(format!(
-                    "the model returned {}, the disk {}",
-                    summary(outcome),
-                    summary(&real_outcome)
-                ));
-            }
-            let (expected, got) = (model_state(model), real.state());
-            if expected != got {
-                found.push(format!("the model holds {expected:?}, the disk {got:?}"));
+            let mut found = play();
+            for _ in 1..PLAYS {
+                if found.is_empty() {
+                    break;
+                }
+                found = play();
             }
             for difference in found {
                 differs.push(format!("{case:?}: {difference}\n    {}", trace(model)));

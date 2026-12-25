@@ -497,7 +497,8 @@ impl World {
                         | RunQuestion::BeforeLeavingProject
                         | RunQuestion::NewProject
                         | RunQuestion::NewBlock
-                        | RunQuestion::RemoveRuns,
+                        | RunQuestion::RemoveRuns
+                        | RunQuestion::FreeSpace,
                     ) => false,
                 };
                 rule!(

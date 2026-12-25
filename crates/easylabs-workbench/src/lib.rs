@@ -39,7 +39,7 @@
 //!
 //! # Error codes
 //!
-//! [`WbError`] has stable codes `EL-WB-001` to `029` for the workbench and `101` to `107`
+//! [`WbError`] has stable codes `EL-WB-001` to `031` for the workbench and `101` to `107`
 //! for answers the gateway gives itself.
 //! Codes `050` to `055` belong to actions, keys and the command line.
 
@@ -141,7 +141,7 @@ pub use gateway::{DamagedDataset, UnusableDatasets, dataset_name};
 pub use gateway::{
     DatasetAdded, FEW_HELD_OUT_PAIRS, HeldOut, HeldParts, HoldOut, PartReport, SplitUnit,
 };
-pub use gateway::{DatasetUse, RunRemoval, RunUse};
+pub use gateway::{DatasetUse, RunRemoval, RunUse, SpareCheckpoints};
 pub use gateway::{
     TryOutChance, TryOutCheckpoint, TryOutExample, TryOutInput, TryOutModel, TryOutOutput,
     TryOutReason, TryOutRequest, TryOutSettings,

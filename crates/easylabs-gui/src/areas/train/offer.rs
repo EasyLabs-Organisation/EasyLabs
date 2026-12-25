@@ -68,6 +68,14 @@ impl Setup {
 }
 
 impl TrainState {
+    /// Whether nobody knows yet at `now_ms` in which pane the start belongs: the runs are read
+    /// for the first time, and the person came a moment ago. After that moment the start stands
+    /// in the recipe, however long the list of the runs takes.
+    pub(super) fn start_has_no_place_yet(&self, now_ms: u64) -> bool {
+        let unknown = self.listed().is_none() && self.runs.is_loading();
+        unknown && self.parts.data.began_just_now(now_ms)
+    }
+
     /// What stands in the pane of the run; none if the project has a run, if that is not known
     /// yet, or if a card above it says what comes next.
     pub(super) fn offer(&self, ctx: &AreaContext<'_>) -> Option<Offer> {

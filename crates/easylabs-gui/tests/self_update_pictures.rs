@@ -142,9 +142,10 @@ fn pictures_of_a_version_that_is_not_taken_and_of_an_update_that_failed() {
     wait_for_text(&mut lab.harness, "EasyLabs nimmt Version 0.2.0 nicht");
     picture(&mut lab.harness, &mut results, "update_refused_de_dark");
 
-    let why = InstallError::Held {
-        path: "assets/fonts/OFL.txt".to_owned(),
-        detail: "the file is used by another program".to_owned(),
+    // One that is explained in the same words on every system: there is one picture for all.
+    let why = InstallError::Silent {
+        program: "easylabs-worker".to_owned(),
+        detail: "it did not answer".to_owned(),
     };
     let mut home = Home::new("pic-failed");
     let Began::Alone(_, note) = &mut home.began else {

@@ -96,7 +96,7 @@ impl BundledFonts {
         if let Some(folder) = std::env::var_os("EASYLABS_FONTS") {
             return Some(Self::new(folder));
         }
-        let program = std::env::current_exe().ok()?;
+        let program = easylabs_core::own_program().ok()?;
         let own = easylabs_core::own_files(&program);
         std::iter::once(own.as_path())
             .chain(program.ancestors().skip(1))

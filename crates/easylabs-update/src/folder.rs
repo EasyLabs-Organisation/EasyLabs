@@ -13,10 +13,11 @@ use crate::{
     lock::{LOCK_FILE, PAUSE},
     package::{UPDATE_FOLDER, key},
 };
+use easylabs_caps::{is_of_administrator, is_of_another_account, may_write};
 use easylabs_ir::{
     OwnFile, PathError, RetryLimits, VerifiedFile, VerifyError, WriteError, WriteOptions,
-    is_missing, link_verified, move_over, nothing_at, remove_own, resolve_in_project, verify_file,
-    write_atomic,
+    command_to_take_back, is_missing, link_verified, move_over, nothing_at, remove_own,
+    resolve_in_project, verify_file, write_atomic,
 };
 use std::{
     collections::BTreeSet,
@@ -135,6 +136,42 @@ impl Installation {
         let folder = self.own_folder();
         let name = folder.file_name().unwrap_or_default();
         name.to_string_lossy().into_owned()
+    }
+
+    /// Why the folder of the update cannot be used, after the system said `error`. Where the person
+    /// may write to the folder of the program itself and that one belongs to the administrator,
+    /// moving EasyLabs elsewhere would not help, but one command does.
+    pub(crate) fn kept_out_by(&self, error: io::Error) -> InstallError {
+        let is_refused = error.kind() == ErrorKind::PermissionDenied;
+        if !is_refused || may_write(&self.folder).is_err() {
+            return InstallError::not_writable(error);
+        }
+        let own = self.own_folder();
+        let is_shared = [own.clone(), self.own_file(LOCK_FILE)]
+            .iter()
+            .any(|place| is_of_another_account(place) && !is_of_administrator(place));
+        let command = command_to_take_back(&own, &[LOCK_FILE], &|name| std::env::var_os(name));
+        self.owned_by_others(error, is_shared, command)
+    }
+
+    /// [`Installation::kept_out_by`], once it is known whether somebody else shares this EasyLabs,
+    /// and with the `command` that would give the folder to this account. Nobody is told to take it
+    /// away from the other one.
+    fn owned_by_others(
+        &self,
+        error: io::Error,
+        is_shared: bool,
+        command: Option<String>,
+    ) -> InstallError {
+        let folder = self.own_name();
+        if is_shared {
+            let why = format!("the folder \"{folder}\" belongs to another account: {error}");
+            return InstallError::not_writable(why);
+        }
+        match command {
+            Some(command) => InstallError::OtherAccount { folder, command },
+            None => InstallError::not_writable(error),
+        }
     }
 
     /// The package of a new version while it is loaded and opened.
@@ -466,6 +503,29 @@ pub(crate) fn remove(path: &Path) -> io::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::folders_of;
+    use crate::{Installation, System};
+    use std::{
+        io::{self, ErrorKind},
+        path::Path,
+    };
+
+    /// Two people may share one EasyLabs, and the folder of the update belongs to whoever began
+    /// first. The command is only for what `sudo` left to the administrator.
+    #[test]
+    fn nobody_is_told_to_take_the_folder_of_the_update_from_somebody_else() {
+        let installation = Installation::new(Path::new("EasyLabs"), System::LINUX);
+        let said = |is_shared| {
+            let error = io::Error::from(ErrorKind::PermissionDenied);
+            installation.owned_by_others(error, is_shared, Some("sudo".to_owned()))
+        };
+        let of_the_administrator = said(false);
+        assert_eq!(of_the_administrator.code(), "EL-UPDATE-057");
+        let of_somebody_else = said(true);
+        assert_eq!(of_somebody_else.code(), "EL-UPDATE-051");
+        let text = of_somebody_else.to_string();
+        let why = "the folder \"easylabs-update\" belongs to another account: ";
+        assert!(text.contains(why) && !text.contains("sudo"), "{text}");
+    }
 
     #[test]
     fn the_folders_of_a_path_come_from_the_outside_in() {

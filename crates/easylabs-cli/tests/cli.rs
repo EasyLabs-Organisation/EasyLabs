@@ -66,6 +66,23 @@ fn worker() -> PathBuf {
     program
 }
 
+/// Whoever calls `easylabs` from everywhere has a link to it in a folder of the search path. The
+/// worker lies beside the program, not beside the link.
+#[cfg(unix)]
+#[test]
+fn called_through_a_link_it_finds_the_worker_beside_itself() {
+    let _ = worker();
+    let scratch = Scratch::new("link");
+    let link = scratch.path("easylabs");
+    std::os::unix::fs::symlink(env!("CARGO_BIN_EXE_easylabs"), &link).unwrap();
+    let mut command = Command::new(&link);
+    command
+        .env("EASYLABS_HOME", scratch.path("home"))
+        .env_remove("EASYLABS_WORKER");
+    let output = easylabs_with(command, None, &["devices"]);
+    assert!(output.status.success(), "{}", stderr(&output));
+}
+
 /// Runs `easylabs` with `arguments` and the settings folder `home`, at most [`CALL_LIMIT`].
 fn easylabs(home: &Path, arguments: &[&str]) -> Output {
     easylabs_in(None, home, arguments)

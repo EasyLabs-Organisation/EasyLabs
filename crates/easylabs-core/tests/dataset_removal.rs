@@ -162,6 +162,30 @@ fn a_dataset_larger_than_the_profile_allows_now_can_be_removed() {
 }
 
 #[test]
+fn a_dataset_whose_description_is_damaged_goes_when_that_is_asked_for() {
+    let mut lab = Lab::new("removal-damaged", "tiny-bytes");
+    lab.import("story");
+    lab.recipe("mine.json", "data/story.json");
+    fs::write(lab.data("story.json"), b"{\"schema_version\": 1").unwrap();
+    // What uses it can be told all the same.
+    let uses = lab.uses("story");
+    assert_eq!(uses.recipes, ["recipes/mine.json"]);
+    assert!(uses.kept.is_empty(), "{uses:?}");
+    // The usual removal says why it cannot check the files, and leaves them.
+    let refused = code(lab.core.remove_dataset(&lab.project, "story"));
+    assert!(refused.starts_with("EL-IR-"), "{refused}");
+    assert!(lab.data("story/train.txt").is_file());
+
+    let removed = lab.core.remove_dataset_or_damaged(&lab.project, "story");
+    let removal = removed.unwrap();
+    assert_eq!((removal.files, removal.used), (2, uses));
+    assert!(!lab.data("story").exists() && !lab.data("story.json").exists());
+    let unusable = lab.core.unusable_datasets(&lab.project).unwrap();
+    assert!(unusable.damaged.is_empty(), "{unusable:?}");
+    lab.import("story");
+}
+
+#[test]
 fn what_changed_or_is_no_dataset_of_text_is_refused_and_stays() {
     let lab = Lab::new("removal-refused", "tiny-bytes");
     lab.import("story");

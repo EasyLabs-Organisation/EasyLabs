@@ -80,8 +80,10 @@ unset EASYLABS_HOME
 mkdir "$HOME"
 project="$place/My first model"
 easylabs=$programs/easylabs
-told=$("$easylabs" --version)
-[ "$told" = "easylabs $version" ] || stop "the program says \"$told\""
+for program in easylabs-gui easylabs easylabs-worker; do
+  told=$("$programs/$program" --version) || stop "$program does not say its version"
+  [ "$told" = "$program $version" ] || stop "$program says \"$told\""
+done
 for command in 'new --folder' 'check --project' 'run --project' 'runs --project'; do
   echo "> easylabs $command \"My first model\""
   # shellcheck disable=SC2086 # two words

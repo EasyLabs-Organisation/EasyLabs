@@ -229,9 +229,10 @@ from this part. If the loss there is much lower, the model mostly knows its text
 
 ### Long runs
 
-While a run is going, Windows does not go to sleep on its own, so you can leave it be. The screen may
-turn off. Keep a laptop open and plugged in. On Linux and on a Mac the settings of the computer
-decide: turn off sleep there before a long run.
+While a run is going, Windows does not go to sleep on its own, so you can leave it be. The same holds
+while EasyLabs checks, tries out or exports a model. The screen may turn off. Keep a laptop open and
+plugged in. On Linux and on a Mac the settings of the computer decide: turn off sleep there before a
+long run.
 
 ### A newer version
 
@@ -280,5 +281,6 @@ Then open the file `recipes/default.json` of the project in an editor, replace `
 with `data/notes.json`, and start `run` again.
 
 The window and the command line work on the same folders: open the project in the window with **Open
-project…** in the **Start** area, and the runs from the command line are there. `easylabs help` lists
-every command, and `easylabs help run` explains one of them.
+project…** in the **Start** area, and the runs from the command line are there. What the command line
+computes while the project is open shows up in **Train** as soon as you go there or come back to the
+window. `easylabs help` lists every command, and `easylabs help run` explains one of them.

@@ -17,8 +17,13 @@ and a `runs` folder with one folder per run (see [file-formats.md](file-formats.
 project or to keep a copy of it, copy the folder.
 
 Most of the space usually goes to the runs: every checkpoint holds the whole model and what the
-training needs to go on from there, and a run keeps all of its checkpoints. To delete a run you no
-longer need, choose it in the list of the Train area and press "Delete run…", or tick several in
+training needs to go on from there, and a run keeps all of its checkpoints until you clear it up.
+Choose a finished run in the list of the Train area and press "Free up space…": EasyLabs says how much
+space that frees, asks, and deletes its older checkpoints. The last one stays, and with it the finished
+model and its curve. So does every checkpoint that another run, a group with several seeds or a recipe
+begins with. Afterwards you can no longer try out or export the earlier states.
+
+To delete a whole run you no longer need, choose it there and press "Delete run…", or tick several in
 Compare and choose "Delete the selected runs…" behind "…". While the window computes a run, the Train
 area stays with it, so delete others in Compare. EasyLabs asks first and says how much space that
 frees and which other runs build on it. `easylabs remove-run --project <folder> <run>` deletes a run

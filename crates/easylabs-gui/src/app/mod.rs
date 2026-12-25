@@ -13,6 +13,7 @@ mod blocks_watch;
 mod dispatch;
 mod focus_back;
 mod frame;
+mod free_space;
 mod last_word;
 mod live;
 mod remove_runs;
@@ -148,7 +149,8 @@ struct ShellUi {
     arrival: arrival::Arrival,
     /// Closing while runs go on, and what the actions on runs may do.
     live: live::LiveUi,
-    /// Deleting runs: the look at them, the question, and what became of them.
+    /// Deleting runs or older checkpoints: the look at them, the question, and what became of
+    /// them.
     removal: remove_runs::Removal,
     /// The window "About EasyLabs".
     about: AboutWindow,
@@ -564,6 +566,7 @@ impl App {
         self.live_frame();
         self.show_questions();
         self.poll_removal();
+        self.poll_free_space();
         self.update_views();
         self.poll_save_to_start();
         self.handle_requests();
@@ -627,6 +630,7 @@ impl eframe::App for App {
         self.commit_dock();
         self.give_focus_back();
         self.give_focus_back_after_windows();
+        self.hand_the_keyboard_on();
         self.track_front();
         self.record_settings(before);
         self.apply_look();

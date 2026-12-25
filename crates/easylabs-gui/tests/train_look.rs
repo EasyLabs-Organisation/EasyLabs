@@ -421,6 +421,35 @@ fn without_a_run_the_start_stands_where_the_run_will_be() {
     assert!(in_pane(&lab, RECIPE, Role::Button, START).is_some());
 }
 
+/// Where the first start stands hangs on whether the project has a run. Until the list of the runs
+/// is read nobody knows, and for a moment it stands nowhere: in the recipe it would come and go
+/// again at once. A list that takes long keeps nobody from starting.
+#[test]
+fn the_first_start_does_not_come_and_go_in_the_recipe_while_the_runs_are_read() {
+    let mut lab = lab("train-offer-reading", with_a_text(), standard);
+    let starts_in_recipe = |lab: &Lab| in_pane(lab, RECIPE, Role::Button, START).is_some();
+    let recipe_is_read = |lab: &Lab| in_pane(lab, RECIPE, Role::TextInput, "Steps").is_some();
+    lab.source.hold_runs();
+    // A project that is opened once more is read anew.
+    lab.harness.key_press_modifiers(Modifiers::CTRL, Key::O);
+    let since = std::time::Instant::now();
+    while !(lab.shows("Reading the runs…") && recipe_is_read(&lab)) {
+        assert!(since.elapsed() < common::PATIENCE, "the recipe is not read");
+        lab.harness.step();
+        std::thread::sleep(std::time::Duration::from_millis(1));
+    }
+    lab.harness.run_steps(3);
+    assert!(!starts_in_recipe(&lab), "nobody knows its place yet");
+    lab.clock.advance(1_000);
+    lab.harness.run_steps(3);
+    assert!(starts_in_recipe(&lab), "it does not wait for a long list");
+
+    lab.source.let_runs_go();
+    common::wait_until_idle(&mut lab.harness);
+    assert!(!starts_in_recipe(&lab));
+    assert!(start_stands_out_in(&lab, RUN));
+}
+
 /// Where the panes are tabs only one of the two buttons is in sight: it stands out.
 #[test]
 fn in_a_small_window_the_first_start_stands_out_in_the_pane_in_front() {

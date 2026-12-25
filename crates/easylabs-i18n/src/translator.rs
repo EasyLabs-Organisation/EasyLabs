@@ -1,8 +1,8 @@
 //! Asking for texts.
 
 use crate::{
-    Explanation, I18nError, Language,
-    catalog::{Catalog, ExplanationTexts},
+    Explanation, I18nError, Language, System,
+    catalog::Catalog,
     plural::Form,
     template::{Rendered, Template, missing_text_marker},
 };
@@ -80,7 +80,8 @@ impl<'a> Translator<'a> {
         })
     }
 
-    /// The names the explanation of `code` uses, sorted. `None` for a code without an entry.
+    /// The names the explanation of `code` uses, on one system or another, sorted. `None` for a
+    /// code without an entry.
     pub fn error_placeholders(&self, code: &str) -> Option<Vec<String>> {
         self.catalog
             .explanations
@@ -191,7 +192,14 @@ impl<'a> Translator<'a> {
     /// into the language of the text. Fields the explanation does not use are ignored; a
     /// field it needs and does not get shows as a marker. A code without an entry gets a
     /// general message that names the code (`known` is then false).
+    ///
+    /// The words are those for the system this program runs on.
     pub fn explain(&self, code: &str, fields: &[(&str, &str)]) -> Explanation {
+        self.explain_on(System::here(), code, fields)
+    }
+
+    /// [`explain`](Self::explain) in the words for `system`.
+    pub fn explain_on(&self, system: System, code: &str, fields: &[(&str, &str)]) -> Explanation {
         let (texts, known) = match self.catalog.explanations.get(code) {
             Some(texts) => (texts, true),
             None => (&self.catalog.unknown, false),
@@ -210,7 +218,7 @@ impl<'a> Translator<'a> {
                 .map(|(_, value)| value.clone())
         };
         let part = |template: &Template| template.render(&value).text;
-        let ExplanationTexts { what, why, fix } = texts;
+        let [what, why, fix] = texts.on(system);
         Explanation {
             code: code.to_owned(),
             known,

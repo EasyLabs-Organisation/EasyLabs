@@ -23,6 +23,7 @@ use pictures_support::{
     LOOKS, Look, NOWHERE, SIZES, assert_every_control_named, assert_inside, assert_no_raw_texts,
     resize, snap,
 };
+use std::path::Path;
 use std::time::Duration;
 use train_support::{Lab, Setup, interrupted, standard, started, step, unfolded_lab as lab};
 
@@ -659,6 +660,75 @@ fn a_project_with_a_run_closes_only_after_a_yes() {
         let calls = lab.calls();
         assert_eq!(calls.cancels.len() + calls.leaves.len(), 1, "{fate}");
     }
+}
+
+/// Another project in the place of the open one takes its run away from the window as well. Enter
+/// alone keeps both.
+#[test]
+fn another_project_opens_only_after_a_yes_while_a_run_goes_on() {
+    const OTHER: &str = "Q:/nowhere/Other";
+    let with_another = |setup: Setup| Setup {
+        look: Some(Box::new(|settings| {
+            settings.remember_project(Path::new(OTHER));
+        })),
+        ..setup
+    };
+    for (setup, machine, yes) in [
+        (
+            Setup::default(),
+            None,
+            "Stop the run and open the other project",
+        ),
+        (
+            with_machines(),
+            Some(ATTIC),
+            "Disconnect and open the other project",
+        ),
+    ] {
+        let mut lab = lab("place-other-project", with_another(setup), standard);
+        common::create_project_in(&lab.source.core, Path::new(OTHER));
+        if let Some(machine) = machine {
+            choose(&mut lab, machine);
+        }
+        lab.click("Start training");
+        lab.send(0, vec![started("run-1", 0), step(1, 2.0)]);
+        let folder = |lab: &Lab| {
+            let project = lab.harness.state().state().project.as_ref();
+            project.map(|project| project.info.folder.clone())
+        };
+
+        common::choose_in_project_menu(&mut lab.harness, "Other");
+        lab.expect("Open another project while a run goes on?");
+        let keep = lab
+            .harness
+            .get_by_role_and_label(Role::Button, "Keep the project open");
+        assert!(keep.is_focused(), "{yes}");
+        common::press(&mut lab.harness, Modifiers::NONE, Key::Enter);
+        assert!(!lab.shows("Open another project while a run goes on?"));
+        assert_eq!(folder(&lab).as_ref(), Some(&lab.folder), "{yes}");
+        assert!(lab.calls().cancels.is_empty(), "{yes}");
+        assert!(lab.calls().leaves.is_empty(), "{yes}");
+
+        common::choose_in_project_menu(&mut lab.harness, "Other");
+        lab.click(yes);
+        assert_eq!(folder(&lab).as_deref(), Some(Path::new(OTHER)), "{yes}");
+        let calls = lab.calls();
+        assert_eq!(calls.cancels.len() + calls.leaves.len(), 1, "{yes}");
+    }
+}
+
+/// The open project chosen once more is no other one: opened anew, it would only stop its run.
+#[test]
+fn the_open_project_chosen_once_more_keeps_its_run() {
+    let mut lab = lab("place-same-project", Setup::default(), standard);
+    lab.click("Start training");
+    lab.send(0, vec![started("run-1", 0), step(1, 2.0)]);
+    // The dialog of this window chooses the folder of the open project.
+    common::press(&mut lab.harness, Modifiers::CTRL, Key::O);
+    lab.expect("“Demo” is open already, and its run goes on.");
+    assert!(!lab.shows("Open another project while a run goes on?"));
+    lab.expect("run-1 · running");
+    assert!(lab.calls().cancels.is_empty());
 }
 
 /// What became of the run of a closed project stays in the status bar until somebody has read it
