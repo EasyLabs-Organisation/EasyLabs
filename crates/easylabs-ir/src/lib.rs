@@ -124,7 +124,7 @@ pub use import::{ImportError, import_legacy};
 pub use left_over::{Cleanup, CleanupError, LeftOver, Written, is_temporary_of, remove_left_over};
 pub use loss_measure::LossMeasure;
 pub use migrate::{MigrateError, migrate, stated_version};
-pub use missing::{is_missing, look_patiently, nothing_at};
+pub use missing::{is_missing, look_at_listed, look_patiently, nothing_at};
 pub use models_lock::{LockedFile, LockedModel, ModelsLock};
 pub use order::order;
 pub use own_file::{OwnFile, OwnRemoval, remove_own};

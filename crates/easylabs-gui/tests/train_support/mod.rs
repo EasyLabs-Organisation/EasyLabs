@@ -125,8 +125,6 @@ pub struct TestSource {
     started_name: Option<String>,
     /// Whether the list of runs and the recipe files are read only once the test lets them go.
     hold_reads: AtomicBool,
-    /// Whether the recipe files are read only once the test lets them go.
-    hold_recipes: AtomicBool,
     /// Whether the list of runs is read only once the test lets it go.
     hold_runs: AtomicBool,
     /// Whether the list of runs is read only once the test lets it go, as it was when somebody
@@ -188,7 +186,6 @@ impl TestSource {
             unreadable_logs: false,
             started_name: None,
             hold_reads: AtomicBool::new(false),
-            hold_recipes: AtomicBool::new(false),
             hold_runs: AtomicBool::new(false),
             hold_lists: AtomicBool::new(false),
             moved: AtomicBool::new(false),
@@ -242,16 +239,6 @@ impl TestSource {
     /// Lets the reads that wait, and every later one, go on.
     pub fn let_reads_go(&self) {
         self.hold_reads.store(false, Ordering::SeqCst);
-    }
-
-    /// Lets every read of a recipe wait until [`TestSource::let_recipes_go`].
-    pub fn hold_recipes(&self) {
-        self.hold_recipes.store(true, Ordering::SeqCst);
-    }
-
-    /// Lets the recipes that wait, and every later one, go on.
-    pub fn let_recipes_go(&self) {
-        self.hold_recipes.store(false, Ordering::SeqCst);
     }
 
     /// Lets the list of runs wait, as that of a large project does, until
@@ -501,7 +488,6 @@ impl TrainSource for TestSource {
     fn load_recipe(&self, _project: &ProjectInfo, path: &str) -> Result<Recipe, CoreFailure> {
         self.recipe_reads.fetch_add(1, Ordering::SeqCst);
         wait_while(&self.hold_reads);
-        wait_while(&self.hold_recipes);
         lock(&self.recipes).get(path).cloned().ok_or_else(|| {
             WbError::NotFound {
                 what: "recipe",

@@ -223,7 +223,7 @@ impl Core {
 }
 
 /// Whether the file `file` of `project`, which cannot be read as what it should be, may name the
-/// run `run_id`: its text does, or nobody can say.
+/// run `run_id`: its text may, or nobody can read that either.
 fn may_name(project: &Project, file: &str, run_id: &str) -> bool {
     let limits = &project.limits;
     let max_bytes = limits.files.max_file_bytes;
@@ -236,8 +236,26 @@ fn may_name(project: &Project, file: &str, run_id: &str) -> bool {
     let Ok(bytes) = bytes else {
         return true;
     };
-    let mut parts = bytes.windows(run_id.len().max(1));
-    parts.any(|part| part == run_id.as_bytes())
+    may_name_in(&bytes, run_id)
+}
+
+/// Whether `text` may name the run `run_id`. A longer name with this one in it is that of another
+/// run: the second run of a second is called like the first with a number behind it. A text that
+/// ends in the middle of the name may be torn there.
+fn may_name_in(text: &[u8], run_id: &str) -> bool {
+    let name = run_id.as_bytes();
+    let is_of_a_name =
+        |byte: &u8| byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'-' | b'.');
+    (0..text.len()).any(|at| {
+        let (before, rest) = text.split_at(at);
+        if before.last().is_some_and(is_of_a_name) {
+            return false;
+        }
+        match rest.strip_prefix(name) {
+            Some(behind) => !behind.first().is_some_and(is_of_a_name),
+            None => name.starts_with(rest),
+        }
+    })
 }
 
 /// Removes `files`, one after the other. One that stays keeps none of the others.
@@ -255,4 +273,33 @@ fn remove(files: &[Entry]) -> CheckpointRemoval {
         }
     }
     removal
+}
+
+#[cfg(test)]
+mod tests {
+    use super::may_name_in;
+
+    #[test]
+    fn a_text_names_a_run_by_its_whole_name_or_ends_in_it() {
+        let run = "run-20261225-140120";
+        for text in [
+            r#"{"start":{"run":"run-20261225-140120","step":20"#,
+            "runs/run-20261225-140120/checkpoints/part1",
+            "run-20261225-140120",
+            r#"{"start":{"run":"run-20261225-14"#,
+            r#"{"run_id":"run-20261225-140120-2","start":{"run":"run-20261225-140120""#,
+        ] {
+            assert!(may_name_in(text.as_bytes(), run), "{text}");
+        }
+        for text in [
+            r#"{"run_id":"run-20261225-140120-2","seed":1"#,
+            r#"{"run_id":"run-20261225-140121","seed":1"#,
+            r#"{"run_id":"old-run-20261225-140120","seed":1"#,
+            r#"{"optimizer"#,
+            "{",
+            "",
+        ] {
+            assert!(!may_name_in(text.as_bytes(), run), "{text}");
+        }
+    }
 }

@@ -87,9 +87,45 @@ pub fn look_patiently(path: &Path) -> io::Result<Metadata> {
     }
 }
 
+/// What has the name `path`, which its folder listed a moment ago, without following a link; none
+/// if nothing has it any more.
+///
+/// While a program deletes a file on Windows, a look of another one at it can be refused for a
+/// moment. A name that is refused there is looked at again for a tenth of a second before that is
+/// the answer.
+///
+/// # Errors
+///
+/// What the system answers if something has the name and cannot be looked at.
+pub fn look_at_listed(path: &Path) -> io::Result<Option<Metadata>> {
+    let pauses: &[Duration] = if cfg!(windows) { &PAUSES } else { &[] };
+    look_again(path, pauses, || fs::symlink_metadata(path))
+}
+
+/// Looks at `path` with `look`, and once more after each of the `pauses` for as long as that is
+/// refused.
+fn look_again(
+    path: &Path,
+    pauses: &[Duration],
+    mut look: impl FnMut() -> io::Result<Metadata>,
+) -> io::Result<Option<Metadata>> {
+    let mut pauses = pauses.iter();
+    loop {
+        let error = match look() {
+            Ok(found) => return Ok(Some(found)),
+            Err(error) if nothing_at(path, &error) => return Ok(None),
+            Err(error) => error,
+        };
+        match pauses.next() {
+            Some(pause) if error.kind() == ErrorKind::PermissionDenied => thread::sleep(*pause),
+            _ => return Err(error),
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{is_missing, look_patiently, nothing_at};
+    use super::{PAUSES, is_missing, look_again, look_at_listed, look_patiently, nothing_at};
     use std::{
         fs::{self, File},
         io::ErrorKind,
@@ -129,6 +165,30 @@ mod tests {
         let found = look_patiently(&path);
         other.join().unwrap();
         assert!(found.is_ok_and(|found| found.is_file()));
+    }
+
+    /// Windows refuses a look at a file that another program deletes at this moment.
+    #[test]
+    fn a_listed_file_that_goes_while_it_is_looked_at_is_gone_and_not_refused() {
+        let scratch = Scratch::new("goes");
+        let path = scratch.0.join("step1.safetensors");
+        let mut answers = vec![ErrorKind::NotFound, ErrorKind::PermissionDenied];
+        let gone = look_again(&path, &PAUSES, || Err(answers.pop().unwrap().into()));
+        assert!(gone.unwrap().is_none());
+        assert!(answers.is_empty(), "it was looked at twice");
+        assert!(look_at_listed(&path).unwrap().is_none());
+
+        fs::write(&path, b"weights").unwrap();
+        let found = look_at_listed(&path).unwrap().unwrap();
+        assert!(found.is_file());
+        // One that stays refused is there, and that is said after a tenth of a second.
+        let mut looks = 0;
+        let refused = look_again(&path, &PAUSES, || {
+            looks += 1;
+            Err(ErrorKind::PermissionDenied.into())
+        });
+        assert_eq!(refused.unwrap_err().kind(), ErrorKind::PermissionDenied);
+        assert_eq!(looks, PAUSES.len() + 1);
     }
 
     #[test]

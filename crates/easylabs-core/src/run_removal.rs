@@ -44,8 +44,8 @@ use crate::{
 };
 use easylabs_ir::{
     HeldLock, RetryLimits, RunFileKind, StartWeights, TEMPORARY_SUFFIX, WriteError,
-    check_file_identifier, check_identifier, is_link, is_missing, is_temporary_of, nothing_at,
-    printable, rename_folder, resolve_in_project,
+    check_file_identifier, check_identifier, is_link, is_missing, is_temporary_of, look_at_listed,
+    nothing_at, printable, rename_folder, resolve_in_project,
 };
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -639,9 +639,11 @@ pub(crate) fn look_into(folder: &Path, shown: &str) -> Result<Contents, CoreErro
         for entry in entries {
             let entry = entry.map_err(failed)?;
             let (path, name) = (entry.path(), entry.file_name());
-            let found = match fs::symlink_metadata(&path) {
-                Err(error) if nothing_at(&path, &error) => continue,
-                found => found.map_err(|error| CoreError::io("looking at", &path, &error))?,
+            let found = look_at_listed(&path)
+                .map_err(|error| CoreError::io("looking at", &path, &error))?;
+            // Another program may remove files of the run at this moment.
+            let Some(found) = found else {
+                continue;
             };
             let entry = Entry {
                 path,

@@ -1136,10 +1136,10 @@ fn checkpoint_folders(
         for file in files {
             let file = file.map_err(|error| CoreError::io("reading the folder", &inner, &error))?;
             let (file_name, path) = (file.file_name(), file.path());
-            let regular = match path.symlink_metadata() {
-                Ok(found) => found.is_file(),
+            let regular = match easylabs_ir::look_at_listed(&path) {
+                Ok(Some(found)) => found.is_file(),
                 // Somebody frees the space of the run at this moment.
-                Err(error) if easylabs_ir::nothing_at(&path, &error) => continue,
+                Ok(None) => continue,
                 Err(_) => false,
             };
             let Some(step) = file_name.to_str().and_then(named_step).filter(|_| regular) else {
