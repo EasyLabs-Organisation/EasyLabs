@@ -1,0 +1,101 @@
+{
+  "classes": [
+    {
+      "de": "nein",
+      "en": "no"
+    },
+    {
+      "de": "ja",
+      "en": "yes"
+    },
+    {
+      "de": "warten",
+      "en": "wait"
+    }
+  ],
+  "format": "json_lines",
+  "name": "two-contexts",
+  "schema_version": 1,
+  "splits": [
+    {
+      "bytes": 53374,
+      "file": "data/train.jsonl",
+      "name": "train",
+      "sha256": "1888c45bfe33ceb03764bbf4ff81326b65aa3d4a1fa6163cdf012acafac28b15"
+    },
+    {
+      "bytes": 17794,
+      "file": "data/validation.jsonl",
+      "name": "validation",
+      "sha256": "d73491dadd56bd8e8e45931ec4b5f88b7248360955a0817ef0ba7d1282eda9a4"
+    }
+  ],
+  "vocabulary": [
+    "+",
+    "-",
+    "a0",
+    "a1",
+    "a2",
+    "a3",
+    "a4",
+    "a5",
+    "a6",
+    "a7",
+    "a8",
+    "a9",
+    "a10",
+    "a11",
+    "a12",
+    "a13",
+    "a14",
+    "a15",
+    "a16",
+    "a17",
+    "a18",
+    "a19",
+    "a20",
+    "a21",
+    "a22",
+    "a23",
+    "a24",
+    "a25",
+    "a26",
+    "a27",
+    "a28",
+    "a29",
+    "a30",
+    "a31",
+    "b0",
+    "b1",
+    "b2",
+    "b3",
+    "b4",
+    "b5",
+    "b6",
+    "b7",
+    "b8",
+    "b9",
+    "b10",
+    "b11",
+    "b12",
+    "b13",
+    "b14",
+    "b15",
+    "b16",
+    "b17",
+    "b18",
+    "b19",
+    "b20",
+    "b21",
+    "b22",
+    "b23",
+    "b24",
+    "b25",
+    "b26",
+    "b27",
+    "b28",
+    "b29",
+    "b30",
+    "b31"
+  ]
+}

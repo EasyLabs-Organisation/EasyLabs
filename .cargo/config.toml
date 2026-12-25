@@ -1,0 +1,19 @@
+# Build settings.
+[build]
+# At most six compiler processes at a time, which bounds the memory a full build of the
+# workspace needs. Raise it for one build with `cargo build -j <N>`.
+jobs = 6
+
+# On Windows the GNU target links with the toolchain's own LLD and the self-contained
+# runtime, so a build needs no separately installed C compiler, linker or C runtime. It does
+# need a `dlltool.exe` on PATH (see docs/building.md).
+#
+# Do not set RUSTFLAGS for this target: it would replace these flags. Add flags with
+# `--config "target.x86_64-pc-windows-gnu.rustflags=[...]"`, which cargo merges with them.
+[target.x86_64-pc-windows-gnu]
+linker = "rust-lld"
+rustflags = [
+    "-C", "linker-flavor=ld.lld",
+    "-C", "link-self-contained=yes",
+    "-C", "target-feature=+crt-static",
+]

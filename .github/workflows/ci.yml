@@ -1,0 +1,233 @@
+# Checks that somebody starts by hand: nothing here runs by itself. The repository root is the
+# workspace root (this file lives at .github/workflows/ci.yml). No secrets are used and nothing
+# is written to the repository.
+#
+# Format, lint, publish check and all tests, on Linux, on Windows, on macOS or on all three, whole or
+# in part:
+# Actions > ci > Run workflow, or
+#   gh workflow run ci.yml -f what=windows -f part=core
+#   gh workflow run ci.yml -f what=linux -f crates="ir data"
+#   gh workflow run ci.yml -f what=macos -f crates="caps core"
+#   gh workflow run ci.yml -f what=linux -f crates=gui -f tests="design_* *_pictures"
+#   gh workflow run ci.yml -f what=linux -f part=machine
+# The last one computes runs over a real SSH connection, always on Linux.
+# With `-f quiet=true` a failed job does not turn the whole run red, and GitHub sends no mail
+# about it. While a repository is private, its minutes are counted (those of Windows twice, those of
+# macOS ten times).
+# `gh run view <run> --log-failed` shows what failed, without the output of what passed.
+name: ci
+run-name: ci, ${{ inputs.what }} ${{ inputs.crates || inputs.part }}${{ inputs.tests && format(' {0}', inputs.tests) }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: On which system
+        type: choice
+        default: linux
+        options:
+          - linux
+          - windows
+          - macos
+          - everything
+      part:
+        description: All of it, only the lint, the tests of one group of crates, or runs on a machine over SSH
+        type: choice
+        default: all
+        options:
+          - all
+          - lint
+          - core
+          - engine
+          - runs
+          - window
+          - machine
+      crates:
+        description: Instead, only the tests of these crates, for example "ir data"
+        type: string
+        default: ""
+      tests:
+        description: Of these, only the test programs with such a name, for example "design_* *_pictures"
+        type: string
+        default: ""
+      quiet:
+        description: Leave the run green when something fails, so that GitHub sends no mail
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# The same check, started again, ends the one before it.
+concurrency:
+  group: ci-${{ github.ref }}-${{ inputs.what }}-${{ inputs.part }}-${{ inputs.crates }}-${{ inputs.tests }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: pwsh
+
+env:
+  CARGO_TERM_COLOR: never
+  # All test programs together need about 90 GB with line tables and 30 GB without; a computer
+  # of GitHub has 14 GB. Panics name file and line all the same.
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_DEV_STRIP: symbols
+  CARGO_INCREMENTAL: "0"
+  # The compiled dependencies, kept from one run to the next. Only the main branch writes them.
+  DEPENDENCIES: |
+    target/debug/deps
+    target/debug/build
+    target/debug/.fingerprint
+
+jobs:
+  lint:
+    name: lint on ${{ matrix.system }}
+    if: ${{ !inputs.crates && (inputs.part == 'lint' || inputs.part == 'all' && !inputs.tests) }}
+    continue-on-error: ${{ inputs.quiet }}
+    runs-on: ${{ matrix.system == 'windows' && 'windows-2025' || matrix.system == 'macos' && 'macos-15' || 'ubuntu-24.04' }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # All three systems when everything is asked for.
+        system: ${{ fromJSON(inputs.what == 'everything' && '["linux", "windows", "macos"]' || format('["{0}"]', inputs.what)) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare the computer
+        id: prepare
+        run: ./.github/scripts/prepare.ps1 -Components rustfmt, clippy
+      - name: Look for the compiled dependencies
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.DEPENDENCIES }}
+          key: ${{ matrix.system }}-lint-${{ env.DEPENDENCIES_KEY }}
+          restore-keys: ${{ matrix.system }}-lint-${{ env.DEPENDENCIES_KEY }}
+      # On Windows `cargo fmt --all` hands rustfmt a command line longer than Windows allows
+      # (os error 206); formatting does not depend on the system.
+      - name: Format
+        if: matrix.system == 'linux'
+        run: cargo fmt --all --check
+      # Personal traces, language, hidden characters, files, secrets and dependency licences
+      # of the tracked files; see tools/publish-check/README.md.
+      - name: Publish check
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' && matrix.system == 'linux' }}
+        run: cargo run --locked --offline -p easylabs-publish-check -- --git
+      - name: Lint
+        id: lint
+        if: ${{ !cancelled() && steps.prepare.outcome == 'success' }}
+        run: cargo clippy --locked --offline --workspace --all-targets --keep-going -- -D warnings
+      - name: Leave only the compiled dependencies
+        id: leave
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.prepare.outcome == 'success' && steps.cache.outputs.cache-hit != 'true' }}
+        run: ./.github/scripts/test-in-parts.ps1 -KeepDependencies
+      # What is kept under a name never changes. After an error some may be missing, so that
+      # run keeps them under a name of its own, which a later run finds as well.
+      - name: Keep the compiled dependencies
+        if: ${{ !cancelled() && steps.leave.outcome == 'success' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.DEPENDENCIES }}
+          key: ${{ matrix.system }}-lint-${{ env.DEPENDENCIES_KEY }}${{ steps.lint.outcome != 'success' && format('-{0}', github.run_id) || '' }}
+
+  tests:
+    name: tests of ${{ matrix.group }} on ${{ matrix.system }}
+    if: ${{ inputs.crates || inputs.part != 'lint' && inputs.part != 'machine' }}
+    continue-on-error: ${{ inputs.quiet }}
+    runs-on: ${{ matrix.system == 'windows' && 'windows-2025' || matrix.system == 'macos' && 'macos-15' || 'ubuntu-24.04' }}
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ${{ fromJSON(inputs.what == 'everything' && '["linux", "windows", "macos"]' || format('["{0}"]', inputs.what)) }}
+        # Which crates belong to a group: .github/scripts/test-in-parts.ps1
+        group: ${{ fromJSON(inputs.crates && '["the chosen crates"]' || inputs.part && inputs.part != 'all' && format('["{0}"]', inputs.part) || '["core", "engine", "runs", "window"]') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare the computer
+        id: prepare
+        run: ./.github/scripts/prepare.ps1 ${{ (matrix.group == 'window' || contains(inputs.crates, 'gui') || contains(inputs.crates, 'graph-view')) && '-Drawing' || '' }}
+      - name: Look for the compiled dependencies
+        id: cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.DEPENDENCIES }}
+          key: ${{ matrix.system }}-${{ matrix.group }}-${{ env.DEPENDENCIES_KEY }}
+          restore-keys: ${{ matrix.system }}-${{ matrix.group }}-${{ env.DEPENDENCIES_KEY }}
+      # A failure here shows at the end of the job, collected and without what passed.
+      - name: Build and run the tests in parts
+        id: tests
+        continue-on-error: true
+        env:
+          GROUP: ${{ matrix.group }}
+          CRATES: ${{ inputs.crates }}
+          TESTS: ${{ inputs.tests }}
+        run: ./.github/scripts/test-in-parts.ps1 -Group $env:GROUP -Crates "$env:CRATES" -Tests "$env:TESTS" -Minutes 120 ${{ !inputs.crates && matrix.group != inputs.part && '-AllGroups' || '' }}
+      - name: Leave only the compiled dependencies
+        id: leave
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.prepare.outcome == 'success' && steps.cache.outputs.cache-hit != 'true' }}
+        run: ./.github/scripts/test-in-parts.ps1 -KeepDependencies
+      - name: Keep the compiled dependencies
+        if: ${{ !cancelled() && steps.leave.outcome == 'success' && !inputs.crates && !inputs.tests }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.DEPENDENCIES }}
+          key: ${{ matrix.system }}-${{ matrix.group }}-${{ env.DEPENDENCIES_KEY }}${{ steps.tests.outputs.built != 'true' && format('-{0}', github.run_id) || '' }}
+      - name: Keep output and pictures of what failed
+        if: ${{ !cancelled() && steps.tests.outcome == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: failed, ${{ matrix.group }} on ${{ matrix.system }}
+          path: target/ci-output
+          retention-days: 5
+          if-no-files-found: ignore
+      - name: What failed
+        if: ${{ !cancelled() && steps.tests.outcome == 'failure' }}
+        run: |
+          Get-Content target/ci-output/failed.txt
+          exit 1
+
+  # The machine is this computer of GitHub once more, reached through an SSH server of its own.
+  machine:
+    name: runs on a machine over SSH
+    if: ${{ !inputs.crates && (inputs.part == 'machine' || inputs.part == 'all' && (inputs.what == 'linux' || inputs.what == 'everything') && !inputs.tests) }}
+    continue-on-error: ${{ inputs.quiet }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # With the software renderer: a run for a graphics card must not take it for one.
+      - name: Prepare the computer
+        run: ./.github/scripts/prepare.ps1 -Drawing
+      # The same crates are built as for the group runs.
+      - name: Look for the compiled dependencies
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.DEPENDENCIES }}
+          key: linux-runs-${{ env.DEPENDENCIES_KEY }}
+          restore-keys: linux-runs-${{ env.DEPENDENCIES_KEY }}
+      # A failure here shows at the end of the job, collected and without what passed.
+      - name: Start an SSH server, build and run the tests
+        id: tests
+        continue-on-error: true
+        run: ./.github/scripts/test-on-machine.ps1 -Minutes 50
+      - name: Keep the output of what failed
+        if: ${{ !cancelled() && steps.tests.outcome == 'failure' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: failed, runs on a machine
+          path: target/ci-output
+          retention-days: 5
+          if-no-files-found: ignore
+      - name: What failed
+        if: ${{ !cancelled() && steps.tests.outcome == 'failure' }}
+        run: |
+          Get-Content target/ci-output/failed.txt
+          exit 1

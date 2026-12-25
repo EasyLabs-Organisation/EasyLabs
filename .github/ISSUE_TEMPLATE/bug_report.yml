@@ -1,0 +1,49 @@
+name: Something does not work
+description: EasyLabs showed an error, stopped, or did something you did not expect.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. You can write in English or in German.
+
+        Everybody can read what you send here. Please leave out passwords and keys, texts you do not want to publish, and folder names that show your name.
+
+        Is it a security problem? Then please do not describe it here, but report it [in private](https://github.com/EasyLabs-Organisation/EasyLabs/security/policy).
+  - type: textarea
+    id: what-you-did
+    attributes:
+      label: What did you do?
+      description: The steps in the window, or the command you typed.
+      placeholder: |
+        1. I made a project from "Small text model".
+        2. I pressed "Start training".
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened, and what did you expect?
+      description: If there was a message, open "Technical details" in it, press "Copy for a report" and paste it here. On the command line, copy the message with its code, such as `EL-CORE-001`.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of EasyLabs
+      description: The window "About EasyLabs" shows it, and so does `easylabs --version`. If you built EasyLabs yourself, please name the commit as well.
+      placeholder: 0.1.0-alpha.1
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Version of Windows, or your other system
+      placeholder: Windows 11
+    validations:
+      required: true
+  - type: input
+    id: graphics-card
+    attributes:
+      label: Graphics card
+      description: Only if it was about a training. Write "processor" if the training ran without one.

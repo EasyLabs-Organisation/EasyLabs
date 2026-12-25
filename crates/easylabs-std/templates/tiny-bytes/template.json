@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "id": "tiny-bytes",
+  "level": "beginner",
+  "title": {
+    "en": "Small text model",
+    "de": "Kleines Textmodell"
+  },
+  "summary": {
+    "en": "Learns from a short English text which letter follows which, and works with any text of your own.",
+    "de": "Lernt an einem kurzen englischen Text, welcher Buchstabe auf welchen folgt, und arbeitet mit jedem eigenen Text."
+  },
+  "description": {
+    "en": "A small network reads a short English text byte by byte and learns which byte follows which. It trains in seconds on the processor, so you see the loss fall right away. It works with any text of your own: every text is a row of bytes, and the model knows all 256 values a byte can have, while most other templates only know the tokens of their own examples.",
+    "de": "Ein kleines Netz liest einen kurzen englischen Text Byte für Byte und lernt, welches Byte auf welches folgt. Es trainiert in Sekunden auf dem Prozessor, so siehst du gleich, wie der Verlust sinkt. Es arbeitet mit jedem eigenen Text: Jeder Text ist eine Reihe von Bytes, und das Modell kennt alle 256 Werte, die ein Byte haben kann; die meisten anderen Vorlagen kennen nur die Tokens ihrer eigenen Beispiele."
+  },
+  "learn": [
+    {
+      "en": "How a model reads plain text without a vocabulary made for it: every byte is a token. A letter such as \"a\" is one byte; letters such as \"ä\" take two.",
+      "de": "Wie ein Modell einfachen Text ohne eigens gebautes Vokabular liest: Jedes Byte ist ein Token. Ein Buchstabe wie „a“ ist ein Byte, Buchstaben wie „ä“ brauchen zwei."
+    },
+    {
+      "en": "Where a loss starts: guessing all 256 bytes with the same chance gives a loss of ln 256, about 5.55. A value below that means the model guesses better.",
+      "de": "Wo ein Verlust anfängt: Raten, bei dem alle 256 Bytes dieselbe Chance haben, ergibt einen Verlust von ln 256, etwa 5,55. Ein Wert darunter heißt, dass das Modell besser rät."
+    }
+  ],
+  "next": [
+    {
+      "en": "Raise the steps of the recipe from 30 to 300 and compare the loss on the training text with the loss on the validation text.",
+      "de": "Erhöhe die Schritte des Rezepts von 30 auf 300 und vergleiche den Verlust auf dem Trainingstext mit dem auf dem Validierungstext."
+    },
+    {
+      "en": "Train on a text of your own: in the area Train, click \"Add a text file…\" under \"What the model learns from\". The model stays as it is.",
+      "de": "Trainiere mit einem eigenen Text: Klicke im Bereich Trainieren unter „Womit das Modell lernt“ auf „Textdatei hinzufügen …“. Das Modell bleibt, wie es ist."
+    }
+  ],
+  "data_origin": {
+    "en": "Two short English texts, written for EasyLabs and free of any claim: one of 1,181 bytes for training, one of 706 bytes for validation. No sentence of the second stands in the first.",
+    "de": "Zwei kurze englische Texte, eigens für EasyLabs geschrieben und frei von Rechten Dritter: einer von 1.181 Bytes für das Training, einer von 706 Bytes für die Validierung. Kein Satz des zweiten steht im ersten."
+  },
+  "vocabulary": []
+}

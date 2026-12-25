@@ -1,0 +1,360 @@
+# Justified exceptions for easylabs-publish-check.
+#
+# One entry per line: <rule-id or *> <path pattern> [<text the excerpt must contain>]
+# Every entry needs a comment line with its reason right above it (entries may share one).
+# `**` stands for any number of folders, `*` for any text within one name.
+# Rule ids: local-path personal-name email private-name private-url private-pattern
+# non-english non-english-literal non-english-file-name forbidden-file large-file
+# hidden-character licence-note foreign-copyright asset-notice secret dep-licence
+# dep-notice-missing dep-notice-mismatch dep-notice-stale
+
+# The checker's tests: each rule gets one positive example, made up for the test.
+local-path tools/publish-check/tests/**
+email tools/publish-check/tests/**
+foreign-copyright tools/publish-check/tests/**
+non-english-literal tools/publish-check/tests/**
+
+# The checker's word lists and its description quote what it searches for.
+non-english-literal tools/publish-check/src/patterns.rs
+non-english tools/publish-check/README.md
+# This list quotes the German texts it excuses.
+non-english tools/publish-check/allow.txt
+
+# THIRD-PARTY-NOTICES.md quotes the Oniguruma licence, which names its author's address;
+# the licence asks for the notice to be passed on unchanged.
+email THIRD-PARTY-NOTICES.md
+
+# cfg_block 0.1.1 names its licence only as a file; that file is the Apache License 2.0
+# (read by hand, see section 3.2 of THIRD-PARTY-NOTICES.md).
+dep-licence Cargo.lock cfg_block 0.1.1
+
+# Test data of the import of the earlier application: copies of files and folders as that
+# German application named and filled them. The import must handle exactly these.
+non-english-file-name crates/easylabs-legacy-import/tests/data/**
+non-english-literal crates/easylabs-legacy-import/tests/**
+non-english-literal crates/easylabs-legacy-import/src/names.rs
+non-english-literal crates/easylabs-ir/tests/data/legacy/*.json
+non-english-literal crates/easylabs-ir/tests/import_legacy.rs
+
+# Tests that check the German user texts of the program.
+non-english-literal crates/easylabs-gui/tests/**
+non-english-literal crates/easylabs-gui/src/texts.rs
+non-english-literal crates/easylabs-gui/src/names.rs
+non-english-literal crates/easylabs-gui/src/areas/start/old_project/overview.rs
+non-english-literal crates/easylabs-gui/src/areas/start/old_project/words.rs
+
+# The banner of the German README: the description inside it is for people who read German.
+non-english-literal docs/images/banner-light.de.svg Ein offenes Labor
+non-english-literal docs/images/banner-dark.de.svg Ein offenes Labor
+
+# The README and the first steps in German, for people who read German; each has its English
+# page beside it.
+non-english README.de.md
+non-english docs/first-steps.de.md
+
+# The sentences a project in German learns to write from, and their title; the English ones lie
+# beside them.
+non-english crates/easylabs-std/templates/simple-sentences/data/de/*.txt
+non-english-literal crates/easylabs-std/templates/simple-sentences/data/de/sentences.json "title"
+
+# The text for the person who unpacks the package, in English and German.
+non-english tools/package/README.txt
+non-english tools/package/README-linux.txt
+non-english tools/package/README-macos.txt
+# What macOS says in German when it asks whether EasyLabs may use a folder or the network.
+non-english-literal tools/package/InfoPlist.de.strings
+non-english-literal crates/easylabs-i18n/tests/**
+non-english-literal crates/easylabs-learn/tests/**
+non-english-literal crates/easylabs-std/tests/claims.rs
+non-english-literal crates/easylabs-std/tests/templates.rs
+non-english-literal crates/easylabs-workbench/tests/**
+non-english-literal crates/easylabs-egui-kit/tests/state_view.rs
+non-english-literal crates/easylabs-components/tests/common/mod.rs
+non-english-literal crates/easylabs-components/src/journal_tests.rs
+non-english-literal crates/easylabs-gui/src/areas/compare/report_view.rs
+non-english-literal crates/easylabs-live/tests/own_blocks.rs
+non-english-literal crates/easylabs-update/tests/explanations.rs
+
+# German user texts that the code puts together itself: the headings of the README a new
+# project gets in German, and what a new block of such a project starts as.
+non-english-literal crates/easylabs-std/src/readme.rs Was du
+non-english-literal crates/easylabs-std/src/starting_block.rs
+non-english crates/easylabs-std/src/starting_block/*.de.rhai
+
+# Text handling of German letters: folding umlauts for search, sorting and cutting text,
+# script detection, and tests with umlauts as multi-byte input.
+non-english-literal crates/easylabs-learn/src/text.rs
+non-english-literal crates/easylabs-data/src/scripts.rs
+non-english-literal crates/easylabs-core/src/new_block.rs
+non-english-literal crates/easylabs-core/src/text.rs
+non-english-literal crates/easylabs-core/tests/own_blocks.rs
+non-english-literal crates/easylabs-devices/src/probes/isolated.rs
+non-english-literal crates/easylabs-egui-kit/src/display.rs
+non-english-literal crates/easylabs-gui/src/areas/data/safe_text.rs
+non-english-literal crates/easylabs-gui/src/areas/data/words.rs
+non-english-literal crates/easylabs-gui/src/areas/compare/text.rs
+non-english-literal crates/easylabs-gui/src/areas/library/own_blocks/detail.rs
+non-english-literal crates/easylabs-gui/src/areas/start/text.rs
+non-english-literal crates/easylabs-i18n/src/template.rs
+non-english-literal crates/easylabs-ir/tests/run_files.rs
+non-english-literal crates/easylabs-mcp/src/text.rs
+non-english-literal crates/easylabs-mcp/tests/proposals.rs
+non-english-literal crates/easylabs-remote/src/ssh/byte_lines.rs
+non-english-literal crates/easylabs-remote/src/ssh/quote.rs
+non-english-literal crates/easylabs-remote/tests/ssh_commands.rs
+non-english-literal crates/easylabs-weights/src/names.rs
+non-english-literal crates/easylabs-weights/tests/header.rs
+non-english-literal crates/easylabs-weights/tests/write.rs
+non-english-literal crates/easylabs-workbench/src/palette/fuzzy.rs
+non-english-literal crates/easylabs-workbench/src/text_safety.rs
+non-english-literal crates/easylabs-theme/tests/color.rs
+non-english-literal crates/easylabs-decode/tests/generate.rs
+non-english-literal crates/easylabs-decode/tests/stream.rs
+non-english-literal crates/easylabs-decode/tests/session.rs
+non-english-literal crates/easylabs-formula/tests/syntax.rs
+non-english-literal crates/easylabs-blocks/tests/convert_formulas.rs
+non-english-literal crates/easylabs-tokenizer/src/hf/chat/tests.rs
+non-english-literal crates/easylabs-tokenizer/src/hf/pattern/tests.rs
+non-english-literal crates/easylabs-tokenizer/tests/files.rs
+non-english-literal crates/easylabs-tokenizer/tests/specials.rs
+non-english-literal crates/easylabs-tokenizer/tests/roundtrip.rs
+non-english-literal crates/easylabs-tokenizer/tests/hf_chat.rs
+non-english-literal crates/easylabs-tokenizer/tests/hf_chat_frame.rs
+non-english-literal crates/easylabs-tokenizer/tests/hf_chat_input.rs
+non-english-literal crates/easylabs-tokenizer/tests/hf_encode.rs
+non-english-literal crates/easylabs-tokenizer/tests/hf_unknown_bytes.rs
+non-english-literal crates/easylabs-tokenizer/tests/hf_common/mod.rs Grüße aus Köln
+non-english-literal crates/easylabs-tokenizer/tests/hf_common/mod.rs Zeile eins
+non-english-literal crates/easylabs-tokenizer/tests/hf_common/mod.rs Familie
+non-english-literal crates/easylabs-tokenizer/tests/hf_common/mod.rs <think>denken
+non-english-literal crates/easylabs-tokenizer/tests/hf_common/mod.rs führende und folgende
+non-english-literal crates/easylabs-tokenizer/tests/hf_real.rs Österreich
+non-english-literal crates/easylabs-tokenizer/tests/hf_real.rs ausführlich
+non-english-literal crates/easylabs-tokenizer/tests/hf_real.rs Kaffeehäuser
+
+# Tests that measure the room around drawn text: German capitals with dots are the tallest
+# letters the program shows.
+non-english-literal crates/easylabs-egui-kit/tests/buttons.rs
+non-english-literal crates/easylabs-egui-kit/tests/drawn_rows.rs
+
+# The emoji of a family is four people joined by characters without a width.
+hidden-character crates/easylabs-tokenizer/tests/hf_common/mod.rs Emoji
+hidden-character crates/easylabs-tokenizer/tests/roundtrip.rs "emoji"
+
+# Comments that quote a German user text or name the German letters the code handles.
+non-english crates/easylabs-components/src/catalog/mod.rs
+non-english crates/easylabs-decode/tests/generate.rs
+non-english crates/easylabs-decode/tests/stream.rs
+non-english crates/easylabs-gui/locales/shell.de.toml vom 23.12.
+non-english crates/easylabs-i18n/src/plural.rs
+non-english crates/easylabs-ir/src/file_names.rs
+non-english crates/easylabs-learn/src/lib.rs
+non-english crates/easylabs-learn/src/query.rs
+non-english crates/easylabs-learn/src/text.rs
+non-english crates/easylabs-remote/src/ssh/byte_lines.rs
+non-english crates/easylabs-tokenizer/tests/hf_common/mod.rs umlauts and ß
+non-english crates/easylabs-workbench/tests/palette.rs Ansicht nach links
+
+# The name of the person who published the colour space.
+non-english crates/easylabs-theme/tests/plot_series.rs Björn Ottosson
+
+# The texts of errors of all crates, one file per language: they grow with every error code,
+# and a text stands beside its neighbours, so they are not split.
+large-file crates/easylabs-i18n/locales/de.toml
+large-file crates/easylabs-i18n/locales/en.toml
+
+# Made-up folders of made-up people, in tests of what hides such folders in messages.
+local-path crates/easylabs-core/src/shown_paths.rs Users\Jürgen Ölmann
+local-path crates/easylabs-core/src/shown_paths.rs USERS/JÜRGEN ÖLMANN
+local-path crates/easylabs-core/src/shown_paths.rs Users\som
+local-path crates/easylabs-core/src/shown_paths.rs Users\\som
+local-path crates/easylabs-core/src/worker_process.rs Users\so
+local-path crates/easylabs-core/src/hosted.rs Users/somebody/lab
+local-path crates/easylabs-cli/tests/machines.rs anna/easylabs
+local-path crates/easylabs-devices/src/error.rs Users\Quentin Example
+local-path crates/easylabs-devices/src/error.rs Users\\Quentin Example
+local-path crates/easylabs-devices/src/error.rs users/QUENTIN EXAMPLE
+local-path crates/easylabs-legacy-import/src/places.rs Users\Someone
+local-path crates/easylabs-legacy-import/src/redact.rs Users\Som
+local-path crates/easylabs-legacy-import/src/redact.rs Users\Other
+local-path crates/easylabs-legacy-import/src/redact.rs Users\Jürgen\Übungen
+local-path crates/easylabs-live/src/shown.rs Users\someone
+local-path crates/easylabs-remote/tests/names_everywhere.rs Users\\anna
+local-path crates/easylabs-weights/tests/export.rs Users\\someone
+
+# Addresses of web pages with a made-up user before the host, which the library refuses.
+email crates/easylabs-components/tests/library_addresses.rs <email>/x
+
+# German values beside the English ones: the catalog of the library, and examples of such
+# entries in tests and in a comment.
+non-english-literal crates/easylabs-components/catalog/library.json "de": "
+non-english-literal crates/easylabs-components/tests/data/library-with-models.json "de": "
+non-english-literal crates/easylabs-components/src/install_tests.rs "de": "
+non-english crates/easylabs-components/src/library/format.rs "de": "
+non-english-literal crates/easylabs-components/src/pin_tests.rs "de": "
+non-english-literal crates/easylabs-components/tests/library_support/mod.rs "de": "
+non-english-literal crates/easylabs-core/tests/start.rs "de": "
+non-english-literal crates/easylabs-live/tests/start.rs "de": "
+
+# The README of an exported model, in German for a person who uses EasyLabs in German, and
+# the tests of it.
+non-english-literal crates/easylabs-weights/src/export/description.rs exportiertes Modell\n");
+non-english-literal crates/easylabs-weights/src/export/description.rs jeder Gewichtstensor des Modells
+non-english-literal crates/easylabs-weights/src/export/description.rs die Prüfsumme des Graphen, das Rezept
+non-english-literal crates/easylabs-weights/src/export/description.rs ## Die Ergänzung (LoRA-Adapter)
+non-english-literal crates/easylabs-weights/src/export/description.rs Ordner enthält die
+non-english-literal crates/easylabs-weights/src/export/description.rs nach {} von {}
+non-english-literal crates/easylabs-weights/src/export/description.rs " (der Lauf war fertig)"
+non-english-literal crates/easylabs-weights/src/export/description.rs "## Dateien\n");
+non-english-literal crates/easylabs-weights/src/export/description.rs die Ergänzung für sich, {}
+non-english-literal crates/easylabs-weights/src/export/description.rs Ordner enthält: Name, Form
+non-english-literal crates/easylabs-weights/src/export/description.rs Größe und
+non-english-literal crates/easylabs-weights/src/export/description.rs dieser Text.");
+non-english-literal crates/easylabs-weights/src/export/description.rs "Dieses Modell wurde
+non-english-literal crates/easylabs-weights/src/export/description.rs und für {} seiner
+non-english-literal crates/easylabs-weights/src/export/description.rs Matrizen `A` und `B` vom \
+non-english-literal crates/easylabs-weights/src/export/description.rs Zahlen. Das Modell rechnet mit
+non-english-literal crates/easylabs-weights/src/export/description.rs hier mit alpha =
+non-english-literal crates/easylabs-weights/src/export/description.rs enthält die Summen
+non-english-literal crates/easylabs-weights/src/export/description.rs muss nichts über LoRA
+non-english-literal crates/easylabs-weights/src/export/description.rs `{file}` enthält nur `A`
+non-english-literal crates/easylabs-weights/src/export/description.rs Es gehört auf das
+non-english-literal crates/easylabs-weights/src/export/description.rs Dort würde die Ergänzung
+non-english-literal crates/easylabs-weights/src/export/description.rs das Modell von vorher
+non-english-literal crates/easylabs-weights/src/export/description.rs Die Ergänzung für sich (`A`
+non-english-literal crates/easylabs-weights/src/export/description.rs die ausgewählten Matrizen
+non-english-literal crates/easylabs-weights/src/export/description.rs und die Prüfsumme der
+non-english-literal crates/easylabs-weights/src/export/description.rs verwendet auch bei diesem
+non-english-literal crates/easylabs-weights/src/export/description.rs `[Eingänge,
+non-english-literal crates/easylabs-weights/src/export/description.rs Tensor trägt den Namen
+non-english-literal crates/easylabs-weights/src/export/description.rs Modell ihn hält: Die Matrix
+non-english-literal crates/easylabs-weights/src/export/description.rs EasyLabs können die
+non-english-literal crates/easylabs-weights/src/export/description.rs transformers gibt
+non-english-literal crates/easylabs-weights/src/export/description.rs als `[Ausgänge,
+non-english-literal crates/easylabs-weights/src/export/description.rs zu dem er gehört."
+non-english-literal crates/easylabs-weights/src/export/description.rs teilt sich seine Matrix
+non-english-literal crates/easylabs-weights/src/export/description.rs steht sie nur einmal in der
+non-english-literal crates/easylabs-weights/src/export/description.rs und es gibt kein
+non-english-literal crates/easylabs-weights/src/export/description.rs Prüfsumme hat,
+non-english-literal crates/easylabs-weights/src/export/description.rs den ganzen Ordner."
+non-english-literal crates/easylabs-weights/tests/export.rs diesem Ordner nicht bei"),
+non-english-literal crates/easylabs-weights/tests/export.rs exportiertes Modell\n"));
+non-english-literal crates/easylabs-weights/tests/export.rs zählen"),
+
+# The scripts a person starts from in German: their comments explain the script to that
+# person. The English ones lie beside them.
+non-english crates/easylabs-script/scripts/own_loss.de.rhai quadratische Fehler, bei dem eine
+non-english crates/easylabs-script/scripts/own_loss.de.rhai doppelt zählt.
+non-english crates/easylabs-script/scripts/own_loss.de.rhai Vorhersage) und
+non-english crates/easylabs-script/scripts/own_loss.de.rhai (das Ziel) sind Tensoren
+non-english crates/easylabs-script/scripts/own_loss.de.rhai das Ziel größer als die
+non-english crates/easylabs-script/scripts/own_loss.de.rhai sagt noch einmal, was
+non-english crates/easylabs-script/scripts/own_loss.de.rhai einfach wie möglich
+non-english crates/easylabs-script/scripts/own_loss.de.rhai bei der Prüfung des
+non-english crates/easylabs-script/scripts/own_loss.de.rhai Vorzeichen, eine vergessene
+non-english crates/easylabs-script/scripts/own_loss.de.rhai auf, solange nicht in beiden
+non-english crates/easylabs-script/scripts/own_loss.de.rhai // Hier sind die
+non-english crates/easylabs-script/scripts/own_loss.de.rhai Spalte 2, gezählt ab 0.
+non-english crates/easylabs-script/scripts/own_loss.de.rhai wie `mean` gibt es hier
+non-english crates/easylabs-script/scripts/own_metric.de.rhai // Eine eigene
+non-english crates/easylabs-script/scripts/own_metric.de.rhai auf, wenn es ein Modell
+non-english crates/easylabs-script/scripts/own_metric.de.rhai antwortet für jeden Wert
+non-english crates/easylabs-script/scripts/own_metric.de.rhai // und ihr
+non-english crates/easylabs-script/scripts/own_metric.de.rhai sagt noch einmal, was
+non-english crates/easylabs-script/scripts/own_metric.de.rhai durch Abzählen. EasyLabs
+non-english crates/easylabs-script/scripts/own_schedule.de.rhai beginnt bei der
+non-english crates/easylabs-script/scripts/own_schedule.de.rhai // nach jedem Viertel
+non-english crates/easylabs-script/scripts/own_schedule.de.rhai `step` zählt ab 0,
+non-english crates/easylabs-script/scripts/own_schedule.de.rhai // Länge des ganzen
+non-english crates/easylabs-script/scripts/own_schedule.de.rhai macht aus einer ganzen Zahl
+non-english crates/easylabs-script/scripts/own_schedule.de.rhai wie groß die Rate sein
+non-english crates/easylabs-script/scripts/own_schedule.de.rhai bei der Prüfung des
+non-english crates/easylabs-script/scripts/own_schedule.de.rhai // für viele
+non-english crates/easylabs-script/scripts/own_schedule.de.rhai 4 * step hat noch einmal
+
+# Comments and texts that quote a German word or letter which the code beside them handles.
+# In the two locale files it is the list of technical terms of the German texts.
+non-english crates/easylabs-core/src/tokens.rs // "ä" is C3 A4.
+non-english crates/easylabs-core/src/try_out.rs character: "ä" has two
+non-english crates/easylabs-core/tests/fake_worker/try_out.rs the input: "Hä" has three
+non-english crates/easylabs-i18n/locales/de.toml # Baustein, Lauf, Rezept,
+non-english crates/easylabs-i18n/src/number.rs `keine Zahl`).
+non-english crates/easylabs-learn/tests/numbers.rs /// `Hälfte`. Only
+non-english crates/easylabs-learn/tests/window_words.rs /// Einstellungen", so no
+non-english crates/easylabs-legacy-import/src/redact.rs /// ASCII (`Ü` and `ü` are
+non-english crates/easylabs-workbench/locales/actions.de.toml # Baustein, Lauf, Rezept,
+non-english crates/easylabs-worker/src/preference/tests.rs // The letter ü is two bytes,
+non-english-literal crates/easylabs-i18n/locales/en.toml such as ä counts twice.
+non-english-literal crates/easylabs-std/templates/tiny-bytes/template.json such as \"ä\" take two.
+
+# German letters and words as input of tests: letters of two bytes, names that are not
+# ASCII, and the two tables that stretch a text for the check of its layout.
+non-english-literal crates/easylabs-blocks/src/text.rs 'Z', '0', 'ä', 'ß', '€',
+non-english-literal crates/easylabs-cli/src/try_out.rs chance(0, "ä", 0.005)]),
+non-english-literal crates/easylabs-cli/src/try_out.rs 99.50 %\n  ä      0.50
+non-english-literal crates/easylabs-components/tests/library_addresses.rs "https://hüggingface.co/x
+non-english-literal crates/easylabs-components/tests/library_addresses.rs uggingface.co/ü",
+non-english-literal crates/easylabs-components/tests/library_addresses.rs https://cdn.hf.cö/x",
+non-english-literal crates/easylabs-components/tests/library_catalog.rs "ümlaut.txt",
+non-english-literal crates/easylabs-core/src/graph_files.rs "ä.json", ""] {
+non-english-literal crates/easylabs-core/src/shown_paths.rs Users\Jürgen
+non-english-literal crates/easylabs-core/src/shown_paths.rs USERS/JÜRGEN
+non-english-literal crates/easylabs-core/src/shown_paths.rs D:\Übung\lab
+non-english-literal crates/easylabs-core/src/shown_paths.rs d:\übung\LAB
+non-english-literal crates/easylabs-core/src/shown_paths.rs \ÜBUNG\lab
+non-english-literal crates/easylabs-core/src/tokens.rs "aä",
+non-english-literal crates/easylabs-core/src/tokens.rs ["a", "", "ä", "b"]);
+non-english-literal crates/easylabs-core/src/tokens.rs &[" ", "a", "ä"], 3);
+non-english-literal crates/easylabs-core/src/tokens.rs "ä a",
+non-english-literal crates/easylabs-core/src/tokens.rs known: "' ' a ä".to_owned(),
+non-english-literal crates/easylabs-core/src/tokens.rs ["a", " ", "ä"]);
+non-english-literal crates/easylabs-core/src/tokens.rs "ä a");
+non-english-literal crates/easylabs-core/src/try_out.rs "aäb",
+non-english-literal crates/easylabs-core/src/try_out.rs "äb", 2), None);
+non-english-literal crates/easylabs-core/src/worker_process.rs read_tail("üabc".as_bytes(
+non-english-literal crates/easylabs-core/tests/edges.rs "ä",
+non-english-literal crates/easylabs-core/tests/fake_worker/try_out.rs &order("Hä",
+non-english-literal crates/easylabs-core/tests/fake_worker/try_out.rs ["H", "", "ä", "H", ""]);
+non-english-literal crates/easylabs-data/src/media/names.rs "Katzen und Hunde/Bild
+non-english-literal crates/easylabs-data/tests/text_from_elsewhere.rs = "erste Zeile\n\nzweite
+non-english-literal crates/easylabs-devices/src/error.rs is_invisible('ü') &&
+non-english-literal crates/easylabs-graph-view/tests/space_view.rs "noch keine
+non-english-literal crates/easylabs-graph-view/tests/space_view.rs Sie", "Wählen Sie"] {
+non-english-literal crates/easylabs-gui/src/areas/data/media.rs ("Bäume",
+non-english-literal crates/easylabs-gui/src/areas/train/chart.rs "Noch weniger als eine
+non-english-literal crates/easylabs-gui/src/areas/train/chart.rs "1 Schritt hat
+non-english-literal crates/easylabs-gui/src/areas/library/shown.rs "Größe – fine",
+non-english-literal crates/easylabs-gui/src/windows/about/mod.rs "äöüäöü", 4),
+non-english-literal crates/easylabs-gui/src/windows/agents/foreign.rs "äöüß", 2),
+non-english-literal crates/easylabs-i18n/src/pseudo.rs 'o' => 'ö',
+non-english-literal crates/easylabs-i18n/src/pseudo.rs 'u' => 'ü',
+non-english-literal crates/easylabs-ir/tests/printable.rs "naïve ünïcode",
+non-english-literal crates/easylabs-ir/tests/printable.rs column 7", "ä".repeat(5_000
+non-english-literal crates/easylabs-ir/tests/printable.rs field `ää"),
+non-english-literal crates/easylabs-ir/tests/printable.rs "ä` at line 3
+non-english-literal crates/easylabs-legacy-import/src/redact.rs Users\Jürgen\Übungen")
+non-english-literal crates/easylabs-legacy-import/src/redact.rs USERS\JÜRGEN\ÜBUNGEN\x
+non-english-literal crates/easylabs-legacy-import/src/redact.rs "Änne"
+non-english-literal crates/easylabs-legacy-import/src/redact.rs ÄNNE on werkbank
+non-english-literal crates/easylabs-remote/src/closed.rs "ä",
+non-english-literal crates/easylabs-remote/src/closed.rs ("ä ö", None),
+non-english-literal crates/easylabs-remote/src/closed.rs "ä".repeat(Remot
+non-english-literal crates/easylabs-remote/src/closed.rs c == 'ä'));
+non-english-literal crates/easylabs-remote/src/endpoint.rs "https://exämple.invalid",
+non-english-literal crates/easylabs-remote/src/remote_text.rs "a\u{1b}", "ä", ".", ".."]
+non-english-literal crates/easylabs-remote/src/ssh/target.rs "a.b-c_d", "ä"] {
+non-english-literal crates/easylabs-remote/tests/command_lines.rs "ü",
+non-english-literal crates/easylabs-remote/tests/host_keys.rs "lab.exämple",
+non-english-literal crates/easylabs-tokenizer/tests/second_encoder.rs ('ß', Letter),
+non-english-literal crates/easylabs-tokenizer/tests/second_encoder.rs ('ä', Letter),
+non-english-literal crates/easylabs-tokenizer/tests/second_encoder.rs say: der Bär läßt sich's
+non-english-literal crates/easylabs-tokenizer/tests/second_encoder.rs "Grüße 12\r\n",
+non-english-literal crates/easylabs-update/tests/text.rs clean_line(&"ä".repeat(300),
+non-english-literal crates/easylabs-update/tests/text.rs "ä".repeat(9)));
+non-english-literal crates/easylabs-update/tests/version.rs "1.0.0-ä",
+non-english-literal crates/easylabs-workbench/src/gateway/try_out.rs "ä".to_owned()];
+non-english-literal crates/easylabs-workbench/src/gateway/try_out.rs "aä"), 3, "plain
+non-english-literal crates/easylabs-workbench/src/gateway/try_out.rs }.tokens("aä a"), 4);
+non-english-literal crates/easylabs-workbench/src/gateway/try_out.rs a ä\n"), 2);
+non-english-literal crates/easylabs-worker/src/preference/tests.rs {"prompt":"ü:","chosen":"s
+non-english-literal crates/easylabs-worker/tests/examples.rs let text = "Grüße, 你好 and 👋:

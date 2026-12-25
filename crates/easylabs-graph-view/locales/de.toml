@@ -1,0 +1,43 @@
+# Texts the canvas of the graph editor writes itself, German, with the same keys and
+# placeholders as en.toml.
+
+"graph_view.canvas.hint" = "Pfeiltasten wechseln zwischen Bausteinen, die Eingabetaste öffnet die Anschlüsse eines Bausteins, Strg+F sucht im Graphen, Strg+G gruppiert die Auswahl, Tab verlässt den Graphen"
+"graph_view.join" = ", "
+
+"graph_view.output_node.title" = "Modellausgabe"
+"graph_view.output_node.name" = "Modellausgabe"
+"graph_view.slot.free" = "neu"
+
+"graph_view.port.from_data" = "aus den Daten: {field}"
+
+"graph_view.problem.sign" = "! {count}"
+"graph_view.problem.more.one" = "und {count} weiteres Problem"
+"graph_view.problem.more.other" = "und {count} weitere Probleme"
+"graph_view.problem.open_input" = "{input} ist offen"
+"graph_view.problem.missing_value" = "{name} fehlt"
+
+"graph_view.tag.formula" = "FORMEL"
+"graph_view.tag.script" = "SKRIPT"
+"graph_view.tag.group" = "GRUPPE"
+
+"graph_view.group.collapsed.one" = "{title}, eingeklappt, {count} Baustein"
+"graph_view.group.collapsed.other" = "{title}, eingeklappt, {count} Bausteine"
+"graph_view.group.open_hint" = "Doppelklick oder Eingabetaste öffnet sie; Strg+Pfeil verschiebt sie mit ihren Bausteinen"
+"graph_view.group.several" = "{count} × {block}"
+"graph_view.group.hidden" = "{node} liegt in der eingeklappten Gruppe {title}"
+"graph_view.group.open_first" = "{title} ist eine eingeklappte Gruppe. Öffne sie mit der Eingabetaste, um einen ihrer Bausteine umzubenennen oder anzusehen"
+"graph_view.group.open.one" = "{title}, {count} Baustein"
+"graph_view.group.open.other" = "{title}, {count} Bausteine"
+"graph_view.group.open_details" = "Strg+E klappt sie ein, Strg+Umschalt+G löst sie auf"
+"graph_view.group.default_title" = "Gruppe {number}"
+"graph_view.group.made" = "Gruppiert als {title}"
+"graph_view.group.dissolved" = "Gruppe {title} aufgelöst"
+"graph_view.group.collapsed_now" = "Gruppe {title} eingeklappt"
+"graph_view.group.expanded_now" = "Gruppe {title} aufgeklappt"
+"graph_view.group.none" = "Hier ist keine Gruppe"
+
+"graph_view.minimap.name" = "Übersichtskarte"
+"graph_view.minimap.description" = "Der ganze Graph; der Rahmen zeigt den sichtbaren Teil. Klicken oder Ziehen verschiebt die Ansicht dorthin."
+
+"graph_view.drop.connect" = "Loslassen verbindet"
+"graph_view.drop.replaces" = "Loslassen verbindet; ersetzt {source}"

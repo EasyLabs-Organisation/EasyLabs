@@ -1,0 +1,16 @@
+{
+  "profile": {
+    "gpu_percent_requested": 0,
+    "npu_percent_requested": 0,
+    "vram_mib_requested": 0,
+    "ram_mib_budget": 256,
+    "cpu_logical_budget": 4,
+    "schema": "kb-compute-profile-v1"
+  },
+  "files": [
+    "2c9c07653827edef008206648f429c7bc9bf2214986fba3608a61e4010634868",
+    "8bd22a22d26ffa93a8862e9c2a32a89b8d4d07a2fb2032f3e767c7ecfcccbbeb",
+    "f462e947de4237624c608b6ad88d0695df83cf20dee4642faeecf92da3df7f1f"
+  ],
+  "schema": "kb-text-worker-job-v1"
+}

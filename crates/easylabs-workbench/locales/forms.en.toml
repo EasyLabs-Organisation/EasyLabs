@@ -1,0 +1,62 @@
+# Texts of the forms and run views of the workbench: English.
+#
+# A test of this crate checks them against the texts the code asks for, so that no key is
+# used without a text and no text stays unused. No section name here is used in the text
+# files of `easylabs-i18n`.
+#
+# {name} is a placeholder. Keep every placeholder in a translation, with the same name.
+
+# What a field of a block says about the text typed into it.
+[form.param]
+not_a_number = "“{text}” is not a number. Write it like 0.1 or 1e-3."
+ambiguous = "“{text}” could mean a thousand or one. Write thousands without a point (1000) and decimals with a comma (1,000)."
+not_whole = "“{text}” is not a whole number. Write it without a decimal point, like 64."
+not_a_switch = "Choose yes or no (true or false)."
+too_large = "“{text}” is too large to be used."
+too_long = "The text is {length} bytes long; this project allows at most {maximum}."
+empty_required = "This value is needed; the block has no default for it."
+no_default = "“{name}” has no default value to go back to."
+unknown = "The block has no parameter “{name}”."
+wrong_kind = "The file holds a value of the kind “{found}” here, but the block needs the kind “{expected}”."
+
+# The kinds of values of a parameter, as words in a sentence.
+[form.kind]
+int = "whole number"
+float = "number with a fraction"
+bool = "yes or no"
+text = "text"
+
+# Why a block cannot be copied as a variant.
+[form.variant]
+native = "This block is built into EasyLabs as compiled code. It has no source text to copy yet."
+
+# What the form of a recipe says about a field.
+[form.recipe]
+not_a_count = "“{text}” is not a whole number of 0 or more. Write it without a decimal point or a separator."
+too_large = "“{text}” is too large for this field."
+at_least_one = "At least 1 is needed."
+over_limit = "{value} is more than this project allows ({limit}). The safety profile sets this limit."
+path = "Write a path inside the project folder, with “/”, like graphs/main.json. Technical note: {detail}"
+block_id = "The name of this block is not valid. Technical note: {detail}"
+block_params = "The settings of this block are not valid. Technical note: {detail}"
+invalid = "This value is not valid. Technical note: {detail}"
+
+# One line about a run, for people who cannot see the curve.
+[run_summary]
+no_steps = "No step yet."
+step_total_falling = "Step {step} of {total}, loss {loss}, falling."
+step_total_rising = "Step {step} of {total}, loss {loss}, rising."
+step_total_flat = "Step {step} of {total}, loss {loss}, about the same."
+step_total_single = "Step {step} of {total}, loss {loss}."
+step_falling = "Step {step}, loss {loss}, falling."
+step_rising = "Step {step}, loss {loss}, rising."
+step_flat = "Step {step}, loss {loss}, about the same."
+step_single = "Step {step}, loss {loss}."
+failed = "Stopped with an error at step {step} ({code})."
+cancelled = "Paused at step {step}."
+again = "Running again, at step {step}."
+again_total = "Running again, at step {step} of {total}."
+
+[plural.run_finished]
+one = "Finished after {count} step, last loss {loss}."
+other = "Finished after {count} steps, last loss {loss}."

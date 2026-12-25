@@ -1,0 +1,19 @@
+{
+  "format": "text",
+  "name": "tiny",
+  "schema_version": 1,
+  "splits": [
+    {
+      "bytes": 1181,
+      "file": "data/tiny/train.txt",
+      "name": "train",
+      "sha256": "6eced57d2c09671ddeccf71b3deb1c082731eb1a91b7df1e4674dd0d0411addf"
+    },
+    {
+      "bytes": 706,
+      "file": "data/tiny/validation.txt",
+      "name": "validation",
+      "sha256": "59f6664151fed8cc095be554e316d7b5cf5645ee0339f756401afe837761e123"
+    }
+  ]
+}

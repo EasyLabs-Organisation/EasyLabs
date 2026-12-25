@@ -1,0 +1,6 @@
+/* What macOS says in German when it asks whether EasyLabs may; in English: Info.plist. */
+"NSLocalNetworkUsageDescription" = "EasyLabs verbindet sich nur dann mit einer deiner Maschinen in deinem Netz, wenn du dort rechnen lässt.";
+"NSDesktopFolderUsageDescription" = "EasyLabs öffnet dort die Projekte und Dateien, die du auswählst.";
+"NSDocumentsFolderUsageDescription" = "EasyLabs öffnet dort die Projekte und Dateien, die du auswählst.";
+"NSDownloadsFolderUsageDescription" = "EasyLabs öffnet dort die Projekte und Dateien, die du auswählst.";
+"NSRemovableVolumesUsageDescription" = "EasyLabs öffnet dort die Projekte und Dateien, die du auswählst.";

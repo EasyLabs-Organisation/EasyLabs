@@ -1,0 +1,17 @@
+# How to cite EasyLabs. GitHub shows this under "Cite this repository".
+cff-version: 1.2.0
+message: "If you use EasyLabs in your research, please cite it as below."
+type: software
+title: EasyLabs
+abstract: "An open laboratory for building, training and studying small AI models on your own computer."
+authors:
+  - name: "The EasyLabs authors"
+version: 0.1.0-alpha.1
+license: MIT
+repository-code: "https://github.com/EasyLabs-Organisation/EasyLabs"
+keywords:
+  - machine learning
+  - deep learning
+  - language models
+  - education
+  - reproducible research

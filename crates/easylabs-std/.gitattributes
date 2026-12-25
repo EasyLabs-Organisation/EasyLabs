@@ -1,0 +1,3 @@
+# The sample data is built into the crate and checked byte for byte against the sizes and
+# checksums its manifests give, so git must never change its line endings.
+templates/** -text

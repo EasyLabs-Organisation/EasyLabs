@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "char-lm",
+  "level": "advanced",
+  "title": {
+    "en": "Character language model: two transformer blocks",
+    "de": "Zeichen-Sprachmodell: zwei Transformer-Blöcke"
+  },
+  "summary": {
+    "en": "Learns to continue simple English sentences letter by letter, from about 12,000 letters of made-up sentences.",
+    "de": "Lernt an rund 12.000 Zeichen ausgedachter Sätze, einfache englische Sätze Buchstabe für Buchstabe fortzusetzen."
+  },
+  "description": {
+    "en": "A small language model in the style of the large ones: embedding, learned positions, two transformer blocks with RMS norm, causal attention and feed-forward, and an output head. It reads sentences of a small grammar, 32 letters at a time, and at every position guesses the next letter. Because it can look back, it can learn how the words are spelt and which words follow which, not only pairs of letters. The sentences for checking never occur in the training text, so a falling validation loss shows that the model continues sentences it has never seen. After the 400 steps of the recipe both losses lie far below 2.9, the loss of always naming every letter with its share of the text; the validation loss is lowest at the end and stays a little above the training loss. During training EasyLabs draws only the curve of the training loss; the loss on unseen data you measure after the run, in the area Compare or on the command line.",
+    "de": "Ein kleines Sprachmodell nach Art der großen: Einbettung, gelernte Positionen, zwei Transformer-Blöcke mit RMS-Norm, kausaler Attention und Feed-Forward und ein Ausgabekopf. Es liest Sätze einer kleinen Grammatik, je 32 Zeichen, und rät an jeder Position das nächste Zeichen. Weil es zurückschauen kann, kann es lernen, wie die Wörter geschrieben werden und welche Wörter aufeinander folgen, nicht nur Buchstabenpaare. Die Sätze zum Prüfen kommen im Trainingstext nie vor; ein fallender Validierungsverlust zeigt deshalb, dass das Modell Sätze fortsetzt, die es nie gesehen hat. Nach den 400 Schritten des Rezepts liegen beide Verluste weit unter 2,9, dem Verlust, wenn man jedes Zeichen stets mit seinem Anteil am Text nennt; der Validierungsverlust ist am Ende am niedrigsten und bleibt etwas über dem Trainingsverlust. Während des Trainings zeichnet EasyLabs nur die Kurve des Trainingsverlusts; den Verlust auf ungesehenen Daten misst du nach dem Lauf, im Bereich Vergleichen oder auf der Kommandozeile."
+  },
+  "learn": [
+    {
+      "en": "How transformer blocks are stacked: each block reads the sum that the previous one left on the residual path.",
+      "de": "Wie Transformer-Blöcke gestapelt werden: Jeder Block liest die Summe, die der vorige auf dem Residualpfad hinterlassen hat."
+    },
+    {
+      "en": "Why AdamW with a warm-up and a cosine schedule is the usual recipe for transformers.",
+      "de": "Warum AdamW mit Aufwärmphase und Kosinus-Plan das übliche Rezept für Transformer ist."
+    },
+    {
+      "en": "Why unseen data has to come from the same source without repeating the training examples: only then does its loss show how well the model does on text it does not know, and not how well it remembers.",
+      "de": "Warum ungesehene Daten aus derselben Quelle stammen müssen, ohne die Trainingsbeispiele zu wiederholen: Nur dann zeigt ihr Verlust, wie gut das Modell mit Text zurechtkommt, den es nicht kennt, und nicht, wie gut es sich erinnert."
+    }
+  ],
+  "next": [
+    {
+      "en": "To see what looking back alone is worth, remove both \"Attention\" blocks. Each time, connect the \"RMS norm\" before it to the \"Add\" after it, at the input \"b\" that is free now. Train again with the same recipe and compare the two runs. A comparison with the template \"Tiny network\" changes the text, the window, the optimizer, the number of steps and the size at the same time.",
+      "de": "Um zu sehen, was das Zurückschauen allein wert ist, entferne beide Bausteine „Attention“. Verbinde jedes Mal die „RMS-Norm“ davor mit dem „Addieren“ dahinter, am Eingang „b“, der jetzt frei ist. Trainiere mit demselben Rezept noch einmal und vergleiche die beiden Läufe. Ein Vergleich mit der Vorlage „Kleines Netz“ ändert Text, Fenster, Optimierer, Schrittzahl und Größe zugleich."
+    },
+    {
+      "en": "Remove the second transformer block, the six blocks from the third \"RMS norm\" to the last \"Add\". Then connect the \"Add\" before them to the last \"RMS norm\".",
+      "de": "Entferne den zweiten Transformer-Block, also die sechs Bausteine von der dritten „RMS-Norm“ bis zum letzten „Addieren“. Verbinde dann das „Addieren“ davor mit der letzten „RMS-Norm“."
+    },
+    {
+      "en": "Replace every \"RMS norm\" by a \"Layer norm\" and compare the two runs.",
+      "de": "Ersetze jede „RMS-Norm“ durch eine „Layer-Norm“ und vergleiche die beiden Läufe."
+    },
+    {
+      "en": "Raise the warm-up of the schedule to 100 steps, or drop it to 0, and watch the first steps of the loss curve.",
+      "de": "Erhöhe die Aufwärmphase des Plans auf 100 Schritte oder setze sie auf 0 und beobachte die ersten Schritte der Verlustkurve."
+    }
+  ],
+  "data_origin": {
+    "en": "Sentences made for EasyLabs by a small grammar of 71 words and a few sentence forms (\"the old fox sleeps under the table.\"), drawn with a seeded random number generator; free of any claim. The training text has about 12,000 letters, the validation text about 2,400 letters of further sentences, none of which occurs in the training text. Both are cut into windows of 32 letters, a new window every 16 letters.",
+    "de": "Sätze, eigens für EasyLabs von einer kleinen Grammatik aus 71 englischen Wörtern und wenigen Satzformen gebildet („the old fox sleeps under the table.“), gezogen mit einem Zufallsgenerator mit festem Startwert; frei von Rechten Dritter. Der Trainingstext hat etwa 12.000 Zeichen, der Validierungstext etwa 2.400 Zeichen weiterer Sätze, von denen keiner im Trainingstext vorkommt. Beide sind in Fenster von 32 Zeichen geschnitten, alle 16 Zeichen ein neues Fenster."
+  },
+  "vocabulary": [" ", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", ".", ","]
+}

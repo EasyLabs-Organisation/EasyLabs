@@ -1,0 +1,23 @@
+[package]
+name = "easylabs-mcp"
+description = "A Model Context Protocol server for EasyLabs: agents read and propose, they never execute."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+easylabs-api = { workspace = true }
+easylabs-ir = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+easylabs-ir = { workspace = true, features = ["faults"] }
+
+[target.'cfg(windows)'.dependencies]
+winapi-util = { workspace = true }
+
+[lints]
+workspace = true

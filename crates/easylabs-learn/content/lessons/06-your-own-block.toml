@@ -1,0 +1,238 @@
+# Lesson 6: make a small block, make a variant of it, change the variant, use it, and compare.
+
+schema_version = 1
+id = "your-own-block"
+requires = ["first-model"]
+
+[title]
+en = "Make your own variant of a block"
+de = "Eine eigene Variante eines Bausteins anlegen"
+
+[goal]
+en = "Make a small block of your own, copy it into a variant, change the copy, use it in a run, and see what the change did."
+de = "Einen kleinen eigenen Baustein anlegen, ihn als Variante kopieren, die Kopie ändern, sie in einem Lauf benutzen und sehen, was die Änderung bewirkt hat."
+
+[needs]
+en = "A project with exactly one finished run, for example the one from Lesson 1. The tasks below count the finished runs of the project. If it already has more runs, start a new project from the same template and run its recipe once before you begin. Lesson 5 helps, because you will change a short formula."
+de = "Ein Projekt mit genau einem fertigen Lauf, zum Beispiel das aus Lektion 1. Die Aufgaben unten zählen die fertigen Läufe des Projekts. Hat es schon mehr Läufe, starte ein neues Projekt aus derselben Vorlage und lass sein Rezept einmal laufen, bevor du anfängst. Lektion 5 hilft, denn du änderst eine kurze Formel."
+
+[[outcomes]]
+en = "tell which blocks you can change and which you cannot"
+de = "sagen, welche Bausteine du ändern kannst und welche nicht"
+
+[[outcomes]]
+en = "make a variant of it that is yours to change"
+de = "eine Variante davon anlegen, die du ändern darfst"
+
+[[outcomes]]
+en = "see exactly how your variant differs from the original"
+de = "genau sehen, wie sich deine Variante vom Original unterscheidet"
+
+[[outcomes]]
+en = "use the variant in a run and compare it with a run of the original"
+de = "die Variante in einem Lauf benutzen und mit einem Lauf des Originals vergleichen"
+
+[[outcomes]]
+en = "throw the variant away without harming anything"
+de = "die Variante wegwerfen, ohne etwas zu beschädigen"
+
+[[steps]]
+id = "find"
+kind = "explain"
+place = "design"
+
+[steps.text]
+en = """
+Open the area **Design** and look through the list of blocks. It holds the layers you can put into a graph. As soon as your project has layers of its own, *All*, *Built in*, *Formula* and *Script* stand above it: with them you choose which blocks the list shows. Your own layers then stand in the group *Your blocks*. Learning-rate schedules, losses and optimizers are not in this list, because they do not stand in the graph: you choose them in the area **Train**, in the recipe. The area **Library** shows the blocks of every kind under *Blocks*, each with its state.
+
+The blocks that come with EasyLabs all stand under *Built in*: they are written in compiled Rust. You can use them, but they bring no source text that you could change. A block whose source is a formula is different: the formula is a small file in your project that you can read, copy and change. So in this lesson you first make such a block of your own, and then a variant of it."""
+de = """
+Öffne den Bereich **Entwerfen** und sieh dir die Liste der Bausteine an. Sie enthält die Schichten, die du in einen Graphen einfügen kannst. Sobald dein Projekt eigene Schichten hat, stehen darüber *Alle*, *Eingebaut*, *Formel* und *Skript*: Damit wählst du, welche Bausteine die Liste zeigt. Deine eigenen Schichten stehen dann in der Gruppe *Deine Bausteine*. Lernratenpläne, Verluste und Optimierer stehen nicht in dieser Liste, weil sie nicht im Graphen vorkommen: Du wählst sie im Bereich **Trainieren**, im Rezept. Der Bereich **Bibliothek** zeigt unter *Bausteine* die Bausteine jeder Art, jeden mit seinem Zustand.
+
+Die Bausteine, die mit EasyLabs kommen, stehen alle unter *Eingebaut*: Sie sind in übersetztem Rust geschrieben. Du kannst sie benutzen, aber sie bringen keinen Quelltext mit, den du ändern könntest. Bei einem Baustein, dessen Quelle eine Formel ist, ist das anders: Die Formel ist eine kleine Datei in deinem Projekt, die du lesen, kopieren und ändern kannst. Deshalb legst du in dieser Lektion zuerst einen solchen eigenen Baustein an und dann eine Variante davon."""
+
+[[steps]]
+id = "own-formula"
+kind = "explain"
+place = "library"
+
+[steps.text]
+en = """
+Open the area **Library**, choose *Blocks* and press *New block…*. Call the block `My falling rate`, choose *Learning rate schedule* and press *Create*. EasyLabs makes the block, checks it and shows it at once. Under *State* you read that you can use it.
+
+Look at it under *Source*. Lines that begin with `#` are notes for people, the last line is the formula: `lr * (1 - step / total_steps)`. In a schedule, `lr` is the learning rate of the recipe, `step` counts the steps from 0, and `total_steps` is the length of the run: the rate starts at `lr` and falls in a straight line towards zero.
+
+Then press *Use in training*: the area **Train** opens, and your block stands in the recipe."""
+de = """
+Öffne den Bereich **Bibliothek**, wähle *Bausteine* und drücke *Neuer Baustein …*. Nenne den Baustein `Meine fallende Rate`, wähle *Lernratenplan* und drücke *Anlegen*. EasyLabs legt den Baustein an, prüft ihn und zeigt ihn sofort. Unter *Zustand* liest du, dass du ihn benutzen kannst.
+
+Sieh ihn dir unter *Quelle* an. Zeilen, die mit `#` beginnen, sind Notizen für Menschen, die letzte Zeile ist die Formel: `lr * (1 - step / total_steps)`. In einem Plan ist `lr` die Lernrate des Rezepts, `step` zählt die Schritte ab 0, und `total_steps` ist die Länge des Laufs: Die Rate beginnt bei `lr` und fällt in einer geraden Linie gegen null.
+
+Drücke dann *Im Training benutzen*: Der Bereich **Trainieren** öffnet sich, und dein Baustein steht im Rezept."""
+
+[[steps]]
+id = "baseline"
+kind = "task"
+place = "train"
+
+[steps.text]
+en = """
+In the area **Train**, your block, *My falling rate*, is now selected in the list *Learning rate schedule*. You find the list in the recipe under *More settings* and there under *Advanced: learning rate, loss and more*. The learning rate stays as it was; leave the seed and everything else as they are, too.
+
+Then start a run and let it finish: this run is the baseline of this lesson."""
+de = """
+Im Bereich **Trainieren** ist dein Baustein, *Meine fallende Rate*, jetzt in der Liste *Lernratenplan* gewählt. Du findest die Liste im Rezept unter *Mehr Einstellungen* und dort unter *Erweitert: Lernrate, Verlust und mehr*. Die Lernrate bleibt, wie sie war; lass auch den Startwert (Seed) und alles andere, wie es ist.
+
+Starte dann einen Lauf und lass ihn zu Ende laufen: Dieser Lauf ist die Ausgangsbasis dieser Lektion."""
+
+[steps.condition]
+kind = "runs_finished"
+at_least = 2
+
+[[steps]]
+id = "variant"
+kind = "explain"
+place = "library"
+
+[steps.text]
+en = """
+Make a variant of your block: in the area **Library**, under *Blocks*, choose your block and press *Make a variant*. EasyLabs makes a copy with an id of its own, remembers which block it is a copy of, and shows it at once. The original does not change.
+
+For a layer of your own that stands in your graph, the area **Design** has the same button, in the inspector under *Source*. The blocks that come with EasyLabs do not have it there, because they bring no source text that could be copied."""
+de = """
+Lege eine Variante deines Bausteins an: Wähle im Bereich **Bibliothek** unter *Bausteine* deinen Baustein und drücke *Variante anlegen*. EasyLabs legt eine Kopie mit einer eigenen Kennung an, merkt sich, von welchem Baustein sie stammt, und zeigt sie sofort. Das Original ändert sich nicht.
+
+Für eine eigene Schicht, die in deinem Graphen steht, hat der Bereich **Entwerfen** denselben Knopf, im Inspektor unter *Quelle*. Bei den Bausteinen, die mit EasyLabs kommen, gibt es ihn dort nicht, weil sie keinen Quelltext mitbringen, der sich kopieren ließe."""
+
+[[steps]]
+id = "change"
+kind = "explain"
+place = "library"
+
+[steps.text]
+en = "In the area **Library**, under *Blocks*, choose your variant and press *Open in an editor*. The file with its formula opens. Change one number in the last line: write `lr * (1 - 0.5 * step / total_steps)`, so that the rate falls only to about half of `lr`. Make a small change like this: you want to be able to explain its effect. Save the file and go back to the window: it has read the change and checked the block again. Fix what it reports."
+de = "Wähle im Bereich **Bibliothek** unter *Bausteine* deine Variante und drücke *Im Editor öffnen*. Die Datei mit ihrer Formel öffnet sich. Ändere eine Zahl in der letzten Zeile: Schreibe `lr * (1 - 0.5 * step / total_steps)`, sodass die Rate nur bis etwa auf die Hälfte von `lr` fällt. Mach eine so kleine Änderung: Du willst ihre Wirkung erklären können. Speichere die Datei und geh zurück ins Fenster: Es hat die Änderung gelesen und den Baustein neu geprüft. Behebe, was es meldet."
+
+[[steps]]
+id = "difference"
+kind = "explain"
+place = "library"
+
+[steps.text]
+en = "Compare your variant with the original: choose it in the area **Library** under *Blocks* and look at *Difference to the original*. The line with a minus sign in front is the formula of the original, the line with a plus sign is that of your variant. The two lines should differ only in the place you changed."
+de = "Vergleiche deine Variante mit dem Original: Wähle sie im Bereich **Bibliothek** unter *Bausteine* und sieh dir *Unterschied zum Original* an. Die Zeile mit einem Minuszeichen davor ist die Formel des Originals, die Zeile mit einem Pluszeichen die deiner Variante. Die beiden Zeilen sollten sich nur an der Stelle unterscheiden, die du geändert hast."
+
+[[steps]]
+id = "run"
+kind = "task"
+place = "train"
+
+[steps.text]
+en = "Go back to the area **Train** and choose your variant, *My falling rate (variant)*, in the list *Learning rate schedule* in place of your original block. Change nothing else, and keep the seed. Start a run and let it finish."
+de = "Geh zurück in den Bereich **Trainieren** und wähle in der Liste *Lernratenplan* deine Variante, *Meine fallende Rate (variant)*, anstelle deines ursprünglichen Bausteins. Ändere sonst nichts und behalte den Startwert. Starte einen Lauf und lass ihn zu Ende laufen."
+
+[steps.condition]
+kind = "runs_finished"
+at_least = 3
+
+[[steps]]
+id = "compare"
+kind = "explain"
+place = "compare"
+
+[steps.text]
+en = "Open the area **Compare**. Your newest runs are already ticked in the *Run table*; make sure that these are exactly the baseline run with your original block and the new run with the variant. Look at the list under *What is different?*: it shows the difference in the settings, including which block was used, and notes which block sources were added, removed or changed. Because your variant has an id of its own, the source of your original block has a checksum only for the baseline run and the source of the variant only for the new run: the one was removed, the other added. The list does not show the sources line by line; you saw that difference in the area **Library**. Then look at the curves. Both runs measure their loss in the same way, so the heights of the two curves can be compared directly."
+de = "Öffne den Bereich **Vergleichen**. In der *Lauftabelle* sind deine neuesten Läufe schon angehakt; achte darauf, dass es genau der Basislauf mit deinem ursprünglichen Baustein und der neue Lauf mit der Variante sind. Sieh dir die Liste unter *Was ist anders?* an: Sie zeigt den Unterschied in den Einstellungen, auch welcher Baustein benutzt wurde, und vermerkt, welche Bausteinquellen dazukamen, wegfielen oder sich änderten. Weil deine Variante eine eigene Kennung hat, steht bei der Quelle deines ursprünglichen Bausteins nur für den Basislauf eine Prüfsumme und bei der Quelle der Variante nur für den neuen Lauf: Die eine fiel weg, die andere kam dazu. Die Quellen selbst zeigt die Liste nicht Zeile für Zeile; diesen Unterschied hast du im Bereich **Bibliothek** gesehen. Sieh dir dann die Kurven an. Beide Läufe messen ihren Verlust auf dieselbe Weise, deshalb lassen sich die Höhen der beiden Kurven direkt vergleichen."
+
+[[steps]]
+id = "discard"
+kind = "explain"
+place = "library"
+
+[steps.text]
+en = "When you are done, first choose your original block again in the recipe, in the area **Train**, so that the next run does not ask for a block that is gone. Then discard the variant: choose it in the area **Library** under *Blocks* and press *Discard the variant…*. The window asks once more before it deletes its files. The original is still there and has not changed."
+de = "Wenn du fertig bist, wähle zuerst im Bereich **Trainieren** im Rezept wieder deinen ursprünglichen Baustein, damit der nächste Lauf keinen Baustein verlangt, den es nicht mehr gibt. Verwirf dann die Variante: Wähle sie im Bereich **Bibliothek** unter *Bausteine* und drücke *Variante verwerfen …*. Das Fenster fragt noch einmal nach, bevor es ihre Dateien löscht. Das Original ist weiterhin da und hat sich nicht geändert."
+
+[[steps]]
+id = "what-happened"
+kind = "explain"
+
+[steps.text]
+en = """
+In EasyLabs, the blocks that come with the program and the blocks you make yourself take the same road: both are entries in the same register, both are checked in the same way, and both can be used in a recipe in the same way. They differ in their source. The blocks that come with EasyLabs are compiled Rust; changing one of them needs a Rust crate of your own, which is not part of these lessons. The source of a block written as a formula is a file in your project that you can read, copy and change.
+
+A variant is a copy under an id of its own, so it can never be confused with the original. A variant that EasyLabs makes for you also remembers its original; a file you copy by hand does not. The area **Compare** does not need that: it tells the sources a run used apart by their checksum, and because the variant has an id of its own, a run with the variant shows the source of the original as removed and the source of the variant as added. Because you change only the copy, the original and the runs that used it stay as they are.
+
+The run kept what it used. When your variant was part of a run, a copy of its source went into the folder of that run. So when you discard the variant at the end, the run that used it can still be read and compared, and it still says which source it used. This is the idea behind a run being traceable: you can always say later which graph, which blocks and which data produced a result."""
+de = """
+In EasyLabs gehen die Bausteine, die mit dem Programm kommen, und die Bausteine, die du selbst machst, denselben Weg: Beide sind Einträge im selben Register, beide werden auf dieselbe Weise geprüft, und beide lassen sich auf dieselbe Weise in einem Rezept verwenden. Sie unterscheiden sich in ihrer Quelle. Die Bausteine, die mit EasyLabs kommen, sind übersetztes Rust; einen davon zu ändern braucht ein eigenes Rust-Crate und gehört nicht zu diesen Lektionen. Ist ein Baustein als Formel geschrieben, liegt seine Quelle als Datei in deinem Projekt, und du kannst sie lesen, kopieren und ändern.
+
+Eine Variante ist eine Kopie unter einer eigenen Kennung und kann deshalb nie mit dem Original verwechselt werden. Eine Variante, die EasyLabs für dich anlegt, merkt sich außerdem ihr Original; eine Datei, die du von Hand kopierst, tut das nicht. Der Bereich **Vergleichen** braucht das nicht: Er unterscheidet die Quellen, die ein Lauf benutzt hat, an ihrer Prüfsumme, und weil die Variante eine eigene Kennung hat, zeigt ein Lauf mit der Variante die Quelle des Originals als weggefallen und die Quelle der Variante als dazugekommen. Weil du nur die Kopie änderst, bleiben das Original und die Läufe, die es benutzt haben, wie sie sind.
+
+Der Lauf hat behalten, was er benutzt hat. War deine Variante Teil eines Laufs, ist eine Kopie ihrer Quelle in den Ordner dieses Laufs gewandert. Wenn du die Variante am Ende verwirfst, lässt sich der Lauf, der sie benutzt hat, trotzdem noch lesen und vergleichen, und er sagt weiterhin, welche Quelle er benutzt hat. Darin liegt der Gedanke, dass ein Lauf nachvollziehbar ist: Du kannst später immer sagen, welcher Graph, welche Bausteine und welche Daten ein Ergebnis erzeugt haben."""
+
+[[steps]]
+id = "words"
+kind = "terms"
+terms = ["block", "variant", "learning-rate-schedule", "run", "acceptance-check", "formula", "script"]
+
+[[steps]]
+id = "check"
+kind = "question"
+correct_answers = 1
+
+[steps.text]
+en = "You discard a variant that a finished run used. What happens to that run?"
+de = "Du verwirfst eine Variante, die ein fertiger Lauf benutzt hat. Was passiert mit diesem Lauf?"
+
+[[steps.answers]]
+correct = true
+
+[steps.answers.text]
+en = "Nothing: the run kept a copy of the source it used, so it can still be read and compared."
+de = "Nichts: Der Lauf hat eine Kopie der benutzten Quelle behalten und lässt sich weiter lesen und vergleichen."
+
+[steps.answers.reason]
+en = "A run keeps copies of the source files of every formula or script block it used (including variants), while built-in native blocks are pinned by the engine version; that is what makes the run traceable."
+de = "Ein Lauf behält Kopien der Quelldateien aller benutzten Formel- und Skript-Bausteine (also auch von Varianten), während eingebaute native Bausteine über die Version des Rechenkerns festgehalten werden; darauf beruht, dass er nachvollziehbar ist."
+
+[[steps.answers]]
+correct = false
+
+[steps.answers.text]
+en = "The run is deleted together with the variant."
+de = "Der Lauf wird zusammen mit der Variante gelöscht."
+
+[steps.answers.reason]
+en = "Discarding a variant does not touch the runs that used it."
+de = "Das Verwerfen einer Variante berührt die Läufe nicht, die sie benutzt haben."
+
+[[steps.answers]]
+correct = false
+
+[steps.answers.text]
+en = "The run now uses the original block instead."
+de = "Der Lauf benutzt jetzt stattdessen den Originalbaustein."
+
+[steps.answers.reason]
+en = "A finished run does not change. It still says which source it used."
+de = "Ein fertiger Lauf ändert sich nicht. Er sagt weiterhin, welche Quelle er benutzt hat."
+
+
+[[steps]]
+id = "try-it-yourself"
+kind = "explain"
+
+[steps.text]
+en = """
+1. Before you compare the two runs, write down what you expect: lower loss, higher loss, or about the same, and why. Check your expectation against the curves.
+2. Make a variant of a *different* block of your own, for example of the loss for text from Lesson 5, and change something there. The area **Compare** gives no verdict for two runs whose losses differ, and a variant of a loss always counts as a different loss, because it has an id of its own, even after the smallest change. So tick the runs yourself and compare their curves. If the change turns one kind of loss into another, for example squares into absolute values, the two runs measure their loss differently: compare the shapes of the curves, not their heights.
+3. Open an older run that used a variant you have since discarded. Find where the run stores the source it used, and read it. (Hint: the window calls a run by its day and time. Point at it in the list *Runs* of the area **Train**: below that name you see the name of its folder. The folder lies in `runs` in the folder of your project.) What does this tell you about how far you can trust a run that is a year old?
+
+**Where next:** Look through the list of blocks in the area **Design**, put one you do not know into a graph and read its explanation in the inspector, and look at the glossary for words you want to understand better."""
+de = """
+1. Schreibe vor dem Vergleich der beiden Läufe auf, was du erwartest: niedrigerer Verlust, höherer Verlust oder etwa derselbe, und warum. Prüfe deine Erwartung an den Kurven.
+2. Lege eine Variante eines *anderen* eigenen Bausteins an, zum Beispiel des Verlusts für Text aus Lektion 5, und ändere dort etwas. Der Bereich **Vergleichen** gibt für zwei Läufe mit verschiedenen Verlusten kein Urteil ab, und eine Variante eines Verlusts zählt immer als anderer Verlust, weil sie eine eigene Kennung hat, auch nach der kleinsten Änderung. Hake die Läufe deshalb selbst an und vergleiche ihre Kurven. Macht die Änderung aus einer Art von Verlust eine andere, etwa aus Quadraten Beträge, messen die beiden Läufe ihren Verlust verschieden: Vergleiche die Formen der Kurven, nicht ihre Höhen.
+3. Öffne einen älteren Lauf, der eine Variante benutzt hat, die du inzwischen verworfen hast. Finde heraus, wo der Lauf die benutzte Quelle aufbewahrt, und lies sie. (Tipp: Das Fenster nennt einen Lauf nach Tag und Uhrzeit. Zeige im Bereich **Trainieren** in der Liste *Läufe* auf ihn: Unter diesem Namen siehst du den Namen seines Ordners. Der Ordner liegt in `runs` im Ordner deines Projekts.) Was sagt dir das darüber, wie weit du einem Lauf trauen kannst, der ein Jahr alt ist?
+
+**Wie es weitergeht:** Sieh dir im Bereich **Entwerfen** die Liste der Bausteine an, füge einen, den du nicht kennst, in einen Graphen ein und lies seine Erklärung im Inspektor; sieh im Glossar nach, welche Wörter du besser verstehen möchtest."""

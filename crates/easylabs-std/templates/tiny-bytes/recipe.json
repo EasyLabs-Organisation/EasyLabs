@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "graph": "graphs/main.json",
+  "data": "data/tiny.json",
+  "loss": { "id": "std.cross_entropy" },
+  "optimizer": { "id": "std.adamw" },
+  "schedule": { "id": "std.constant", "params": { "lr": 0.02 } },
+  "steps": 30,
+  "batch": 8,
+  "seed": 7,
+  "device": "cpu",
+  "checkpoint_every": 10
+}

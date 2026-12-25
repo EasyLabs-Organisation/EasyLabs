@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "name": "moe-experts",
+  "nodes": [
+    { "id": "ids", "block": "std.input_ids", "params": { "vocab": 66, "context": 3 } },
+    {
+      "id": "emb",
+      "block": "std.embedding",
+      "inputs": { "x": { "node": "ids", "port": "out" } },
+      "params": { "vocab": 66, "width": 16 }
+    },
+    {
+      "id": "pos",
+      "block": "std.position",
+      "inputs": { "x": { "node": "emb", "port": "out" } },
+      "params": { "context": 3 }
+    },
+    { "id": "norm1", "block": "std.layernorm", "inputs": { "x": { "node": "pos", "port": "out" } } },
+    {
+      "id": "attn",
+      "block": "std.attention",
+      "inputs": { "x": { "node": "norm1", "port": "out" } },
+      "params": { "heads": 2 }
+    },
+    {
+      "id": "res1",
+      "block": "std.add",
+      "inputs": { "a": { "node": "pos", "port": "out" }, "b": { "node": "attn", "port": "out" } }
+    },
+    { "id": "norm2", "block": "std.layernorm", "inputs": { "x": { "node": "res1", "port": "out" } } },
+    {
+      "id": "router",
+      "block": "std.moe_router",
+      "inputs": { "x": { "node": "norm2", "port": "out" } },
+      "params": { "experts": 4, "top_k": 2 }
+    },
+    {
+      "id": "expert1",
+      "block": "std.ffn",
+      "inputs": { "x": { "node": "norm2", "port": "out" } },
+      "params": { "ratio": 2 }
+    },
+    {
+      "id": "expert2",
+      "block": "std.ffn",
+      "inputs": { "x": { "node": "norm2", "port": "out" } },
+      "params": { "ratio": 2 }
+    },
+    {
+      "id": "expert3",
+      "block": "std.ffn",
+      "inputs": { "x": { "node": "norm2", "port": "out" } },
+      "params": { "ratio": 2 }
+    },
+    {
+      "id": "expert4",
+      "block": "std.ffn",
+      "inputs": { "x": { "node": "norm2", "port": "out" } },
+      "params": { "ratio": 2 }
+    },
+    {
+      "id": "scale1",
+      "block": "std.moe_scale",
+      "inputs": { "x": { "node": "expert1", "port": "out" }, "weights": { "node": "router", "port": "out" } },
+      "params": { "expert": 1 }
+    },
+    {
+      "id": "scale2",
+      "block": "std.moe_scale",
+      "inputs": { "x": { "node": "expert2", "port": "out" }, "weights": { "node": "router", "port": "out" } },
+      "params": { "expert": 2 }
+    },
+    {
+      "id": "scale3",
+      "block": "std.moe_scale",
+      "inputs": { "x": { "node": "expert3", "port": "out" }, "weights": { "node": "router", "port": "out" } },
+      "params": { "expert": 3 }
+    },
+    {
+      "id": "scale4",
+      "block": "std.moe_scale",
+      "inputs": { "x": { "node": "expert4", "port": "out" }, "weights": { "node": "router", "port": "out" } },
+      "params": { "expert": 4 }
+    },
+    {
+      "id": "sum12",
+      "block": "std.add",
+      "inputs": { "a": { "node": "scale1", "port": "out" }, "b": { "node": "scale2", "port": "out" } }
+    },
+    {
+      "id": "sum34",
+      "block": "std.add",
+      "inputs": { "a": { "node": "scale3", "port": "out" }, "b": { "node": "scale4", "port": "out" } }
+    },
+    {
+      "id": "experts",
+      "block": "std.add",
+      "inputs": { "a": { "node": "sum12", "port": "out" }, "b": { "node": "sum34", "port": "out" } }
+    },
+    {
+      "id": "res2",
+      "block": "std.add",
+      "inputs": { "a": { "node": "res1", "port": "out" }, "b": { "node": "experts", "port": "out" } }
+    },
+    { "id": "norm3", "block": "std.layernorm", "inputs": { "x": { "node": "res2", "port": "out" } } },
+    {
+      "id": "out",
+      "block": "std.head",
+      "inputs": { "x": { "node": "norm3", "port": "out" } },
+      "params": { "vocab": 3 }
+    }
+  ],
+  "outputs": [ { "node": "out", "port": "out" } ]
+}

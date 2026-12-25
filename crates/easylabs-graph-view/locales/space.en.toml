@@ -1,0 +1,20 @@
+# Texts of the view of the graph in space, English, with the same keys and placeholders as
+# space.de.toml.
+
+"graph_view.space.name" = "3D view of {graph}"
+"graph_view.space.summary.one" = "{count} block in {layers} layers; turned {yaw}°, tilted {pitch}°, zoom {zoom} %"
+"graph_view.space.summary.other" = "{count} blocks in {layers} layers; turned {yaw}°, tilted {pitch}°, zoom {zoom} %"
+"graph_view.space.hint" = "Arrow keys turn and tilt, + and − zoom, N and P choose the next or previous block, C brings it to the middle, Home resets the view, Tab leaves the view"
+"graph_view.space.legend" = "Boxes stand in the order of the data flow. Height grows with the number of values of the first output (logarithmic); a flat box has no known size yet."
+"graph_view.space.flow" = "data flow"
+"graph_view.space.capped" = "Shows {shown} of {total} blocks. Zoom in or move the view to see the others."
+"graph_view.space.empty" = "The graph has no blocks yet. Add blocks in the 2D view."
+"graph_view.space.nothing_chosen" = "No block chosen. N chooses the first, or click a box."
+"graph_view.space.chosen" = "{title} ({id}), layer {layer} of {layers}, place {lane} of {lanes}"
+"graph_view.space.on_cycle" = "on a cycle of connections"
+"graph_view.space.size_known" = "height from output {output}: {shape}"
+"graph_view.space.size_open" = "axes the data decides are not counted"
+"graph_view.space.size_unknown" = "size unknown until the graph is checked"
+"graph_view.space.size_none" = "size unknown: the check found no shape for this block"
+"graph_view.space.group.one" = "Group {title}, {count} block"
+"graph_view.space.group.other" = "Group {title}, {count} blocks"

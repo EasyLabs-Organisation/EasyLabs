@@ -1,0 +1,10 @@
+# How far a comparison picture of the tests may differ from the stored one. egui_kittest reads
+# this file.
+#
+# The pictures are drawn by the software renderer of the system, and the stored ones came from
+# that of Linux. The one of Windows rounds a colour a little differently here and there: by two
+# or three steps of 255, at the edge of a curve or a letter. Nobody sees that, but the default
+# bound of 0.6 is one step. Linux keeps the default, so a real change is still noticed there
+# down to a single step.
+[windows]
+threshold = 5.0

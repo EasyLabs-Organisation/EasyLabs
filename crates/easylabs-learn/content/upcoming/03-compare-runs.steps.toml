@@ -1,0 +1,84 @@
+# What lesson 3 gains once the window can repeat a recipe with several seeds and evaluate a
+# run: these steps go in front of its step `what-happened`, behind `noise`. They come after
+# the tasks that count runs, because a group adds finished runs of its own.
+#
+# Not part of the program yet, see README.md in this folder. The conditions ask for facts
+# the app cannot tell yet:
+#   ran_a_seed_group  every run of a group of runs with several seeds has finished
+#   evaluated_a_run   a run was evaluated on a part of a dataset
+
+[[outcomes]]
+en = "repeat a recipe with several seeds and measure the runs on unseen text"
+de = "ein Rezept mit mehreren Startwerten wiederholen und die Läufe an ungesehenem Text messen"
+
+[[steps]]
+id = "several-seeds"
+kind = "task"
+place = "train"
+
+[steps.text]
+en = "One pair of runs shows only one example of the noise. Now let EasyLabs repeat the recipe for you. Set the seed back to its original value and leave the learning rate at its original value too. In the recipe, open *More settings*, turn on *Repeat with 3 seeds* under *Several seeds* (in the expert view, set *Number of runs* to 3), then start. EasyLabs makes one run after another. They differ only in the seed, and together they are a *seed group*. Wait until every run of the group has finished."
+de = "Ein einzelnes Laufpaar zeigt nur ein Beispiel für das Rauschen. Lass EasyLabs das Rezept jetzt für dich wiederholen. Stelle den Startwert wieder auf seinen ursprünglichen Wert und lass auch die Lernrate auf ihrem ursprünglichen Wert. Klappe im Rezept *Mehr Einstellungen* auf, schalte unter *Mehrere Startwerte (Seeds)* den Schalter *Mit 3 Startwerten wiederholen* ein (in der Expertenansicht stellst du *Anzahl der Läufe* auf 3) und starte dann. EasyLabs macht einen Lauf nach dem anderen. Sie unterscheiden sich nur im Startwert, und zusammen sind sie eine *Startwert-Gruppe*. Warte, bis jeder Lauf der Gruppe fertig ist."
+
+[steps.condition]
+kind = "ran_a_seed_group"
+
+[[steps]]
+id = "unseen-text"
+kind = "explain"
+place = "data"
+
+[steps.text]
+en = """
+So far you have looked only at the loss on the training text. It does not tell you how the model does on text it does not know. For that you need *unseen data*: text no run has trained on.
+
+Add a text file of your own in the area **Data**, a page or more of plain text: press **Add a text file…** and choose it, or drop it into the window. EasyLabs takes it in as a dataset of its own and puts a small part of it aside, called *For checking*. The large part is called *For learning*. The names say what the parts are for once a run learns from this text: it learns from the large one, and the small one stays unseen. So far none of your runs has trained on any of it, and that is what counts here. (If the text is too short to divide, all of it is for learning, and EasyLabs says so.)"""
+de = """
+Bisher hast du nur den Verlust auf dem Trainingstext angesehen. Er sagt dir nicht, wie das Modell mit Text zurechtkommt, den es nicht kennt. Dafür brauchst du *ungesehene Daten*: Text, auf dem kein Lauf trainiert hat.
+
+Füge im Bereich **Daten** eine eigene Textdatei hinzu, eine Seite oder mehr einfachen Text: Drücke auf **Textdatei hinzufügen …** und wähle sie, oder zieh sie ins Fenster. EasyLabs nimmt sie als eigenen Datensatz auf und legt einen kleinen Teil davon beiseite, er heißt *Zum Prüfen*. Der große Teil heißt *Zum Lernen*. Die Namen sagen, wofür die Teile da sind, sobald ein Lauf aus diesem Text lernt: Er lernt aus dem großen, und der kleine bleibt ungesehen. Bisher hat keiner deiner Läufe auf irgendetwas davon trainiert, und darauf kommt es hier an. (Ist der Text zu kurz zum Teilen, ist alles zum Lernen da, und EasyLabs sagt es dir.)"""
+
+[[steps]]
+id = "evaluate"
+kind = "task"
+place = "compare"
+
+[steps.text]
+en = "Click *More for the runs*, the button with three dots above the table of runs, then *Check on unseen data…*, and choose *Groups with several seeds*. Then choose the seed group you have just made, and as the data the text you added. EasyLabs suggests its part *For checking*; take *For learning* this time. It is larger, so the numbers rest on more text, and none of your runs has learned from it. Evaluating trains nothing and changes no run: EasyLabs only measures the loss of each run on this text."
+de = "Klicke über der Tabelle der Läufe auf *Mehr zu den Läufen*, die Taste mit den drei Punkten, dann auf *Auf ungesehenen Daten prüfen …*, und wähle *Gruppen mit mehreren Startwerten*. Wähle dann die Startwert-Gruppe, die du gerade gemacht hast, und als Daten den Text, den du hinzugefügt hast. EasyLabs schlägt seinen Teil *Zum Prüfen* vor; nimm diesmal *Zum Lernen*. Er ist größer, die Zahlen beruhen also auf mehr Text, und keiner deiner Läufe hat daraus gelernt. Das Auswerten trainiert nichts und ändert keinen Lauf: EasyLabs misst nur den Verlust jedes Laufs auf diesem Text."
+
+[steps.condition]
+kind = "evaluated_a_run"
+
+[[steps]]
+id = "mean-and-range"
+kind = "explain"
+place = "compare"
+
+[steps.text]
+en = """
+Instead of a single number you now see a mean and a range, written as *mean ± x*. The mean is the average loss of the runs. The range says how far you can rely on this mean: judged from how much your runs differ, the mean over all possible seeds lies in it, with 95% confidence.
+
+Three things the range does not say:
+
+- It is not the range in which the next single run will land. A single run can lie outside it.
+- It holds only for this recipe and this text. Another text can give quite different numbers.
+- It is not a mark for the model. A narrow range only means that you know the mean well, not that the mean is good.
+
+With only three runs the range is often wide. More runs usually make it narrower. With fewer than three runs EasyLabs gives no range at all, because so few runs say very little about how much they differ."""
+de = """
+Statt einer einzelnen Zahl siehst du jetzt einen Mittelwert und einen Bereich, geschrieben als *Mittelwert ± x*. Der Mittelwert ist der durchschnittliche Verlust der Läufe. Der Bereich sagt, wie weit du dich auf diesen Mittelwert verlassen kannst: Danach, wie stark sich deine Läufe unterscheiden, liegt der Mittelwert über alle möglichen Startwerte darin, mit 95 % Vertrauen.
+
+Drei Dinge sagt der Bereich nicht:
+
+- Er ist nicht der Bereich, in dem der nächste einzelne Lauf landet. Ein einzelner Lauf kann außerhalb liegen.
+- Er gilt nur für dieses Rezept und diesen Text. Ein anderer Text kann ganz andere Zahlen ergeben.
+- Er ist keine Note für das Modell. Ein enger Bereich heißt nur, dass du den Mittelwert gut kennst, nicht, dass der Mittelwert gut ist.
+
+Mit nur drei Läufen ist der Bereich oft breit. Mehr Läufe machen ihn meist enger. Bei weniger als drei Läufen gibt EasyLabs gar keinen Bereich an, denn so wenige Läufe sagen kaum etwas darüber, wie stark sie sich unterscheiden."""
+
+[[steps]]
+id = "words-for-several-runs"
+kind = "terms"
+terms = ["seed-group", "held-out-data", "validation"]
+

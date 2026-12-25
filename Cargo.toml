@@ -1,0 +1,239 @@
+# EasyLabs - Cargo workspace.
+[workspace]
+resolver = "3"
+members = [
+    "crates/easylabs-api",
+    "crates/easylabs-blocks",
+    "crates/easylabs-caps",
+    "crates/easylabs-cli",
+    "crates/easylabs-compare",
+    "crates/easylabs-components",
+    "crates/easylabs-core",
+    "crates/easylabs-data",
+    "crates/easylabs-decode",
+    "crates/easylabs-devices",
+    "crates/easylabs-egui-kit",
+    "crates/easylabs-engine",
+    "crates/easylabs-formula",
+    "crates/easylabs-graph-model",
+    "crates/easylabs-graph-view",
+    "crates/easylabs-gui",
+    "crates/easylabs-i18n",
+    "crates/easylabs-ir",
+    "crates/easylabs-learn",
+    "crates/easylabs-live",
+    "crates/easylabs-legacy-import",
+    "crates/easylabs-mcp",
+    "crates/easylabs-remote",
+    "crates/easylabs-script",
+    "crates/easylabs-std",
+    "crates/easylabs-theme",
+    "crates/easylabs-tokenizer",
+    "crates/easylabs-update",
+    "crates/easylabs-weights",
+    "crates/easylabs-workbench",
+    "crates/easylabs-worker",
+    "tools/publish-check",
+]
+
+[workspace.package]
+version = "0.1.0-alpha.1"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# Exact "=" pins only.
+[workspace.dependencies]
+easylabs-api = { path = "crates/easylabs-api" }
+easylabs-blocks = { path = "crates/easylabs-blocks" }
+easylabs-caps = { path = "crates/easylabs-caps" }
+easylabs-compare = { path = "crates/easylabs-compare" }
+easylabs-components = { path = "crates/easylabs-components" }
+easylabs-core = { path = "crates/easylabs-core" }
+easylabs-data = { path = "crates/easylabs-data" }
+easylabs-decode = { path = "crates/easylabs-decode" }
+easylabs-devices = { path = "crates/easylabs-devices" }
+easylabs-egui-kit = { path = "crates/easylabs-egui-kit" }
+easylabs-engine = { path = "crates/easylabs-engine" }
+easylabs-formula = { path = "crates/easylabs-formula" }
+easylabs-graph-model = { path = "crates/easylabs-graph-model" }
+easylabs-graph-view = { path = "crates/easylabs-graph-view" }
+easylabs-gui = { path = "crates/easylabs-gui" }
+easylabs-i18n = { path = "crates/easylabs-i18n" }
+easylabs-ir = { path = "crates/easylabs-ir" }
+easylabs-learn = { path = "crates/easylabs-learn" }
+easylabs-live = { path = "crates/easylabs-live" }
+easylabs-legacy-import = { path = "crates/easylabs-legacy-import" }
+easylabs-mcp = { path = "crates/easylabs-mcp" }
+easylabs-remote = { path = "crates/easylabs-remote" }
+easylabs-script = { path = "crates/easylabs-script" }
+easylabs-std = { path = "crates/easylabs-std" }
+easylabs-theme = { path = "crates/easylabs-theme" }
+easylabs-tokenizer = { path = "crates/easylabs-tokenizer" }
+easylabs-update = { path = "crates/easylabs-update" }
+easylabs-weights = { path = "crates/easylabs-weights" }
+easylabs-workbench = { path = "crates/easylabs-workbench" }
+easylabs-worker = { path = "crates/easylabs-worker" }
+base64 = "=0.23.1"
+# burn: `flex` computes on the processor, `wgpu` on a graphics card.
+burn = { version = "=0.22.1", default-features = false, features = ["std", "flex", "wgpu", "autodiff"] }
+# Interface: versions and features that work together (egui 0.37 line).
+# eframe draws with wgpu, the renderer egui_kittest uses for frames without a window. Without
+# `clipboard`, what is copied in the window would stay inside it; without `wayland`, a desktop with
+# Wayland would not know which program the window belongs to, and show no symbol for it.
+eframe = { version = "=0.37.0", default-features = false, features = ["accesskit", "clipboard", "default_fonts", "wayland", "wgpu"] }
+egui = "=0.37.0"
+# Test only: the wgpu renderer of egui that egui_kittest draws snapshots with, and the picture
+# type it returns, named directly so that the pictures of a test program share one adapter and
+# reach the graphics driver one at a time. No features of their own: the build uses the ones
+# egui_kittest and eframe already turn on.
+egui-wgpu = { version = "=0.37.0", default-features = false }
+image = { version = "=0.25.10", default-features = false }
+# Test only: drives an egui interface without a window and draws snapshots with wgpu.
+egui_kittest = { version = "=0.37.0", features = ["eframe", "snapshot", "wgpu"] }
+# egui_plot 0.38.0 is the release built against egui 0.37.
+egui_plot = "=0.38.0"
+egui_tiles = "=0.18.0"
+# The dialogs of Windows, of a Mac and of a Linux desktop for choosing a folder or a file. The crate
+# that uses it on Linux names the features for that.
+rfd = { version = "=0.17.2", default-features = false }
+# gzip for packed files of the library, through the Rust backend that the lock file already
+# holds (it comes in with png and zip).
+flate2 = { version = "=1.1.11", default-features = false, features = ["rust_backend"] }
+getrandom = "=0.4.4"
+keyring-core = "=1.1.0"
+# On Linux only: OpenSSL, through which native-tls goes there as well (easylabs-update).
+openssl = "=0.10.83"
+rhai = "=1.27.0"
+safetensors = "=0.8.0"
+# serde is 1.0.230, not 1.0.229: 1.0.229 was withdrawn from the registry.
+serde = { version = "=1.0.230", features = ["derive"] }
+# `float_roundtrip`: a number read from JSON is the number that was written, to the bit.
+serde_json = { version = "=1.0.154", features = ["float_roundtrip"] }
+sha2 = "=0.10.9"
+thiserror = "=2.0.21"
+toml = "=1.2.0"
+# TLS through the operating system (SChannel on Windows): the default rustls provider needs
+# a C compiler. WebSocket for the kernel channels of a Jupyter server.
+tungstenite = { version = "=0.30.0", default-features = false, features = ["handshake", "native-tls"] }
+# NFC for easylabs-tokenizer: the crate and version the library `tokenizers` 0.23 uses.
+unicode-normalization-alignments = "=0.1.12"
+ureq = { version = "=3.6.0", default-features = false, features = ["native-tls-no-default"] }
+# The number of names of an open file on Windows (GetFileInformationByHandle), without
+# unsafe code in the crates that read project files: easylabs-blocks and easylabs-mcp.
+winapi-util = "=0.1.11"
+windows-native-keyring-store = { version = "=1.1.0", default-features = false }
+# Windows system calls for the one crate that may make them (easylabs-caps); the version
+# other packages of the lock already use.
+windows-sys = "=0.61.2"
+# wgpu: the version burn 0.22.1 builds on (through cubecl-wgpu 0.11.4), so that device
+# detection and the engine see the same graphics interfaces. Only the native interfaces,
+# without the shader languages: detection lists adapters and compiles no shader.
+wgpu = { version = "=30.0.2", default-features = false, features = ["std", "parking_lot", "dx12", "metal", "gles", "vulkan"] }
+zeroize = "=1.9.2"
+
+# `easylabs-caps` is the one crate that does not inherit these lints: it calls the
+# operating system and needs `unsafe` for that. See its Cargo.toml.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+# Debug builds and tests keep only line tables. Full debug information made up about four
+# fifths of every test program (each test program of easylabs-gui grew to 530 MB), and each
+# new test program is read whole before its first start, so a weak computer spent far
+# longer starting the test programs than running the tests. Backtraces and panics still
+# name file and line. For a debugger that shows variables: CARGO_PROFILE_DEV_DEBUG=full.
+[profile.dev]
+debug = "line-tables-only"
+
+# Some crates compute a lot in their tests: the write model of easylabs-ir plays every order
+# of outcomes, a formula is checked with hundreds of seeds, and many tests read all texts of a
+# language. Level 1 makes these tests several times faster and hardly costs build time. The
+# checks of a debug build (overflow, assertions) stay on.
+[profile.dev.package.easylabs-api]
+opt-level = 1
+
+[profile.dev.package.easylabs-blocks]
+opt-level = 1
+
+[profile.dev.package.easylabs-compare]
+opt-level = 1
+
+[profile.dev.package.easylabs-data]
+opt-level = 1
+
+[profile.dev.package.easylabs-devices]
+opt-level = 1
+
+[profile.dev.package.easylabs-formula]
+opt-level = 1
+
+[profile.dev.package.easylabs-i18n]
+opt-level = 1
+
+[profile.dev.package.easylabs-ir]
+opt-level = 1
+
+[profile.dev.package.easylabs-learn]
+opt-level = 1
+
+[profile.dev.package.easylabs-script]
+opt-level = 1
+
+[profile.dev.package.easylabs-tokenizer]
+opt-level = 1
+
+[profile.dev.package.easylabs-weights]
+opt-level = 1
+
+[profile.dev.package.rhai]
+opt-level = 1
+
+# What a step of training computes with on the processor, and the checksums of files. Without
+# optimization a step takes many times as long, and so do the tests that train. Overflow and
+# assertions are checked here as well.
+[profile.dev.package.burn-flex]
+opt-level = 3
+
+[profile.dev.package.gemm]
+opt-level = 3
+
+[profile.dev.package.gemm-common]
+opt-level = 3
+
+[profile.dev.package.gemm-f32]
+opt-level = 3
+
+[profile.dev.package.sha2]
+opt-level = 3
+
+# The way there: every operation of a block is passed on, recorded and derived in these crates.
+# The check of a block does that very often with tiny tensors, and then this way takes longer
+# than the numbers themselves.
+[profile.dev.package.burn-autodiff]
+opt-level = 1
+
+[profile.dev.package.burn-backend]
+opt-level = 1
+
+[profile.dev.package.burn-dispatch]
+opt-level = 1
+
+[profile.dev.package.burn-std]
+opt-level = 1
+
+[profile.dev.package.burn-tensor]
+opt-level = 1
+
+[profile.dev.package.easylabs-engine]
+opt-level = 1
+
+[profile.dev.package.easylabs-std]
+opt-level = 1
+
+# Release builds started through tools/cap/cargo.ps1 have their local paths remapped (see
+# docs/building.md); the profile setting `trim-paths` is not stable in cargo 1.99.
+[profile.release]
+lto = "thin"
+codegen-units = 1
+debug = false
+panic = "unwind"

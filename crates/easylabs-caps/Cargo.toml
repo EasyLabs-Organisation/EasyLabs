@@ -1,0 +1,27 @@
+[package]
+name = "easylabs-caps"
+description = "The calls to the operating system that need `unsafe`: the resource cap of worker processes, names of files changed through an open handle, two folders that exchange their names, checking a signature, keeping the computer awake, the time of the computer, and flushing a file on macOS."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "easylabs-cap"
+path = "src/bin/easylabs-cap/main.rs"
+
+[dependencies]
+thiserror = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Wdk_Storage_FileSystem", "Win32_Foundation", "Win32_Security_Cryptography", "Win32_Storage_FileSystem", "Win32_System_IO", "Win32_System_Time"] }
+
+# This crate does not inherit the workspace lints: it is the one crate that talks to the
+# operating system directly and therefore the one crate that may contain `unsafe`.
+# Every unsafe block has to state why it is sound.
+[lints.rust]
+unsafe_code = "allow"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+undocumented_unsafe_blocks = "deny"

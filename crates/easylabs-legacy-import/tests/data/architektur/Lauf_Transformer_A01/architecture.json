@@ -1,0 +1,45 @@
+{
+  "context": 16,
+  "layers": [
+    {
+      "options": {
+        "width": 48
+      },
+      "type": "embedding"
+    },
+    {
+      "options": {},
+      "type": "position"
+    },
+    {
+      "options": {
+        "heads": 4
+      },
+      "type": "attention"
+    },
+    {
+      "options": {
+        "ratio": 2
+      },
+      "type": "ffn"
+    },
+    {
+      "options": {},
+      "type": "rmsnorm"
+    },
+    {
+      "options": {},
+      "type": "head"
+    }
+  ],
+  "name": "Kleiner Transformer von Grund auf",
+  "schema": "studio-architecture-a01",
+  "training": {
+    "batch": 12,
+    "lr": 0.004,
+    "optimizer": "adamw",
+    "seed": 17,
+    "steps": 50
+  },
+  "vocab": 16
+}

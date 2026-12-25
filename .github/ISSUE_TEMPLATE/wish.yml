@@ -1,0 +1,37 @@
+name: A wish or an idea
+description: Something you miss, or something that could be easier.
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for thinking along. You can write in English or in German.
+
+        Everybody can read what you send here. Please leave out passwords and keys, texts you do not want to publish, and folder names that show your name.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What do you want to do?
+      description: Describe what you are working on and where you get stuck. That helps more than a finished design.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would help you?
+      description: Your idea in your own words, if you have one.
+  - type: dropdown
+    id: place
+    attributes:
+      label: Which part is it about?
+      options:
+        - Start, lessons and glossary
+        - Design
+        - Data
+        - Train
+        - Try it
+        - Compare
+        - Library
+        - Command line
+        - Documentation
+        - Something else

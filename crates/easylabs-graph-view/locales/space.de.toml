@@ -1,0 +1,20 @@
+# Texts of the view of the graph in space, German, with the same keys and placeholders as
+# space.en.toml.
+
+"graph_view.space.name" = "3D-Ansicht von {graph}"
+"graph_view.space.summary.one" = "{count} Baustein in {layers} Ebenen; gedreht {yaw}°, gekippt {pitch}°, Zoom {zoom} %"
+"graph_view.space.summary.other" = "{count} Bausteine in {layers} Ebenen; gedreht {yaw}°, gekippt {pitch}°, Zoom {zoom} %"
+"graph_view.space.hint" = "Pfeiltasten drehen und kippen, + und − zoomen, N und P wählen den nächsten oder vorigen Baustein, C holt ihn in die Mitte, Pos1 setzt die Ansicht zurück, Tab verlässt die Ansicht"
+"graph_view.space.legend" = "Die Quader stehen in der Reihenfolge des Datenflusses. Die Höhe wächst mit der Zahl der Werte am ersten Ausgang (logarithmisch); ein flacher Quader hat noch keine bekannte Größe."
+"graph_view.space.flow" = "Datenfluss"
+"graph_view.space.capped" = "Zeigt {shown} von {total} Bausteinen. Zoome hinein oder verschiebe die Ansicht, um die anderen zu sehen."
+"graph_view.space.empty" = "Der Graph hat noch keine Bausteine. Füge Bausteine in der 2D-Ansicht hinzu."
+"graph_view.space.nothing_chosen" = "Kein Baustein gewählt. N wählt den ersten, oder klicke einen Quader an."
+"graph_view.space.chosen" = "{title} ({id}), Ebene {layer} von {layers}, Platz {lane} von {lanes}"
+"graph_view.space.on_cycle" = "in einem Kreis von Verbindungen"
+"graph_view.space.size_known" = "Höhe aus Ausgang {output}: {shape}"
+"graph_view.space.size_open" = "Achsen, die die Daten bestimmen, zählen nicht mit"
+"graph_view.space.size_unknown" = "Größe unbekannt, bis der Graph geprüft ist"
+"graph_view.space.size_none" = "Größe unbekannt: Die Prüfung hat für diesen Baustein keine Form ermittelt"
+"graph_view.space.group.one" = "Gruppe {title}, {count} Baustein"
+"graph_view.space.group.other" = "Gruppe {title}, {count} Bausteine"

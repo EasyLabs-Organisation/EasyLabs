@@ -1,0 +1,252 @@
+# Lesson 4: insert a new block into a model graph, and use tensor shapes to make it fit.
+
+schema_version = 1
+id = "insert-a-node"
+requires = ["first-model"]
+
+[title]
+en = "Insert a block and understand tensor shapes"
+de = "Einen Baustein einfügen und Tensorformen verstehen"
+
+[goal]
+en = "Insert a new block into a model graph, and use tensor shapes to make it fit."
+de = "Einen neuen Baustein in einen Modellgraphen einfügen und mithilfe der Tensorformen dafür sorgen, dass er passt."
+
+[needs]
+en = "A project from the template *Tiny network*, with exactly one finished run of its unchanged recipe: this run is your baseline. This small network has two linear blocks with an activation block between them, and the steps below rely on that. If your project has another graph or already has more runs, make a new one: in the area **Start**, under **New project from a template**, press *Tiny network*, and then **Create**. Run its recipe once in the area **Train** before you begin."
+de = "Ein Projekt aus der Vorlage *Kleines Netz*, mit genau einem fertigen Lauf seines unveränderten Rezepts: Dieser Lauf ist deine Ausgangsbasis. Das kleine Netz hat zwei lineare Bausteine mit einem Aktivierungsbaustein dazwischen, und die Schritte unten bauen darauf auf. Hat dein Projekt einen anderen Graphen oder schon mehr Läufe, lege ein neues an: Drücke im Bereich **Start** unter **Neues Projekt aus einer Vorlage** auf *Kleines Netz* und dann auf **Anlegen**. Lass sein Rezept im Bereich **Trainieren** einmal laufen, bevor du anfängst."
+
+[[outcomes]]
+en = "read the shape of the numbers that travel along a connection"
+de = "die Form der Zahlen ablesen, die entlang einer Verbindung laufen"
+
+[[outcomes]]
+en = "insert a block between two others and wire it up"
+de = "einen Baustein zwischen zwei andere setzen und verdrahten"
+
+[[outcomes]]
+en = "work out which settings of the new block follow from the shapes"
+de = "ausrechnen, welche Einstellungen des neuen Bausteins sich aus den Formen ergeben"
+
+[[outcomes]]
+en = "understand an error message about a shape, and fix it"
+de = "eine Fehlermeldung zu einer Form verstehen und beheben"
+
+[[steps]]
+id = "shapes"
+kind = "explain"
+place = "design"
+
+[steps.text]
+en = "Open the area **Design**. EasyLabs writes on the connections the *shape* of the tensors that flow there, for example `batch × 16 × 32`. Each part is a length: `batch` is the number of examples, which the recipe sets, 16 the number of positions, and the last one, here 32, says how many numbers each position has. With 8 examples this is the shape `[8, 16, 32]`. Messages write shapes in brackets like this, often with the data type in front: `f32[batch, 16, 32]`. If a connection shows no shape, point at it with the mouse, or click a block: under **Details** the inspector says which shapes go in and come out. Follow one path through the graph and write down the shape after each block."
+de = "Öffne den Bereich **Entwerfen**. EasyLabs schreibt an die Verbindungen die *Form* der Tensoren, die dort fließen, zum Beispiel `batch × 16 × 32`. Jeder Teil ist eine Länge: `batch` ist die Zahl der Beispiele, die das Rezept festlegt, 16 die Zahl der Positionen, und die letzte, hier 32, sagt, wie viele Zahlen jede Position hat. Bei 8 Beispielen ist das die Form `[8, 16, 32]`. Meldungen schreiben Formen so in Klammern, oft mit dem Datentyp davor: `f32[batch, 16, 32]`. Zeigt eine Verbindung keine Form, fahre mit der Maus darauf, oder klicke einen Baustein an: Im Inspektor steht unter **Einzelheiten**, welche Formen hineingehen und herauskommen. Folge einem Weg durch den Graphen und schreibe die Form nach jedem Baustein auf."
+
+[[steps]]
+id = "where"
+kind = "explain"
+place = "design"
+
+[steps.text]
+en = "Pick the connection from the first linear block to the activation block behind it. This is where the new block goes. Write down the shape that arrives at the activation block. Its last number is the width you have to keep in mind. In the small network it is larger than 1; that matters later, because the error you will cause on purpose only appears for a width larger than 1."
+de = "Wähle die Verbindung vom ersten linearen Baustein zum Aktivierungsbaustein dahinter. Hier kommt der neue Baustein hin. Schreibe die Form auf, die beim Aktivierungsbaustein ankommt. Ihre letzte Zahl ist die Breite, die du im Auge behalten musst. Im kleinen Netz ist sie größer als 1; das ist später wichtig, denn der Fehler, den du absichtlich auslösen wirst, erscheint nur bei einer Breite größer als 1."
+
+[[steps]]
+id = "insert"
+kind = "task"
+place = "design"
+
+[steps.text]
+en = "Click the first linear block so that it is selected. Then choose *Linear* in the list of blocks. EasyLabs puts a new block of the kind `std.linear` right behind it and wires it: the output of the first linear block goes to the input of the new block, and the output of the new block goes to the activation block, where the old connection led. Follow the new lines and see that this is so. You can change every connection in the inspector, under *Gets data from*. The graph now has three linear blocks."
+de = "Klicke den ersten linearen Baustein an, sodass er ausgewählt ist. Wähle dann in der Liste der Bausteine *Linear*. EasyLabs setzt einen neuen Baustein der Art `std.linear` dahinter und verdrahtet ihn: Der Ausgang des ersten linearen Bausteins geht in den Eingang des neuen Bausteins, und der Ausgang des neuen Bausteins geht zum Aktivierungsbaustein, wohin die alte Verbindung führte. Folge den neuen Linien und sieh nach, ob es so ist. Jede Verbindung kannst du im Inspektor unter *Bekommt Daten von* ändern. Der Graph hat jetzt drei lineare Bausteine."
+
+[steps.condition]
+kind = "graph_has_block"
+block = "std.linear"
+at_least = 3
+
+[[steps]]
+id = "settings"
+kind = "explain"
+place = "design"
+
+[steps.text]
+en = "Click the new block to see its settings. The main one is **Width** (`width`): how many numbers per position the block gives out. (Under *More settings* there is also **Learn an offset** (`bias`); leave it as it is.) You do not tell the block how many numbers arrive, because it reads that from the last number of the incoming shape by itself. If you set the width to the last number of the shape that now arrives at the new block, the numbers leave the block in the width in which they came. Any other number changes the width that the next blocks receive, but only up to the next block that sets its own width: the activation block passes the new width on, and the second linear block reads it by itself and gives out its own width again. That is why the graph still fits together whatever width you choose here."
+de = "Klicke den neuen Baustein an, um seine Einstellungen zu sehen. Die wichtigste ist die **Breite** (`width`): wie viele Zahlen je Position der Baustein ausgibt. (Unter *Weitere Einstellungen* gibt es außerdem **Zusatzwert lernen** (`bias`); lass es, wie es ist.) Wie viele Zahlen ankommen, musst du dem Baustein nicht sagen, denn er liest das selbst aus der letzten Zahl der ankommenden Form ab. Stellst du als Breite die letzte Zahl der Form ein, die jetzt beim neuen Baustein ankommt, verlassen die Zahlen den Baustein in derselben Breite, in der sie gekommen sind. Jede andere Zahl ändert die Breite, die die nächsten Bausteine bekommen, aber nur bis zum nächsten Baustein, der seine eigene Breite festlegt: Der Aktivierungsbaustein gibt die neue Breite weiter, und der zweite lineare Baustein liest sie selbst ab und gibt wieder seine eigene Breite aus. Deshalb passt der Graph hier zusammen, welche Breite du auch wählst."
+
+[[steps]]
+id = "check-graph"
+kind = "task"
+place = "design"
+
+[steps.text]
+en = "Check the graph: above the graph, click the state beside the large button. The graph should pass now."
+de = "Prüfe den Graphen: Klicke über dem Graphen auf die Anzeige neben dem großen Knopf. Der Graph sollte jetzt bestehen."
+
+[steps.condition]
+kind = "graph_check"
+passes = true
+
+[[steps]]
+id = "short-run"
+kind = "task"
+place = "train"
+
+[steps.text]
+en = "Start a run with the unchanged recipe and let it finish. A run reads the graph from its file. If you have not saved your new block yet, the button in the area **Train** is called *Save and start*: it saves the graph first and then starts the run."
+de = "Starte einen Lauf mit dem unveränderten Rezept und lass ihn zu Ende laufen. Ein Lauf liest den Graphen aus seiner Datei. Hast du deinen neuen Baustein noch nicht gespeichert, heißt der Knopf im Bereich **Trainieren** *Speichern und starten*: Er speichert zuerst den Graphen und startet dann den Lauf."
+
+[steps.condition]
+kind = "runs_finished"
+at_least = 2
+
+[[steps]]
+id = "compare-baseline"
+kind = "explain"
+place = "compare"
+
+[steps.text]
+en = "Open the area **Compare**. Your newest runs are already ticked in the *Run table*; make sure that these are exactly your baseline run and the new run. The only difference between the two is the new block. Compare their loss curves."
+de = "Öffne den Bereich **Vergleichen**. In der *Lauftabelle* sind deine neuesten Läufe schon angehakt; achte darauf, dass es genau dein Basislauf und der neue Lauf sind. Der einzige Unterschied zwischen beiden ist der neue Baustein. Vergleiche ihre Verlustkurven."
+
+[[steps]]
+id = "break-it"
+kind = "task"
+place = "design"
+
+[steps.text]
+en = "Now break it on purpose, with a block that needs shapes to fit: `std.add` adds two tensors. Select the new block, then choose *Add* in the list of blocks. EasyLabs puts the block of the kind `std.add` right behind it: the output of the new block goes to the first input of `std.add`, and the output of `std.add` goes to the activation block, where the new block led before. The second input is still open. Connect it to the output of the first linear block, which also goes into the new block: that way `std.add` adds the input of the new block to its output. The window offers a connection for the open input. Take it if it names the first linear block; if not, choose that block under *Gets data from*. Then set the **Width** of the new block to a number that is neither 1 nor the width that arrives (`std.add` stretches a width of 1 to fit the other one). Check the graph again. The large button above the graph is now called **Show the problem**: press it, and it takes you to the block. Read the message there: it names the block where the problem is and says what happened, why, and what to do. Under *Technical details* it carries a code of the form `EL-…-NNN`. Leave the wrong number as it is for now: fixing it is the last task of this lesson."
+de = "Jetzt mach absichtlich einen Fehler, und zwar mit einem Baustein, bei dem Formen zusammenpassen müssen: `std.add` addiert zwei Tensoren. Wähle den neuen Baustein aus und dann in der Liste der Bausteine *Addieren*. EasyLabs setzt den Baustein der Art `std.add` dahinter: Der Ausgang des neuen Bausteins geht in den ersten Eingang von `std.add`, und der Ausgang von `std.add` geht zum Aktivierungsbaustein, wohin vorher der neue Baustein führte. Der zweite Eingang ist noch offen. Verbinde ihn mit dem Ausgang des ersten linearen Bausteins, der auch in den neuen Baustein geht: So addiert `std.add` das, was in den neuen Baustein hineinkommt, zu seinem Ergebnis. Für den offenen Eingang bietet dir das Fenster eine Verbindung an. Nimm sie, wenn sie den ersten linearen Baustein nennt; sonst wähle ihn unter *Bekommt Daten von*. Setze dann die **Breite** des neuen Bausteins auf eine Zahl, die weder 1 noch die ankommende Breite ist (`std.add` dehnt eine Breite von 1 passend zur anderen). Prüfe den Graphen erneut. Der große Knopf über dem Graphen heißt jetzt **Problem zeigen**: Drücke ihn, und er führt dich zum Baustein. Lies dort die Meldung: Sie nennt den Baustein, an dem das Problem liegt, und sagt, was geschah, warum und was zu tun ist. Unter *Technische Einzelheiten* trägt sie einen Code der Form `EL-…-NNN`. Lass die falsche Zahl vorerst stehen: Sie zu beheben ist die letzte Aufgabe dieser Lektion."
+
+[steps.condition]
+kind = "graph_check"
+passes = false
+
+[[steps]]
+id = "activation"
+kind = "task"
+place = "design"
+
+[steps.text]
+en = "Now put a bend between the two linear blocks that follow each other: the first linear block and your new one. Select the first linear block, then choose *GELU* in the list of blocks. EasyLabs puts a block of the kind `std.gelu` right behind it, but this time connects only its input: two blocks read the first linear block, and you decide which of them reads the new one from now on. Here it is both. Select the new linear block and choose the GELU under *Gets data from*. Then select the block `std.add` and choose the GELU there for the second input, too. Now the output of the first linear block goes into `std.gelu`, and the output of `std.gelu` goes to both places where the first linear block led before. Look at the shapes before and after `std.gelu`. What changed?"
+de = "Setze jetzt eine Krümmung zwischen die beiden linearen Bausteine, die aufeinander folgen: den ersten linearen Baustein und deinen neuen. Wähle den ersten linearen Baustein aus und dann in der Liste der Bausteine *GELU*. EasyLabs setzt einen Baustein der Art `std.gelu` dahinter, verbindet diesmal aber nur seinen Eingang: Zwei Bausteine lesen den ersten linearen Baustein, und du entscheidest, welcher davon ab jetzt den neuen liest. Hier sind es beide. Wähle den neuen linearen Baustein aus und unter *Bekommt Daten von* den GELU-Baustein. Wähle dann den Baustein `std.add` aus und dort für den zweiten Eingang ebenfalls den GELU-Baustein. Jetzt geht der Ausgang des ersten linearen Bausteins in `std.gelu`, und der Ausgang von `std.gelu` geht an beide Stellen, zu denen vorher der erste lineare Baustein führte. Sieh dir die Formen vor und nach `std.gelu` an. Was hat sich geändert?"
+
+[steps.condition]
+kind = "graph_has_block"
+block = "std.gelu"
+at_least = 2
+
+[[steps]]
+id = "what-happened"
+kind = "explain"
+
+[steps.text]
+en = """
+Every block makes a promise about the shapes it accepts and the shapes it gives. EasyLabs checks these promises before any number is calculated, by walking through the graph and passing shapes from block to block. That is why an error appears at once, with the name of the block, and why nothing has to run for you to see it.
+
+These are the rules of the blocks you met. They use the short names the settings have in the file: `width` is the **Width** in the window, `vocab` the **Vocabulary size**, and `heads` the number of **Heads**. Each line says what the block needs and what it gives:
+
+- `std.embedding` (settings `vocab` and `width`): needs token numbers, shape `[…]`; gives numbers of shape `[…, width]`: one axis more.
+- `std.linear` (setting `width`): needs decimal numbers with at least one axis, whose last axis has a fixed length; gives the last axis `width`, all other axes unchanged.
+- `std.gelu`: needs decimal numbers; gives the same shape.
+- `std.layernorm`, `std.rmsnorm`: need decimal numbers with at least one axis; give the same shape. They read the width of the last axis by themselves.
+- `std.attention` (setting `heads`): needs decimal numbers with at least two axes, for example `[batch, positions, width]`, and the last axis must divide evenly among the `heads`; gives the same shape.
+- `std.add`: needs two inputs of decimal numbers whose shapes fit together; gives the combined shape. Equal shapes always fit. Some unequal shapes fit too: an axis of length 1 is stretched to the length of the other one, and missing axes at the front are added, for example `[8, 16, 32]` and `[32]`, or `[8, 16, 32]` and `[8, 16, 1]`. Two different widths that are both larger than 1 do not fit, such as `[8, 16, 32]` and `[8, 16, 20]`.
+- `std.head` (setting `vocab`): needs decimal numbers with at least one axis; gives the last axis `vocab`.
+
+When you inserted the linear block, you set only its `width`, the numbers it gives out per position. The width that arrives it read by itself, because its weights are a table with as many rows as numbers arrive and as many columns as `width`. A wrong `width` does not hurt the linear block itself. Without `std.add`, the blocks behind it simply took the new width, up to the second linear block, which sets its own. `std.add` is different: its two inputs have to fit. The error you caused with `std.add` is the graph telling you that two shapes that have to fit do not fit.
+
+The activation block did not change the shape, but it changed what the model can express. Two linear blocks with nothing between them are the same as one: before you added `std.gelu`, the first linear block and your new one could have been replaced by a single linear block. With the bend between them, the pair can express more than one block alone. `std.add` then adds the input of the new block to its output: a residual connection."""
+de = """
+Jeder Baustein gibt ein Versprechen ab, welche Formen er annimmt und welche er liefert. EasyLabs prüft diese Versprechen, bevor irgendeine Zahl berechnet wird, indem es durch den Graphen geht und Formen von Baustein zu Baustein weiterreicht. Deshalb erscheint ein Fehler sofort, mit dem Namen des Bausteins, und deshalb muss nichts laufen, damit du ihn siehst.
+
+Das sind die Regeln der Bausteine, die du kennengelernt hast. Sie benutzen die kurzen Namen, die die Einstellungen in der Datei haben: `width` heißt im Fenster **Breite**, `vocab` heißt **Größe des Vokabulars**, und `heads` ist die Zahl der **Köpfe**. Jede Zeile sagt, was der Baustein braucht und was er liefert:
+
+- `std.embedding` (Einstellungen `vocab` und `width`): braucht Token-Nummern, Form `[…]`; liefert Zahlen der Form `[…, width]`: eine Achse mehr.
+- `std.linear` (Einstellung `width`): braucht Dezimalzahlen mit mindestens einer Achse, deren letzte Achse eine feste Länge hat; liefert die letzte Achse `width`, alle anderen Achsen unverändert.
+- `std.gelu`: braucht Dezimalzahlen; liefert dieselbe Form.
+- `std.layernorm`, `std.rmsnorm`: brauchen Dezimalzahlen mit mindestens einer Achse; liefern dieselbe Form. Die Breite der letzten Achse lesen sie selbst ab.
+- `std.attention` (Einstellung `heads`): braucht Dezimalzahlen mit mindestens zwei Achsen, zum Beispiel `[batch, Positionen, width]`, und die letzte Achse muss sich gleichmäßig auf die `heads` verteilen lassen; liefert dieselbe Form.
+- `std.add`: braucht zwei Eingänge mit Dezimalzahlen, deren Formen zusammenpassen; liefert die zusammengeführte Form. Gleiche Formen passen immer. Manche ungleiche Formen passen auch: Eine Achse der Länge 1 wird auf die Länge der anderen gedehnt, und fehlende Achsen vorn werden ergänzt, zum Beispiel `[8, 16, 32]` und `[32]` oder `[8, 16, 32]` und `[8, 16, 1]`. Zwei verschiedene Breiten, die beide größer als 1 sind, passen nicht, etwa `[8, 16, 32]` und `[8, 16, 20]`.
+- `std.head` (Einstellung `vocab`): braucht Dezimalzahlen mit mindestens einer Achse; liefert die letzte Achse `vocab`.
+
+Als du den linearen Baustein eingefügt hast, hast du nur seine `width` eingestellt, die Zahlen, die er je Position ausgibt. Die ankommende Breite hat er selbst abgelesen, denn seine Gewichte sind eine Tabelle mit so vielen Zeilen, wie Zahlen ankommen, und so vielen Spalten wie `width`. Eine falsche `width` schadet dem linearen Baustein selbst nicht. Ohne `std.add` haben die Bausteine dahinter die neue Breite einfach übernommen, bis zum zweiten linearen Baustein, der seine eigene festlegt. Bei `std.add` ist es anders: Seine beiden Eingänge müssen zusammenpassen. Der Fehler, den du mit `std.add` ausgelöst hast, ist der Graph, der dir sagt, dass zwei Formen, die zusammenpassen müssen, nicht zusammenpassen.
+
+Der Aktivierungsbaustein hat die Form nicht verändert, aber verändert, was das Modell ausdrücken kann. Zwei lineare Bausteine ohne etwas dazwischen sind dasselbe wie einer: Bevor du `std.gelu` eingefügt hast, hätte man den ersten linearen Baustein und deinen neuen durch einen einzigen linearen Baustein ersetzen können. Mit der Krümmung dazwischen kann das Paar mehr ausdrücken als ein Baustein allein. `std.add` addiert dann das, was in den neuen Baustein hineinkommt, zu seinem Ergebnis: eine Residualverbindung."""
+
+
+[[steps]]
+id = "words"
+kind = "terms"
+terms = ["shape", "graph", "linear-layer", "activation-function", "gelu", "residual-connection"]
+
+[[steps]]
+id = "check"
+kind = "question"
+correct_answers = 1
+
+[steps.text]
+en = "The shape `[8, 16, 32]` arrives at a new `std.linear` block whose `width` is set to 20. Which shape comes out?"
+de = "Beim neuen Baustein `std.linear`, dessen `width` auf 20 steht, kommt die Form `[8, 16, 32]` an. Welche Form kommt heraus?"
+
+[[steps.answers]]
+correct = true
+
+[steps.answers.text]
+en = "`[8, 16, 20]`"
+de = "`[8, 16, 20]`"
+
+[steps.answers.reason]
+en = "A linear block gives out `width` numbers per position, so only the last axis changes. The incoming 32 it reads from the connection by itself."
+de = "Ein linearer Baustein gibt `width` Zahlen je Position aus, also ändert sich nur die letzte Achse. Die ankommende 32 liest er selbst von der Verbindung ab."
+
+[[steps.answers]]
+correct = false
+
+[steps.answers.text]
+en = "`[8, 20, 32]`"
+de = "`[8, 20, 32]`"
+
+[steps.answers.reason]
+en = "That would change the number of positions. A linear block works on the last axis and leaves the others alone."
+de = "Das würde die Zahl der Positionen ändern. Ein linearer Baustein arbeitet auf der letzten Achse und lässt die anderen unverändert."
+
+[[steps.answers]]
+correct = false
+
+[steps.answers.text]
+en = "`[20, 16, 32]`"
+de = "`[20, 16, 32]`"
+
+[steps.answers.reason]
+en = "That would change the number of examples in the batch. A linear block works on the last axis."
+de = "Das würde die Zahl der Beispiele im Batch ändern. Ein linearer Baustein arbeitet auf der letzten Achse."
+
+
+[[steps]]
+id = "try-it-yourself"
+kind = "task"
+place = "design"
+
+[steps.text]
+en = """
+With `std.add` you built a **residual connection** around your new linear block, so that the model computes `x + f(x)`. It does not fit yet, because the new block still gives out the wrong width. Now make it work:
+
+1. Set the **Width** of the new linear block to the width that arrives, so that it keeps the width. A width other than 1 that differs from the width that arrives cannot be added to it.
+2. Check the graph. If you still get a shape error, read which two shapes do not fit together, and fix it.
+3. If you like, train a run with the unchanged recipe and compare it with your baseline, the way you learned in Lesson 3.
+4. If you want to go further: put two blocks of the kind `std.ffn` side by side, both reading the output of the same block, and join their outputs with `std.add`. This is how the experts of a *mixture of experts* are wired, but without a router both count fully. Read in the glossary how `std.moe_router` and `std.moe_scale` weigh them.
+
+This task counts as done as soon as the graph passes; points 3 and 4 are up to you."""
+de = """
+Mit `std.add` hast du eine **Residualverbindung** um deinen neuen linearen Baustein gebaut, sodass das Modell `x + f(x)` rechnet. Sie passt noch nicht, weil der neue Baustein noch die falsche Breite ausgibt. Bring sie jetzt zum Laufen:
+
+1. Setze die **Breite** des neuen linearen Bausteins auf die ankommende Breite, damit er sie behält. Eine Breite, die weder 1 noch die ankommende Breite ist, lässt sich nicht zu ihr addieren.
+2. Prüfe den Graphen. Bekommst du noch einen Formfehler, lies, welche zwei Formen nicht zusammenpassen, und behebe ihn.
+3. Wenn du magst, trainiere einen Lauf mit dem unveränderten Rezept und vergleiche ihn mit deinem Basislauf, so wie du es in Lektion 3 gelernt hast.
+4. Wenn du weitergehen willst: Setze zwei Bausteine der Art `std.ffn` nebeneinander, die beide den Ausgang desselben Bausteins lesen, und führe ihre Ausgaben mit `std.add` zusammen. So werden die Experten einer *Expertenmischung* verdrahtet, nur zählen ohne Router beide voll. Lies im Glossar, wie `std.moe_router` und `std.moe_scale` sie gewichten.
+
+Die Aufgabe gilt als erledigt, sobald der Graph besteht; Punkte 3 und 4 bleiben dir überlassen."""
+
+[steps.condition]
+kind = "graph_check"
+passes = true

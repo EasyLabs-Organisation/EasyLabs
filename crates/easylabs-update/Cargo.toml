@@ -1,0 +1,50 @@
+[package]
+name = "easylabs-update"
+description = "Asks the public list of releases whether a newer version of EasyLabs exists, and puts it in the place of this one when the person wants it."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Lets a test end an update before each of its steps, as a power cut would (`crash_points`).
+# Never enabled by another crate; the dev-dependency below turns it on for the tests here.
+crash-points = []
+
+[dependencies]
+# The check of a signature by the operating system, and the free space of a drive.
+easylabs-caps = { workspace = true }
+# The checked addresses and the HTTPS transport of the library: certificates of the system,
+# no redirect followed by the transport, bounded waits and bodies.
+easylabs-components = { workspace = true, features = ["https"] }
+# One way to write files, and the rules for the paths in a package.
+easylabs-ir = { workspace = true }
+# The files of a package are packed with deflate.
+flate2 = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+
+# The check of a signature, through the library the connections go through there, too.
+[target.'cfg(target_os = "linux")'.dependencies]
+openssl = { workspace = true }
+
+[dev-dependencies]
+# The transport through its constructor for tests, which speaks plain HTTP to a server on
+# 127.0.0.1; a build without debug assertions refuses that feature.
+easylabs-components = { workspace = true, features = ["plain-loopback-for-tests"] }
+# The explanations of the error codes, to check that each one reads complete.
+easylabs-i18n = { workspace = true }
+# A file system that refuses a step, and links to folders that are not to be followed.
+easylabs-ir = { workspace = true, features = ["faults"] }
+# This crate with the points at which a test ends an update.
+easylabs-update = { path = ".", features = ["crash-points"] }
+
+# Plays the programs of EasyLabs that replace each other, and therefore brings its own `main`.
+[[test]]
+name = "real_programs"
+harness = false
+
+[lints]
+workspace = true

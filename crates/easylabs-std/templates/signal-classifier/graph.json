@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "name": "signal-classifier",
+  "nodes": [
+    { "id": "ids", "block": "std.input_ids", "params": { "vocab": 8, "context": 16 } },
+    {
+      "id": "emb",
+      "block": "std.embedding",
+      "inputs": { "x": { "node": "ids", "port": "out" } },
+      "params": { "vocab": 8, "width": 16 }
+    },
+    {
+      "id": "pos",
+      "block": "std.position",
+      "inputs": { "x": { "node": "emb", "port": "out" } },
+      "params": { "context": 16 }
+    },
+    { "id": "norm", "block": "std.layernorm", "inputs": { "x": { "node": "pos", "port": "out" } } },
+    {
+      "id": "attn",
+      "block": "std.attention",
+      "inputs": { "x": { "node": "norm", "port": "out" } },
+      "params": { "heads": 2 }
+    },
+    {
+      "id": "res",
+      "block": "std.add",
+      "inputs": { "a": { "node": "pos", "port": "out" }, "b": { "node": "attn", "port": "out" } }
+    },
+    { "id": "final", "block": "std.layernorm", "inputs": { "x": { "node": "res", "port": "out" } } },
+    {
+      "id": "out",
+      "block": "std.head",
+      "inputs": { "x": { "node": "final", "port": "out" } },
+      "params": { "vocab": 2 }
+    }
+  ],
+  "outputs": [ { "node": "out", "port": "out" } ]
+}

@@ -1,0 +1,4 @@
+Every morning the baker opens the shop and puts warm bread in the window. People come in, buy a loaf and talk about the weather. Some days it rains, and some days the sun is out before anyone is awake.
+A river runs past the old mill. In spring the water is high and fast, in summer children wade across it. An old man sits at the bank and counts the boats that go by.
+To check a model, you show it words it has never read. If it still guesses well, it has learned something about the language and not just the lines it was shown. If it does not, more text helps, or a smaller model.
+In the evening the lamps go on along the street. The baker sweeps the floor, turns the key and walks home over the bridge.

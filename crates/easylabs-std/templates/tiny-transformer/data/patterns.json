@@ -1,0 +1,37 @@
+{
+  "format": "json_lines",
+  "name": "patterns",
+  "schema_version": 1,
+  "splits": [
+    {
+      "bytes": 25032,
+      "file": "data/train.jsonl",
+      "name": "train",
+      "sha256": "b3ee56e284edc82989907bf5d0b1c162bc9593423771b44eff0f139a8ffb4892"
+    },
+    {
+      "bytes": 6184,
+      "file": "data/validation.jsonl",
+      "name": "validation",
+      "sha256": "bab11f5a6ca8664f310b377ef38887ddec0b7cb4c57a71467075680c8a57e001"
+    }
+  ],
+  "vocabulary": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i",
+    "j",
+    "k",
+    "l",
+    "m",
+    "n",
+    "o",
+    "p"
+  ]
+}

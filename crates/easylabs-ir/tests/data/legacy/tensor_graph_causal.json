@@ -1,0 +1,17 @@
+{
+  "schema": "easy-labs-tensor-graph-v1",
+  "batch": 1,
+  "context": 32,
+  "vocab": 259,
+  "output": "head",
+  "nodes": [
+    { "id": "ids", "op": "input_ids", "inputs": [], "options": {} },
+    { "id": "emb", "op": "embedding", "inputs": ["ids"], "options": { "width": 16 } },
+    { "id": "positions", "op": "position", "inputs": ["emb"], "options": {} },
+    { "id": "attn", "op": "attention", "inputs": ["positions"], "options": { "heads": 4 } },
+    { "id": "res1", "op": "add", "inputs": ["positions", "attn"], "options": {} },
+    { "id": "ff", "op": "ffn", "inputs": ["res1"], "options": { "ratio": 2 } },
+    { "id": "res2", "op": "add", "inputs": ["res1", "ff"], "options": {} },
+    { "id": "head", "op": "head", "inputs": ["res2"], "options": {} }
+  ]
+}

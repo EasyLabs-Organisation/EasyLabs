@@ -1,0 +1,49 @@
+{
+  "schema": "ai-studio-project-v1",
+  "name": "Plattform: lokaler Bild-und-Text-Lauf",
+  "mode": "load",
+  "nodes": [
+    {
+      "id": "text",
+      "kind": "input",
+      "data_type": "text",
+      "value": "Welche Farbe hat die Flaeche? Antworte mit einem deutschen Wort."
+    },
+    {
+      "id": "modell",
+      "kind": "model",
+      "model": "qwen35_vision"
+    },
+    {
+      "id": "antwort",
+      "kind": "output",
+      "data_type": "text"
+    },
+    {
+      "id": "bild",
+      "kind": "input",
+      "data_type": "image",
+      "asset": "rot_test"
+    }
+  ],
+  "edges": [
+    {
+      "from": "text",
+      "out": "out",
+      "to": "modell",
+      "in": "prompt"
+    },
+    {
+      "from": "modell",
+      "out": "answer",
+      "to": "antwort",
+      "in": "in"
+    },
+    {
+      "from": "bild",
+      "out": "out",
+      "to": "modell",
+      "in": "frame"
+    }
+  ]
+}

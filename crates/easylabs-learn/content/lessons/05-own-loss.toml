@@ -1,0 +1,316 @@
+# Lesson 5: write a loss function as a short formula, let EasyLabs check it, then write one
+# that suits text and train a model with it.
+#
+# None of its steps has a condition the program can check yet: making a block, its acceptance
+# check and the loss a run used are not visible to a lesson yet, so they are explained and
+# confirmed.
+
+schema_version = 1
+id = "own-loss"
+requires = ["first-model"]
+
+[title]
+en = "Write your own loss as a formula"
+de = "Einen eigenen Verlust als Formel schreiben"
+
+[goal]
+en = "Write a loss function as a short formula, let EasyLabs check it, and train a model with one that suits text."
+de = "Eine Verlustfunktion als kurze Formel schreiben, sie von EasyLabs prüfen lassen und ein Modell mit einer trainieren, die zu Text passt."
+
+[needs]
+en = "Nothing from the earlier lessons except an open project. You write the formula in the text editor of your computer. A pencil helps."
+de = "Aus den früheren Lektionen nur ein geöffnetes Projekt. Die Formel schreibst du im Texteditor deines Rechners. Ein Bleistift hilft."
+
+[[outcomes]]
+en = "read and write a formula with named inputs, functions and reductions"
+de = "eine Formel mit benannten Eingängen, Funktionen und Reduktionen lesen und schreiben"
+
+[[outcomes]]
+en = "say what a loss has to return and why it must be a single number"
+de = "sagen, was ein Verlust zurückgeben muss und warum es eine einzelne Zahl sein muss"
+
+[[outcomes]]
+en = "make a loss for text, and train a model with it"
+de = "einen Verlust für Text anlegen und ein Modell damit trainieren"
+
+[[outcomes]]
+en = "recognize the error messages that point to a mistake in a formula"
+de = "die Fehlermeldungen erkennen, die auf einen Fehler in einer Formel zeigen"
+
+[[outcomes]]
+en = "explain the difference between mean squared error and mean absolute error"
+de = "den Unterschied zwischen mittlerem quadratischem und mittlerem absolutem Fehler erklären"
+
+[[steps]]
+id = "formula-language"
+kind = "explain"
+
+[steps.text]
+en = """
+A formula is a short expression. It can contain:
+
+- **named inputs.** For a loss they are `pred`, the prediction of the model, and `target`, the correct answer. Other kinds of blocks have other inputs, for example `x` for an activation, and `step`, `total_steps` and `lr` for a learning-rate schedule;
+- **numbers**, written as `2` or `0.5`;
+- the operations `+`, `-`, `*` and `/`, a minus sign in front of a value, and brackets;
+- the **functions** `relu`, `tanh`, `sigmoid`, `abs`, `square`, `exp`, `log` and `sqrt` (each takes one value and acts on every number of a tensor on its own), plus `min(a, b)` and `max(a, b)` (which compare two values element by element);
+- **dividing**, with a rule: you may divide by a number that is not too close to zero, by a parameter, and in a learning-rate schedule by the length of the run, as in `lr / total_steps`. You may not divide by anything that depends on a tensor such as `pred`, `target` or `x`, because it could become zero: `mean(pred / target)` is refused. How close to zero a number may be depends on the safety profile: in the profile *Learning*, which a new project uses, a number you divide by has to be at least 0.000001 away from zero, so `mean(pred / 0.0000001)` is refused there, while the profiles *Standard* and *Free* allow numbers closer to zero and accept it;
+- the **reductions** `mean` and `sum`, which turn many numbers into one;
+- for a loss also `log_softmax` and `pick`, which a loss for text needs. A step further down explains them.
+
+Our first example is the mean squared error:
+
+`mean(square(pred - target))`
+
+Read it from the inside out: subtract the target from the prediction at every entry, square each difference, and take the mean of all of them."""
+de = """
+Eine Formel ist ein kurzer Ausdruck. Sie kann enthalten:
+
+- **benannte Eingänge.** Bei einem Verlust sind das `pred`, die Vorhersage des Modells, und `target`, die richtige Antwort. Andere Arten von Bausteinen haben andere Eingänge, zum Beispiel `x` bei einer Aktivierung sowie `step`, `total_steps` und `lr` bei einem Lernratenplan;
+- **Zahlen**, geschrieben als `2` oder `0.5`;
+- die Rechenzeichen `+`, `-`, `*` und `/`, ein Minuszeichen vor einem Wert und Klammern;
+- die **Funktionen** `relu`, `tanh`, `sigmoid`, `abs`, `square`, `exp`, `log` und `sqrt` (jeweils mit einem Argument, wirken auf jede Zahl eines Tensors für sich) sowie `min(a, b)` und `max(a, b)` (vergleichen zwei Werte elementweise);
+- das **Teilen**, mit einer Regel: Du darfst durch eine Zahl teilen, die nicht zu nahe bei null liegt, durch einen Parameter und in einem Lernratenplan durch die Länge des Laufs, wie in `lr / total_steps`. Durch etwas, das von einem Tensor wie `pred`, `target` oder `x` abhängt, darfst du nicht teilen, weil es null werden könnte: `mean(pred / target)` wird abgelehnt. Wie nahe an null eine Zahl liegen darf, hängt vom Sicherheitsprofil ab: Im Profil *Lernen*, das ein neues Projekt benutzt, muss eine Zahl, durch die du teilst, mindestens 0,000001 von null entfernt sein, deshalb wird `mean(pred / 0.0000001)` dort abgelehnt, während die Profile *Standard* und *Frei* Zahlen näher an null erlauben und es annehmen;
+- die **Reduktionen** `mean` und `sum`, die viele Zahlen zu einer machen;
+- bei einem Verlust außerdem `log_softmax` und `pick`, die ein Verlust für Text braucht. Ein Schritt weiter unten erklärt sie.
+
+Unser erstes Beispiel ist der mittlere quadratische Fehler:
+
+`mean(square(pred - target))`
+
+Lies es von innen nach außen: Ziehe an jedem Eintrag das Ziel von der Vorhersage ab, quadriere jeden Unterschied und bilde den Mittelwert aus allen."""
+
+[[steps]]
+id = "cross-entropy"
+kind = "explain"
+place = "train"
+
+[steps.text]
+en = "EasyLabs comes with the loss *Cross entropy*, which the templates use. You find it in the area **Train**, in the recipe under *More settings* and there under *Advanced: learning rate, loss and more*, in the list *Loss*. The area **Library** describes it under *Blocks*, and the glossary explains the word *cross-entropy*. This loss compares scores with token numbers. The first formula you write in this lesson compares *numbers with numbers*, which is a different job. After it you make a loss that compares scores with token numbers as well."
+de = "EasyLabs bringt den Verlust *Kreuzentropie* mit, den die Vorlagen benutzen. Du findest ihn im Bereich **Trainieren**, im Rezept unter *Mehr Einstellungen* und dort unter *Erweitert: Lernrate, Verlust und mehr*, in der Liste *Verlust*. Der Bereich **Bibliothek** beschreibt ihn unter *Bausteine*, und das Wort *Kreuzentropie* erklärt das Glossar. Dieser Verlust vergleicht Bewertungen mit Token-Nummern. Die erste Formel, die du in dieser Lektion schreibst, vergleicht *Zahlen mit Zahlen*; das ist eine andere Aufgabe. Danach legst du einen Verlust an, der ebenfalls Bewertungen mit Token-Nummern vergleicht."
+
+[[steps]]
+id = "by-hand"
+kind = "explain"
+place = "paper"
+
+[steps.text]
+en = "Before you use the formula, calculate it by hand. Let the model predict `pred = [1, 2, 3]` where the correct answer is `target = [1, 1, 5]`. The differences are 0, 1 and −2. Their squares are 0, 1 and 4. The mean is 5 ÷ 3 ≈ 1.67. Keep this number."
+de = "Bevor du die Formel benutzt, rechne sie von Hand. Das Modell soll `pred = [1, 2, 3]` vorhersagen, die richtige Antwort ist `target = [1, 1, 5]`. Die Unterschiede sind 0, 1 und −2. Ihre Quadrate sind 0, 1 und 4. Der Mittelwert ist 5 ÷ 3 ≈ 1,67. Merke dir diese Zahl."
+
+[[steps]]
+id = "create"
+kind = "explain"
+place = "library"
+
+[steps.text]
+en = """
+Open the area **Library**, choose *Blocks* and press *New block…*. Call the block `My squared error`, leave *Loss* selected and press *Create*. EasyLabs makes the block, checks it and shows it at once.
+
+A new block starts as an example that works. What this one calculates you learn further down; now you put a formula of your own in its place. Press *Open in an editor*: the file with the formula opens. Lines that begin with `#` are notes for people and do not count. The last line is the formula: replace it with `mean(square(pred - target))`."""
+de = """
+Öffne den Bereich **Bibliothek**, wähle *Bausteine* und drücke *Neuer Baustein …*. Nenne den Baustein `Mein quadratischer Fehler`, lass *Verlust* gewählt und drücke *Anlegen*. EasyLabs legt den Baustein an, prüft ihn und zeigt ihn sofort.
+
+Ein neuer Baustein beginnt als Beispiel, das schon rechnet. Was dieses hier berechnet, erfährst du weiter unten; jetzt setzt du eine eigene Formel an seine Stelle. Drücke *Im Editor öffnen*: Die Datei mit der Formel öffnet sich. Zeilen, die mit `#` beginnen, sind Notizen für Menschen und zählen nicht. Die letzte Zeile ist die Formel: Ersetze sie durch `mean(square(pred - target))`."""
+
+[[steps]]
+id = "acceptance"
+kind = "explain"
+place = "library"
+
+[steps.text]
+en = "Save the file and go back to the window. In the area **Library**, under *Blocks*, your block is still selected, and EasyLabs has already checked the new formula: the window looks at the files of the blocks by itself. For the check, EasyLabs tries the formula on example numbers and tests that the shape of the result is as announced, that nothing is infinite or not a number, that two runs with the same seed agree, and that the gradient is right. The line *What exactly was checked* opens what came of it. Under *State* you read that the block does not suit the data; a step further down explains why. If the formula has a mistake, the window says what is wrong, and in which line and column. On the command line, `easylabs blocks --project`, followed by the folder of your project, shows the same."
+de = "Speichere die Datei und geh zurück ins Fenster. Im Bereich **Bibliothek**, unter *Bausteine*, ist dein Baustein noch gewählt, und EasyLabs hat die neue Formel schon geprüft: Das Fenster sieht von selbst nach den Dateien der Bausteine. Für die Abnahme probiert EasyLabs die Formel an Beispielzahlen aus und prüft, dass die Form des Ergebnisses wie angekündigt ist, dass nichts unendlich oder keine Zahl ist, dass zwei Läufe mit demselben Startwert (Seed) übereinstimmen und dass der Gradient stimmt. Was dabei herauskam, steht hinter der Zeile *Was genau geprüft wurde*. Unter *Zustand* liest du, dass der Baustein nicht zu den Daten passt; warum, erklärt ein Schritt weiter unten. Hat die Formel einen Fehler, sagt das Fenster, was nicht stimmt und in welcher Zeile und Spalte. Auf der Kommandozeile zeigt `easylabs blocks --project` und dahinter der Ordner deines Projekts dasselbe."
+
+[[steps]]
+id = "mistakes"
+kind = "explain"
+place = "library"
+
+[steps.text]
+en = """
+Now make three mistakes in your formula on purpose, one after another. If the file is closed by now, choose your block in the area **Library** and press *Open in an editor*. Save the file each time, go back to the window and read what the check says:
+
+- Leave out the `mean`: `square(pred - target)`. A loss must be a single number, and this gives one number per entry of the tensor.
+- Delete the last bracket: `mean(square(pred - target)`. The window names the line and the column, and marks the line in the source.
+- Write `mean(log(pred - target))`. The logarithm is not defined for numbers that are zero or below, so on the random example numbers of the check (where `pred` is often not larger than `target`) the result is not finite. The check catches many such mistakes before training starts, though it only tests example numbers and cannot rule out every special case on real data.
+
+Put the right formula back at the end."""
+de = """
+Mach jetzt nacheinander drei Fehler mit Absicht in deiner Formel. Ist die Datei inzwischen geschlossen, wähle deinen Baustein im Bereich **Bibliothek** und drücke *Im Editor öffnen*. Speichere die Datei jedes Mal, geh zurück ins Fenster und lies, was die Abnahme sagt:
+
+- Lass das `mean` weg: `square(pred - target)`. Ein Verlust muss eine einzelne Zahl sein, und das hier ergibt eine Zahl je Eintrag des Tensors.
+- Lösche die letzte Klammer: `mean(square(pred - target)`. Das Fenster nennt die Zeile und die Spalte und markiert die Zeile in der Quelle.
+- Schreibe `mean(log(pred - target))`. Der Logarithmus ist für Zahlen, die null oder kleiner sind, nicht definiert; auf den zufälligen Beispielzahlen der Abnahme (bei denen `pred` oft nicht größer als `target` ist) ist das Ergebnis deshalb nicht endlich. Die Abnahme fängt viele solche Fehler vor dem Training ab, prüft aber nur Beispielzahlen und kann nicht jeden Sonderfall auf echten Daten ausschließen.
+
+Setze am Ende wieder die richtige Formel ein."""
+
+[[steps]]
+id = "use-it"
+kind = "explain"
+place = "train"
+
+[steps.text]
+en = """
+Can a run use this loss? Open the area **Train**. In the recipe, open *More settings* and there *Advanced: learning rate, loss and more*. The list *Loss* holds the blocks that passed their check. Your block is marked there: it does not suit the data. Choose it anyway. Below the list the window says why and what to do, and the start button stays blocked.
+
+The right answers of a dataset are token numbers, and the difference between a score and a token number means nothing: a token with a larger number is not worth more than one with a smaller number. The mean squared error is a loss for models that predict amounts, such as a temperature; the acceptance check tried it with such numbers, and that is why it passed.
+
+Choose *Cross entropy* again. In the next steps you make a loss that suits text."""
+de = """
+Kann ein Lauf diesen Verlust benutzen? Öffne den Bereich **Trainieren**. Klappe im Rezept *Mehr Einstellungen* auf und dort *Erweitert: Lernrate, Verlust und mehr*. Die Liste *Verlust* enthält die Bausteine, die ihre Abnahme bestanden haben. Dein Baustein ist dort gekennzeichnet: Er passt nicht zu den Daten. Wähle ihn trotzdem. Unter der Liste sagt das Fenster, warum das so ist und was du tun kannst, und der Startknopf bleibt gesperrt.
+
+Die richtigen Antworten eines Datensatzes sind Token-Nummern, und der Unterschied zwischen einer Bewertung und einer Token-Nummer bedeutet nichts: Ein Token mit einer größeren Nummer ist nicht mehr wert als eines mit einer kleineren. Der mittlere quadratische Fehler ist ein Verlust für Modelle, die Mengen vorhersagen, etwa eine Temperatur; mit solchen Zahlen hat ihn die Abnahme ausprobiert, und deshalb hat er bestanden.
+
+Wähle wieder *Kreuzentropie*. In den nächsten Schritten legst du einen Verlust an, der zu Text passt."""
+
+[[steps]]
+id = "text-on-paper"
+kind = "explain"
+place = "paper"
+
+[steps.text]
+en = """
+For text, the model gives at every position one score to each token it knows, and `target` holds the number of the right one. The numbering starts at 0. Two functions of the formula language are made for that:
+
+- `log_softmax` turns the scores of a position into probabilities, and takes the logarithm of each;
+- `pick` takes, at every position, the value whose number stands in `target`.
+
+Calculate an example by hand. A model knows three tokens. At the first position it gives them the probabilities 0.5, 0.25 and 0.25, and the right token has the number 0. At the second position it gives them 0.25, 0.25 and 0.5, and the right token has the number 1. So the right tokens have the probabilities 0.5 and 0.25. Their negative logarithms are about 0.69 and 1.39, and the mean is about 1.04.
+
+This number is the *cross-entropy*. It is close to 0 when the model gives the right tokens a probability close to 1."""
+de = """
+Bei Text gibt das Modell an jeder Position jedem Token, das es kennt, eine Bewertung, und `target` enthält die Nummer des richtigen. Die Nummern beginnen bei 0. Zwei Funktionen der Formelsprache sind dafür da:
+
+- `log_softmax` macht aus den Bewertungen einer Position Wahrscheinlichkeiten und nimmt von jeder den Logarithmus;
+- `pick` nimmt an jeder Position den Wert, dessen Nummer in `target` steht.
+
+Rechne ein Beispiel von Hand. Ein Modell kennt drei Tokens. An der ersten Position gibt es ihnen die Wahrscheinlichkeiten 0,5, 0,25 und 0,25, und das richtige Token hat die Nummer 0. An der zweiten Position gibt es ihnen 0,25, 0,25 und 0,5, und das richtige Token hat die Nummer 1. Die richtigen Tokens haben also die Wahrscheinlichkeiten 0,5 und 0,25. Ihre negativen Logarithmen sind etwa 0,69 und 1,39, und der Mittelwert ist etwa 1,04.
+
+Diese Zahl ist die *Kreuzentropie*. Sie liegt nahe bei 0, wenn das Modell den richtigen Tokens eine Wahrscheinlichkeit nahe bei 1 gibt."""
+
+[[steps]]
+id = "text-loss"
+kind = "explain"
+place = "library"
+
+[steps.text]
+en = """
+Written as a formula, that is:
+
+`-mean(pick(log_softmax(pred), target))`
+
+Read it from the inside out: turn the scores into logarithms of probabilities, take the one of the right token at every position, take the mean over all positions, and change the sign.
+
+In a formula with `pick`, `target` stands only inside `pick`, as its last value: a token number is a name, not an amount to calculate with. A number that no score belongs to is an error, never a wrong result.
+
+Every new loss starts with exactly this formula, so there is nothing to write this time. In the area **Library**, under *Blocks*, press *New block…*, call the block `My loss for text` and press *Create*. Under *Source* you see the formula again. Then press *Use in training*: the area **Train** opens, and your loss stands in the recipe."""
+de = """
+Als Formel sieht das so aus:
+
+`-mean(pick(log_softmax(pred), target))`
+
+Lies sie von innen nach außen: Mach aus den Bewertungen Logarithmen von Wahrscheinlichkeiten, nimm an jeder Position den des richtigen Tokens, bilde den Mittelwert über alle Positionen und kehre das Vorzeichen um.
+
+In einer Formel mit `pick` steht `target` nur in `pick`, als letzter Wert: Eine Token-Nummer ist ein Name und keine Menge, mit der man rechnen kann. Eine Nummer, zu der es keine Bewertung gibt, ist ein Fehler und nie ein falsches Ergebnis.
+
+Mit genau dieser Formel beginnt jeder neue Verlust, diesmal musst du also nichts schreiben. Drücke im Bereich **Bibliothek** unter *Bausteine* auf *Neuer Baustein …*, nenne den Baustein `Mein Verlust für Text` und drücke *Anlegen*. Unter *Quelle* siehst du die Formel wieder. Drücke dann *Im Training benutzen*: Der Bereich **Trainieren** öffnet sich, und dein Verlust steht im Rezept."""
+
+[[steps]]
+id = "text-run"
+kind = "explain"
+place = "train"
+
+[steps.text]
+en = """
+In the area **Train**, your block, *My loss for text*, is now selected in the list *Loss*. It carries no mark, and it does not block the start button. Train a short run and watch the loss curve fall. Write down the loss of the last step.
+
+Then choose *Cross entropy*, leave everything else as it is, the seed too, and train again. On the processor the loss of the last step is the same, because your formula calculates exactly what *Cross entropy* calculates, in the same order. That makes it a good place to start from: when you change the formula, every difference comes from your change."""
+de = """
+Im Bereich **Trainieren** ist dein Baustein, *Mein Verlust für Text*, jetzt in der Liste *Verlust* gewählt. Er ist nicht gekennzeichnet, und er sperrt den Startknopf nicht. Trainiere einen kurzen Lauf und sieh zu, wie die Verlustkurve fällt. Schreibe dir den Verlust des letzten Schritts auf.
+
+Wähle dann *Kreuzentropie*, lass alles andere, wie es ist, auch den Startwert (Seed), und trainiere noch einmal. Auf dem Prozessor ist der Verlust des letzten Schritts derselbe, denn deine Formel rechnet genau das, was *Kreuzentropie* rechnet, und in derselben Reihenfolge. Das ist ein guter Ausgangspunkt: Änderst du die Formel, kommt jeder Unterschied von deiner Änderung."""
+
+[[steps]]
+id = "what-happened"
+kind = "explain"
+
+[steps.text]
+en = """
+A formula is a small calculation on tensors, and it can only calculate. It cannot read or write files, start programs or reach the network. A wrong formula can still spoil a run, as the mistakes above showed, which is why every formula goes through the check.
+
+You wrote only the forward calculation. EasyLabs works out the **gradient** by itself from the functions in your formula, so you do not have to differentiate anything by hand. The check compares this gradient with a slope that it measures by nudging the inputs a little, at a few random points. Because it probes only a few example points, it catches many wrong or undefined gradients before training does, though rare special cases (such as a square root at exactly zero) can still show up later on real data.
+
+A **loss has to be one number** because the training needs a single value to make smaller. That is the job of `mean` and `sum`. If a batch holds the same examples twice, `mean` stays the same and `sum` doubles. With other examples both change: the squared errors `[1]` have the mean 1, the squared errors `[1, 9]` the mean 5.
+
+Mean squared error and mean absolute error answer the same question in different ways. Squaring makes a large error count much more than a small one: an error of 10 adds 100, an error of 2 adds only 4. The absolute value counts every error in proportion to its size. A model trained with squares works hard to avoid big mistakes, even rare ones; a model trained with absolute values is less upset by a few extreme examples."""
+de = """
+Eine Formel ist eine kleine Rechnung mit Tensoren, und sie kann nur rechnen. Sie kann keine Dateien lesen oder schreiben, keine Programme starten und nicht ins Netz. Eine falsche Formel kann trotzdem einen Lauf verderben, wie die Fehler oben gezeigt haben; deshalb durchläuft jede Formel die Abnahme.
+
+Du hast nur die Vorwärtsrechnung geschrieben. Den **Gradienten** leitet EasyLabs selbst aus den Funktionen deiner Formel ab; du musst nichts von Hand ableiten. Die Abnahme vergleicht diesen Gradienten mit einer Steigung, die sie misst, indem sie die Zahlen an den Eingängen an einigen zufälligen Stellen ein wenig verschiebt. Da sie nur einige Beispielpunkte prüft, entdeckt sie viele falsche oder nicht definierte Gradienten vor dem Training; seltene Sonderfälle (etwa eine Wurzel bei genau null) können auf echten Daten trotzdem noch später auftreten.
+
+Ein **Verlust muss eine Zahl sein**, weil das Training einen einzelnen Wert braucht, den es verkleinern kann. Das ist die Aufgabe von `mean` und `sum`. Enthält ein Batch dieselben Beispiele doppelt, bleibt `mean` gleich, und `sum` verdoppelt sich. Mit anderen Beispielen ändern sich beide: Die quadrierten Fehler `[1]` haben den Mittelwert 1, die quadrierten Fehler `[1, 9]` den Mittelwert 5.
+
+Mittlerer quadratischer und mittlerer absoluter Fehler beantworten dieselbe Frage auf verschiedene Weise. Das Quadrieren lässt einen großen Fehler viel stärker zählen als einen kleinen: Ein Fehler von 10 trägt 100 bei, ein Fehler von 2 nur 4. Der Betrag zählt jeden Fehler im Verhältnis zu seiner Größe. Ein Modell, das mit Quadraten trainiert wird, bemüht sich sehr, große Fehler zu vermeiden, auch seltene; ein Modell, das mit Beträgen trainiert wird, lässt sich von einigen extremen Beispielen weniger aus der Ruhe bringen."""
+
+[[steps]]
+id = "words"
+kind = "terms"
+terms = ["formula", "loss", "gradient", "softmax", "cross-entropy", "acceptance-check", "not-finite-value"]
+
+[[steps]]
+id = "check"
+kind = "question"
+correct_answers = 1
+
+[steps.text]
+en = "Why is `square(pred - target)` refused as a loss?"
+de = "Warum wird `square(pred - target)` als Verlust abgelehnt?"
+
+[[steps.answers]]
+correct = true
+
+[steps.answers.text]
+en = "It gives one number per entry of the tensor, and a loss has to be a single number."
+de = "Es ergibt eine Zahl je Eintrag des Tensors, und ein Verlust muss eine einzelne Zahl sein."
+
+[steps.answers.reason]
+en = "Training needs one value to make smaller; `mean` or `sum` turns the many numbers into one."
+de = "Das Training braucht einen einzelnen Wert, den es verkleinern kann; `mean` oder `sum` macht aus den vielen Zahlen eine."
+
+[[steps.answers]]
+correct = false
+
+[steps.answers.text]
+en = "The function `square` is not allowed in a formula."
+de = "Die Funktion `square` ist in einer Formel nicht erlaubt."
+
+[steps.answers.reason]
+en = "`square` is one of the functions a formula may use."
+de = "`square` gehört zu den Funktionen, die eine Formel benutzen darf."
+
+[[steps.answers]]
+correct = false
+
+[steps.answers.text]
+en = "A bracket is missing."
+de = "Es fehlt eine Klammer."
+
+[steps.answers.reason]
+en = "The brackets are complete here. A missing bracket gives a different message, which points to a line and a column."
+de = "Die Klammern sind hier vollständig. Eine fehlende Klammer ergibt eine andere Meldung, die auf eine Zeile und eine Spalte zeigt."
+
+[[steps]]
+id = "try-it-yourself"
+kind = "explain"
+
+[steps.text]
+en = """
+1. Write the mean absolute error, `mean(abs(pred - target))`, and calculate it by hand for the numbers of the step on paper. The answer is 1.0. Which of the two losses is larger for these numbers, and why?
+2. Write the root of the mean squared error, `sqrt(mean(square(pred - target)))`, and calculate it for the same numbers (about 1.29). Think about what happens to the slope of `sqrt` when the prediction is exactly right, so that the number under the root is 0. Does the check report a problem? What did you learn from the answer?
+3. Write a loss that adds the squared and the absolute error together, and decide which of the losses for amounts you would choose for data with a few very wrong examples.
+4. Let all tokens count a little in your loss for text, not only the right one: `-0.9 * mean(pick(log_softmax(pred), target)) - 0.1 * mean(log_softmax(pred))`. This keeps a model from becoming too sure of itself. Train a run with it. Why does the loss start at about the same value as before, and why can it no longer come close to 0?"""
+de = """
+1. Schreibe den mittleren absoluten Fehler, `mean(abs(pred - target))`, und rechne ihn von Hand für die Zahlen aus dem Schritt auf Papier. Die Antwort ist 1,0. Welcher der beiden Verluste ist für diese Zahlen größer, und warum?
+2. Schreibe die Wurzel aus dem mittleren quadratischen Fehler, `sqrt(mean(square(pred - target)))`, und berechne sie für dieselben Zahlen (etwa 1,29). Überlege, was mit der Steigung von `sqrt` passiert, wenn die Vorhersage genau stimmt und die Zahl unter der Wurzel 0 ist. Meldet die Abnahme ein Problem? Was lernst du aus der Antwort?
+3. Schreibe einen Verlust, der quadratischen und absoluten Fehler addiert, und entscheide, welchen der Verluste für Mengen du für Daten mit einigen sehr falschen Beispielen wählen würdest.
+4. Lass in deinem Verlust für Text alle Tokens ein wenig mitzählen, nicht nur das richtige: `-0.9 * mean(pick(log_softmax(pred), target)) - 0.1 * mean(log_softmax(pred))`. Das hält ein Modell davon ab, sich seiner Sache zu sicher zu werden. Trainiere einen Lauf damit. Warum beginnt der Verlust etwa beim selben Wert wie vorher, und warum kann er nicht mehr nahe an 0 kommen?"""

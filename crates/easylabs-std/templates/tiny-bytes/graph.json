@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "name": "tiny-bytes",
+  "nodes": [
+    { "id": "ids", "block": "std.input_ids", "params": { "vocab": 256, "context": 16 } },
+    {
+      "id": "emb",
+      "block": "std.embedding",
+      "inputs": { "x": { "node": "ids", "port": "out" } },
+      "params": { "vocab": 256, "width": 32 }
+    },
+    {
+      "id": "hidden",
+      "block": "std.linear",
+      "inputs": { "x": { "node": "emb", "port": "out" } },
+      "params": { "width": 64 }
+    },
+    { "id": "act", "block": "std.gelu", "inputs": { "x": { "node": "hidden", "port": "out" } } },
+    {
+      "id": "narrow",
+      "block": "std.linear",
+      "inputs": { "x": { "node": "act", "port": "out" } },
+      "params": { "width": 32 }
+    },
+    {
+      "id": "scores",
+      "block": "std.head",
+      "inputs": { "x": { "node": "narrow", "port": "out" } },
+      "params": { "vocab": 256 }
+    }
+  ],
+  "outputs": [{ "node": "scores", "port": "out" }]
+}

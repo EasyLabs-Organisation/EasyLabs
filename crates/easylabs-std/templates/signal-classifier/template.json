@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "signal-classifier",
+  "level": "intermediate",
+  "title": {
+    "en": "Classifier: has the signal appeared yet?",
+    "de": "Klassifikator: Kam das Signal schon vor?"
+  },
+  "summary": {
+    "en": "Learns to say whether a signal has appeared yet, from 256 computed sequences of letters.",
+    "de": "Lernt an 256 berechneten Buchstabenfolgen zu sagen, ob ein Signal schon vorkam."
+  },
+  "description": {
+    "en": "The model reads sequences of the letters a to g, among which the signal \"!\" may appear. At every position it answers with one of two classes: \"no\" while no signal has come yet, \"yes\" from the first signal on. The answer depends on everything before the position, so the model needs attention to look back. The output head has two scores, one per class, instead of one per letter.",
+    "de": "Das Modell liest Folgen der Buchstaben a bis g, zwischen denen das Signal „!“ vorkommen kann. An jeder Position antwortet es mit einer von zwei Klassen: „nein“, solange noch kein Signal kam, „ja“ ab dem ersten Signal. Die Antwort hängt von allem vor der Position ab; das Modell braucht also Attention, um zurückzuschauen. Der Ausgabekopf hat zwei Bewertungen, eine je Klasse, statt einer je Buchstabe."
+  },
+  "learn": [
+    {
+      "en": "That a classifier is trained like a language model: the cross entropy compares scores with the right class instead of the next token.",
+      "de": "Dass ein Klassifikator wie ein Sprachmodell trainiert wird: Die Kreuzentropie vergleicht Bewertungen mit der richtigen Klasse statt mit dem nächsten Token."
+    },
+    {
+      "en": "That the number of scores of the head is the number of answers: 2 here. A model that guesses at random has a loss of ln 2, about 0.69.",
+      "de": "Dass die Zahl der Bewertungen des Kopfes die Zahl der Antworten ist: hier 2. Ein Modell, das zufällig rät, hat einen Verlust von ln 2, etwa 0,69."
+    },
+    {
+      "en": "How the input vocabulary (8 tokens) and the classes (2) are set apart in the graph.",
+      "de": "Wie Eingabevokabular (8 Tokens) und Klassen (2) im Graphen getrennt eingestellt werden."
+    }
+  ],
+  "next": [
+    {
+      "en": "Remove \"Attention\" and connect the \"Layer norm\" before it to the \"Add\" after it, at the input \"b\" that is free now. Which positions can the model still answer?",
+      "de": "Entferne „Attention“ und verbinde die „Layer-Norm“ davor mit dem „Addieren“ dahinter, am Eingang „b“, der jetzt frei ist. Welche Positionen kann das Modell noch beantworten?"
+    },
+    {
+      "en": "After \"Add\", put in a \"Feed-forward\" and a second \"Add\", connected as in the template \"Tiny transformer\".",
+      "de": "Füge nach „Addieren“ ein „Feed-Forward“ und ein zweites „Addieren“ ein, verbunden wie in der Vorlage „Kleiner Transformer“."
+    },
+    {
+      "en": "Set the optimizer to \"SGD\", the learning rate schedule to \"Constant rate\" and the learning rate to 0.5, and compare.",
+      "de": "Stelle den Optimierer auf „SGD“, den Lernratenplan auf „Feste Lernrate“ und die Lernrate auf 0,5 und vergleiche."
+    }
+  ],
+  "data_origin": {
+    "en": "Computed for EasyLabs from a rule and a seeded random number generator: 256 sequences for training and 64 for validation, each of 16 tokens. The first signal stands at a random position, and with a chance of one in five there is none; after it, every token is another signal with a chance of one in eight.",
+    "de": "Für EasyLabs aus einer Regel und einem Zufallsgenerator mit festem Startwert berechnet: 256 Folgen für das Training und 64 für die Validierung, je 16 Tokens. Das erste Signal steht an einer zufälligen Position, und mit einer Wahrscheinlichkeit von eins zu fünf gibt es keines; danach ist jedes Token mit einer Wahrscheinlichkeit von eins zu acht ein weiteres Signal."
+  },
+  "vocabulary": ["a", "b", "c", "d", "e", "f", "g", "!"],
+  "classes": [
+    { "en": "no", "de": "nein" },
+    { "en": "yes", "de": "ja" }
+  ]
+}

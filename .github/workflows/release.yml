@@ -1,0 +1,500 @@
+# Builds the finished programs from one state of the source and puts them up as the draft of a
+# release. Nobody else sees the draft: a person looks at it, the owner of the project signs it on
+# their own computer (tools/package/sign-release.ps1), and then somebody presses "Publish release".
+#
+# Start it by hand: Actions > release > Run workflow, or `gh workflow run release.yml`.
+# It ends within a minute when the version, the places that name it and CHANGELOG.md do not fit
+# together (tools/package/check-release.ps1), or when there is a release of this version.
+#
+# `gh workflow run release.yml -f rehearse=true` builds the package and tries it out, but makes
+# no draft. What fails then shows at its job alone: the run stays green, and GitHub sends no
+# mail. On Linux and macOS it also walks through an update to that package, once whole and once cut
+# short. While a repository is private, its minutes are counted (those of Windows twice, those of
+# macOS ten times): with `-f systems=linux`, `-f systems=windows` or `-f systems=macos` a rehearsal
+# builds the package for one system only.
+name: release
+run-name: ${{ inputs.rehearse && format('release, rehearsal ({0})', inputs.systems) || 'release' }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      final:
+        description: Not a pre-release (then the version has no suffix such as -alpha.1)
+        type: boolean
+        default: false
+      rehearse:
+        description: Only build the packages and try them out, without a draft
+        type: boolean
+        default: false
+      systems:
+        description: Whose package a rehearsal builds (a release has all of them)
+        type: choice
+        default: all
+        options:
+          - all
+          - windows
+          - linux
+          - macos
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: pwsh
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  check:
+    name: check version and notes
+    continue-on-error: ${{ inputs.rehearse }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - name: Does a release have the packages for all systems?
+        if: ${{ !inputs.rehearse && inputs.systems != 'all' }}
+        run: throw 'Only a rehearsal can leave a system out. Choose "all", or switch the rehearsal on.'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Do version, notes and kind of release fit together?
+        id: check
+        env:
+          FINAL: ${{ inputs.final }}
+          REHEARSE: ${{ inputs.rehearse }}
+        run: ./tools/package/check-release.ps1 -Final:($env:FINAL -eq 'true') -Rehearse:($env:REHEARSE -eq 'true') -Notes notes.md
+      - name: Is there no release of this version yet?
+        if: ${{ !inputs.rehearse }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          $tags = @(gh api "repos/$env:GH_REPO/git/matching-refs/tags/v$env:VERSION" --jq '.[].ref')
+          if ($LASTEXITCODE) { exit 1 }
+          if ($tags -contains "refs/tags/v$env:VERSION") { throw "The tag v$env:VERSION is there already. Another release needs another version." }
+      - name: Keep the notes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: notes
+          path: notes.md
+          retention-days: 14
+          if-no-files-found: error
+
+  # The program that computes: in the package for Linux on the computer itself, in every package
+  # for runs on another machine. It has to start on old systems, too.
+  linux-worker:
+    name: worker for Linux
+    needs: check
+    # Empty when the check failed: in a rehearsal that does not end the run.
+    if: ${{ needs.check.outputs.version }}
+    continue-on-error: ${{ inputs.rehearse }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare the computer
+        run: ./.github/scripts/prepare.ps1
+      - name: Build it on an old system
+        run: bash tools/package/linux-worker.sh linux-worker
+      # Whoever builds a file certifies it at once: which run built it from which commit, and
+      # whether on a computer of GitHub. A job that only fetched it would vouch for a file somebody
+      # had put in its place as well. GitHub offers this for public repositories.
+      - name: Certify where the worker was built
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: linux-worker/easylabs-worker
+      - name: Keep the worker
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-worker
+          path: linux-worker/easylabs-worker
+          retention-days: 14
+          if-no-files-found: error
+
+  package:
+    name: package for Windows
+    needs: [check, linux-worker]
+    if: ${{ inputs.systems == 'all' || inputs.systems == 'windows' }}
+    continue-on-error: ${{ inputs.rehearse }}
+    runs-on: windows-2025
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare the computer
+        run: ./.github/scripts/prepare.ps1
+      - name: Fetch the worker for Linux
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-worker
+          path: linux-worker
+      # It goes into the package, so what holds for the package has to hold for it.
+      - name: Check where the worker was built
+        if: ${{ !github.event.repository.private }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify linux-worker/easylabs-worker --repo $env:GITHUB_REPOSITORY --signer-workflow "$env:GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest $env:GITHUB_SHA --deny-self-hosted-runners
+      # Each step is described in docs/building.md.
+      - name: Build the programs
+        run: ./tools/cap/cargo.ps1 "build --locked --offline --release -p easylabs-cli -p easylabs-worker -p easylabs-gui"
+      - name: Gather the licences of the work of others
+        run: ./tools/cap/cargo.ps1 "run --locked --offline -p easylabs-publish-check -- bundle --out target\licence-bundle\THIRD-PARTY-LICENSES.txt"
+      - name: Check the licences for traces of this computer
+        run: ./tools/cap/cargo.ps1 "run --locked --offline -p easylabs-publish-check -- --root target\licence-bundle --no-cargo --no-tree --allow tools\publish-check\allow-bundle.txt"
+      - name: Put the package together
+        id: together
+        run: ./tools/package/package.ps1 -LinuxWorker linux-worker/easylabs-worker
+      # Anyone with the file can ask for this: gh attestation verify <file> -R <repository>. The
+      # owner of the project signs no package without it (tools/package/sign-release.ps1).
+      - name: Certify where the package was built
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: target/package/*.zip
+      - name: Check the package for traces of this computer
+        run: ./tools/cap/cargo.ps1 "run --locked --offline -p easylabs-publish-check -- --root target\package\EasyLabs-$env:VERSION-windows-x86_64 --no-cargo --no-tree --allow tools\publish-check\allow-package.txt"
+      # A release stops at the first thing that is wrong. A rehearsal goes on: it is there to show
+      # all of it at once, and nothing of it is published.
+      - name: Try the package out
+        if: ${{ success() || (!cancelled() && inputs.rehearse && steps.together.outcome == 'success') }}
+        timeout-minutes: 30
+        run: ./tools/package/try-package.ps1 -Zip "target/package/EasyLabs-$env:VERSION-windows-x86_64.zip"
+      - name: Keep the package
+        if: ${{ success() || (!cancelled() && inputs.rehearse && steps.together.outcome == 'success') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: |
+            target/package/*.zip
+            target/package/*.zip.sha256
+          retention-days: 14
+          if-no-files-found: error
+
+  package-linux:
+    name: package for Linux
+    needs: [check, linux-worker]
+    if: ${{ inputs.systems == 'all' || inputs.systems == 'linux' }}
+    continue-on-error: ${{ inputs.rehearse }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare the computer
+        run: ./.github/scripts/prepare.ps1
+      # Each step is described in docs/building.md. The programs come out of a container with
+      # Ubuntu 22.04, the oldest system the package is for.
+      - name: Build the programs on the oldest system
+        run: bash tools/package/linux-programs.sh target/linux
+      - name: Fetch the worker
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-worker
+          path: linux-worker
+      # As for Windows, what holds for the package has to hold for the worker in it.
+      - name: Check where the worker was built
+        if: ${{ !github.event.repository.private }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify linux-worker/easylabs-worker --repo $env:GITHUB_REPOSITORY --signer-workflow "$env:GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest $env:GITHUB_SHA --deny-self-hosted-runners
+      - name: Put the worker beside them
+        run: install -m 755 linux-worker/easylabs-worker target/linux/easylabs-worker
+      - name: Gather the licences of the work of others
+        run: cargo run --locked --offline -p easylabs-publish-check -- bundle --for linux --out target/licence-bundle/THIRD-PARTY-LICENSES.txt
+      - name: Check the licences for traces of this computer
+        run: cargo run --locked --offline -p easylabs-publish-check -- --root target/licence-bundle --no-cargo --no-tree --allow tools/publish-check/allow-bundle.txt
+      - name: Put the package together
+        id: together
+        run: bash tools/package/package.sh target/linux
+      - name: Certify where the package was built
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: target/package/*.tar.gz
+      - name: Check the package for traces of this computer
+        run: cargo run --locked --offline -p easylabs-publish-check -- --root "target/package/EasyLabs-$env:VERSION-linux-x86_64" --no-cargo --no-tree --allow tools/publish-check/allow-package.txt
+      # As for Windows, a rehearsal goes on after something is wrong, to show all of it at once.
+      - name: Try the package out on fresh systems
+        if: ${{ success() || (!cancelled() && inputs.rehearse && steps.together.outcome == 'success') }}
+        timeout-minutes: 60
+        run: bash tools/package/try-on-systems.sh "target/package/EasyLabs-$env:VERSION-linux-x86_64.tar.gz" target/pictures
+      - name: Keep the package
+        if: ${{ success() || (!cancelled() && inputs.rehearse && steps.together.outcome == 'success') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-linux
+          path: |
+            target/package/*.tar.gz
+            target/package/*.tar.gz.sha256
+          retention-days: 14
+          if-no-files-found: error
+      # An older version of this source finds the package as a release of this computer, loads it
+      # and puts it in its own place. That takes a second build, which changes the number in the
+      # source, so only a rehearsal does it, and only once the package is kept.
+      - name: Build an older version for an update
+        id: older
+        if: ${{ !cancelled() && inputs.rehearse && steps.together.outcome == 'success' }}
+        timeout-minutes: 60
+        run: bash tools/package/older-version.sh "target/package/EasyLabs-$env:VERSION-linux-x86_64.tar.gz" target/update
+      - name: Walk through the update on fresh systems, whole and cut short
+        if: ${{ !cancelled() && steps.older.outcome == 'success' }}
+        timeout-minutes: 60
+        run: bash tools/package/try-on-systems.sh --update target/update target/pictures
+      # One picture of the window for each system, also when it does not work on one of them.
+      - name: Keep the pictures of the window
+        if: ${{ !cancelled() && steps.together.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures-linux
+          path: target/pictures/*.png
+          retention-days: 14
+          if-no-files-found: warn
+
+  package-macos:
+    name: package for macOS
+    needs: [check, linux-worker]
+    if: ${{ inputs.systems == 'all' || inputs.systems == 'macos' }}
+    continue-on-error: ${{ inputs.rehearse }}
+    runs-on: macos-15
+    timeout-minutes: 120
+    outputs:
+      kept: ${{ steps.keep.outcome }}
+      older: ${{ steps.keep-older.outcome }}
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare the computer
+        run: ./.github/scripts/prepare.ps1
+      - name: Fetch the worker for Linux
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-worker
+          path: linux-worker
+      # As for Windows, what holds for the package has to hold for the worker in it.
+      - name: Check where the worker was built
+        if: ${{ !github.event.repository.private }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh attestation verify linux-worker/easylabs-worker --repo $env:GITHUB_REPOSITORY --signer-workflow "$env:GITHUB_REPOSITORY/.github/workflows/release.yml" --source-digest $env:GITHUB_SHA --deny-self-hosted-runners
+      # Each step is described in docs/building.md. The programs are built for macOS 13, the
+      # oldest system the package is for.
+      - name: Build the programs
+        run: bash tools/package/macos-programs.sh target/macos
+      - name: Gather the licences of the work of others
+        run: cargo run --locked --offline -p easylabs-publish-check -- bundle --for macos --out target/licence-bundle/THIRD-PARTY-LICENSES.txt
+      - name: Check the licences for traces of this computer
+        run: cargo run --locked --offline -p easylabs-publish-check -- --root target/licence-bundle --no-cargo --no-tree --allow tools/publish-check/allow-bundle.txt
+      - name: Put the package together
+        id: together
+        run: bash tools/package/package-macos.sh target/macos linux-worker/easylabs-worker
+      - name: Certify where the package was built
+        if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: target/package/*.dmg
+      - name: Check the package for traces of this computer
+        run: cargo run --locked --offline -p easylabs-publish-check -- --root "target/package/EasyLabs-$env:VERSION-macos-arm64" --no-cargo --no-tree --allow tools/publish-check/allow-package.txt
+      # As for Windows, a rehearsal goes on after something is wrong, to show all of it at once.
+      - name: Try the package out
+        if: ${{ success() || (!cancelled() && inputs.rehearse && steps.together.outcome == 'success') }}
+        timeout-minutes: 15
+        run: bash tools/package/try-package-macos.sh "target/package/EasyLabs-$env:VERSION-macos-arm64.dmg" macos-15.png
+      - name: Keep the package
+        id: keep
+        if: ${{ success() || (!cancelled() && inputs.rehearse && steps.together.outcome == 'success') }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-macos
+          path: |
+            target/package/*.dmg
+            target/package/*.dmg.sha256
+          retention-days: 14
+          if-no-files-found: error
+      # As for Linux, a rehearsal walks through an update to the package that is kept.
+      - name: Build an older version for an update
+        id: older
+        if: ${{ !cancelled() && inputs.rehearse && steps.together.outcome == 'success' }}
+        timeout-minutes: 45
+        run: bash tools/package/older-version.sh "target/package/EasyLabs-$env:VERSION-macos-arm64.dmg" target/update
+      - name: Walk through the update
+        if: ${{ !cancelled() && steps.older.outcome == 'success' }}
+        timeout-minutes: 15
+        run: bash tools/package/try-update.sh target/update macos-15-update.png
+      - name: Walk through an update that is cut short
+        if: ${{ !cancelled() && steps.older.outcome == 'success' }}
+        timeout-minutes: 15
+        run: bash tools/package/try-update.sh --cut target/update
+      - name: Keep both versions for the update on another macOS
+        id: keep-older
+        if: ${{ !cancelled() && steps.older.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: update-macos
+          path: target/update
+          retention-days: 1
+          if-no-files-found: error
+      - name: Keep the pictures of the window
+        if: ${{ !cancelled() && steps.together.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures-macos-15
+          path: macos-15*.png
+          retention-days: 14
+          if-no-files-found: warn
+
+  # Every version of macOS is a computer of its own. GitHub has none with macOS 13 or 14: that the
+  # programs are built for them is all that is checked of these.
+  try-macos:
+    name: package for macOS on macOS 26
+    needs: [check, package-macos]
+    if: ${{ needs.package-macos.outputs.kept == 'success' }}
+    continue-on-error: ${{ inputs.rehearse }}
+    runs-on: macos-26
+    timeout-minutes: 50
+    env:
+      VERSION: ${{ needs.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-macos
+          path: package
+      - name: Try the package out
+        timeout-minutes: 15
+        run: bash tools/package/try-package-macos.sh "package/EasyLabs-$env:VERSION-macos-arm64.dmg" macos-26.png
+      - name: Fetch both versions for an update
+        id: older
+        if: ${{ !cancelled() && inputs.rehearse && needs.package-macos.outputs.older == 'success' }}
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: update-macos
+          path: update
+      - name: Walk through the update
+        if: ${{ !cancelled() && steps.older.outcome == 'success' }}
+        timeout-minutes: 15
+        run: bash tools/package/try-update.sh update macos-26-update.png
+      - name: Walk through an update that is cut short
+        if: ${{ !cancelled() && steps.older.outcome == 'success' }}
+        timeout-minutes: 15
+        run: bash tools/package/try-update.sh --cut update
+      - name: Keep the pictures of the window
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures-macos-26
+          path: macos-26*.png
+          retention-days: 14
+          if-no-files-found: warn
+
+  # The only job that may change something in the repository. It runs nothing from the source.
+  draft:
+    name: draft of the release
+    needs: [check, package, package-linux, package-macos, try-macos]
+    if: ${{ !inputs.rehearse }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ needs.check.outputs.version }}
+      FINAL: ${{ inputs.final }}
+    steps:
+      - name: Is there no draft of this version yet?
+        run: |
+          $drafts = @(gh api "repos/$env:GH_REPO/releases" --paginate --jq '.[] | "\(.tag_name) \(.html_url)"' | Where-Object { $_.StartsWith("v$env:VERSION ") })
+          if ($LASTEXITCODE) { exit 1 }
+          if ($drafts.Count) { throw "There is one already: $($drafts[0]). Delete it on the releases page and start this job again; the package is kept." }
+      - name: Fetch the notes
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: notes
+      - name: Fetch the package for Windows
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+      - name: Fetch the package for Linux
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-linux
+      - name: Fetch the package for macOS
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-macos
+      - name: Make the draft
+        run: |
+          $zip = "EasyLabs-$env:VERSION-windows-x86_64.zip"
+          $tar = "EasyLabs-$env:VERSION-linux-x86_64.tar.gz"
+          $dmg = "EasyLabs-$env:VERSION-macos-arm64.dmg"
+          $sums = @{}
+          foreach ($file in $zip, $tar, $dmg) {
+            $said = ((Get-Content -LiteralPath "$file.sha256" -Raw) -split ' ')[0]
+            $sums[$file] = (Get-FileHash -LiteralPath $file -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($sums[$file] -ne $said) { throw "The checksum of $file is $($sums[$file]), not $said" }
+          }
+          $docs = "https://github.com/$env:GH_REPO/blob/v$env:VERSION/docs"
+          $notes = @(
+            (Get-Content -LiteralPath notes.md -Raw).TrimEnd()
+            ''
+            '### Download'
+            ''
+            "- **Windows** 10 and 11 (64-bit, Intel or AMD): ``$zip``. The programs are not signed, so Windows may warn you before it starts them."
+            "- **Linux** (64-bit, Intel or AMD) with a desktop, from Ubuntu 22.04, Debian 12, Fedora 40 or Linux Mint 21 on: ``$tar``."
+            "- **macOS** 13 and newer on a Mac with an Apple chip: ``$dmg``. Apple has not signed the program, so macOS wants you to allow it once; [First steps]($docs/first-steps.md#1-get-easylabs-and-start-it) shows how."
+            ''
+            "[First steps]($docs/first-steps.md) leads from the file to the first trained model, also [in German]($docs/first-steps.de.md)."
+            ''
+            'SHA-256:'
+            ''
+            '```text'
+            "$($sums[$zip])  $zip"
+            "$($sums[$tar])  $tar"
+            "$($sums[$dmg])  $dmg"
+            '```'
+          )
+          Set-Content -LiteralPath notes.md -Value $notes
+          $kind = @(if ($env:FINAL -ne 'true') { '--prerelease' })
+          $url = gh release create "v$env:VERSION" --draft @kind --target $env:GITHUB_SHA --title "EasyLabs $env:VERSION" --notes-file notes.md $zip "$zip.sha256" $tar "$tar.sha256" $dmg "$dmg.sha256"
+          if ($LASTEXITCODE) { exit 1 }
+          Add-Content -LiteralPath $env:GITHUB_STEP_SUMMARY -Value "The draft is at $url. Look at the notes and the files and try the package out. Then the owner of the project signs it on their own computer, ``tools/package/sign-release.ps1 -Version $env:VERSION``, and only then it is time for **Publish release**: EasyLabs refuses a release without a signature. To throw it away, delete the draft: nothing else remains."

@@ -1,0 +1,12 @@
+{
+  "schema": "easy-labs-tensor-graph-v1",
+  "batch": 12,
+  "context": 16,
+  "vocab": 16,
+  "nodes": [
+    { "id": "tokens", "op": "input_ids", "inputs": [], "options": {} },
+    { "id": "layer_01", "op": "embedding", "inputs": ["tokens"], "options": { "width": 8 } },
+    { "id": "layer_02", "op": "head", "inputs": ["layer_01"], "options": {} }
+  ],
+  "output": "layer_02"
+}

@@ -1,0 +1,31 @@
+[package]
+name = "easylabs-live"
+description = "The window's gateway to the real core: LiveCore implements the workbench trait Core with easylabs-core and its worker process."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+easylabs-api = { workspace = true }
+easylabs-caps = { workspace = true }
+easylabs-core = { workspace = true }
+easylabs-data = { workspace = true }
+easylabs-graph-model = { workspace = true }
+easylabs-ir = { workspace = true }
+easylabs-remote = { workspace = true }
+easylabs-std = { workspace = true }
+easylabs-workbench = { workspace = true }
+
+[dev-dependencies]
+# Installs a model from a folder, as the library does, for the tests that take it.
+easylabs-components = { workspace = true }
+# Reads an export back, as another program would find it.
+easylabs-weights = { workspace = true }
+# The tests play a full disk under the writes of easylabs-ir.
+easylabs-ir = { workspace = true, features = ["faults"] }
+# The messages of an agent that proposes a change.
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

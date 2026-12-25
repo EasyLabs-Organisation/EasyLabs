@@ -1,0 +1,14 @@
+[package]
+name = "easylabs-api"
+description = "Public interfaces of EasyLabs: tensor operations, block traits, registry, acceptance check, engine and commands."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+easylabs-ir = { workspace = true }
+thiserror = { workspace = true }
+
+[lints]
+workspace = true

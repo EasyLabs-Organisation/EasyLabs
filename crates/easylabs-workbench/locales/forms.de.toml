@@ -1,0 +1,62 @@
+# Texts of the forms and run views of the workbench: German.
+#
+# A test of this crate checks them against the texts the code asks for, so that no key is
+# used without a text and no text stays unused. No section name here is used in the text
+# files of `easylabs-i18n`.
+#
+# {name} is a placeholder. Keep every placeholder in a translation, with the same name.
+
+# What a field of a block says about the text typed into it.
+[form.param]
+not_a_number = "„{text}“ ist keine Zahl. Schreibe sie wie 0,1 oder 1e-3."
+ambiguous = "„{text}“ kann tausend oder eins heißen. Schreibe Tausender ohne Punkt (1000) und Dezimalstellen mit Komma (1,000)."
+not_whole = "„{text}“ ist keine ganze Zahl. Schreibe sie ohne Komma, zum Beispiel 64."
+not_a_switch = "Wähle ja oder nein (true oder false)."
+too_large = "„{text}“ ist zu groß, um verwendet zu werden."
+too_long = "Der Text ist {length} Byte lang; dieses Projekt erlaubt höchstens {maximum}."
+empty_required = "Dieser Wert wird gebraucht; der Baustein hat dafür keine Vorgabe."
+no_default = "„{name}“ hat keinen Vorgabewert, auf den es zurückgesetzt werden könnte."
+unknown = "Der Baustein hat keinen Parameter „{name}“."
+wrong_kind = "In der Datei steht hier ein Wert der Art „{found}“, der Baustein braucht aber die Art „{expected}“."
+
+# The kinds of values of a parameter, as words in a sentence.
+[form.kind]
+int = "ganze Zahl"
+float = "Kommazahl"
+bool = "ja oder nein"
+text = "Text"
+
+# Why a block cannot be copied as a variant.
+[form.variant]
+native = "Dieser Baustein ist als kompilierter Code in EasyLabs eingebaut. Einen Quelltext zum Kopieren hat er noch nicht."
+
+# What the form of a recipe says about a field.
+[form.recipe]
+not_a_count = "„{text}“ ist keine ganze Zahl ab 0. Schreibe sie ohne Komma und ohne Trennzeichen."
+too_large = "„{text}“ ist für dieses Feld zu groß."
+at_least_one = "Mindestens 1 ist nötig."
+over_limit = "{value} ist mehr, als dieses Projekt erlaubt ({limit}). Das Sicherheitsprofil legt diese Grenze fest."
+path = "Schreibe einen Pfad innerhalb des Projektordners, mit „/“, zum Beispiel graphs/main.json. Technischer Hinweis (englisch): {detail}"
+block_id = "Der Name dieses Bausteins ist nicht gültig. Technischer Hinweis (englisch): {detail}"
+block_params = "Die Einstellungen dieses Bausteins sind nicht gültig. Technischer Hinweis (englisch): {detail}"
+invalid = "Dieser Wert ist nicht gültig. Technischer Hinweis (englisch): {detail}"
+
+# One line about a run, for people who cannot see the curve.
+[run_summary]
+no_steps = "Noch kein Schritt."
+step_total_falling = "Schritt {step} von {total}, Verlust {loss}, sinkt."
+step_total_rising = "Schritt {step} von {total}, Verlust {loss}, steigt."
+step_total_flat = "Schritt {step} von {total}, Verlust {loss}, etwa gleich."
+step_total_single = "Schritt {step} von {total}, Verlust {loss}."
+step_falling = "Schritt {step}, Verlust {loss}, sinkt."
+step_rising = "Schritt {step}, Verlust {loss}, steigt."
+step_flat = "Schritt {step}, Verlust {loss}, etwa gleich."
+step_single = "Schritt {step}, Verlust {loss}."
+failed = "Mit einem Fehler bei Schritt {step} gestoppt ({code})."
+cancelled = "Bei Schritt {step} angehalten."
+again = "Läuft wieder, bei Schritt {step}."
+again_total = "Läuft wieder, bei Schritt {step} von {total}."
+
+[plural.run_finished]
+one = "Nach {count} Schritt fertig, letzter Verlust {loss}."
+other = "Nach {count} Schritten fertig, letzter Verlust {loss}."

@@ -1,0 +1,20 @@
+{
+  "format": "text",
+  "name": "sentences",
+  "schema_version": 1,
+  "splits": [
+    {
+      "bytes": 9277,
+      "file": "data/sentences/train.txt",
+      "name": "train",
+      "sha256": "99a9b58a4feb34325066e28327e1990c49c6610b33bc0e0971c12f869bd5c917"
+    },
+    {
+      "bytes": 1459,
+      "file": "data/sentences/validation.txt",
+      "name": "validation",
+      "sha256": "6f1c021d4dacbd2b2ba2447d8f07379f01ac40b27218f72a76cd57cb01311c3c"
+    }
+  ],
+  "title": "Example sentences"
+}

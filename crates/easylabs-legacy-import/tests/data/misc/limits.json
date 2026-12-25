@@ -1,0 +1,9 @@
+{
+  "backend": "Windows Job Object",
+  "committed_memory_mib_readback": 128,
+  "cpu_hard_percent_readback": 25,
+  "elapsed_ms": 136,
+  "run_sha256": "17e2f1b1c97d3edbc1bcf14496c07f6396f18f14d1a8a45417248b226fc7fb65",
+  "schema": "kb-hard-limits-v1",
+  "trainer_threads": 1
+}

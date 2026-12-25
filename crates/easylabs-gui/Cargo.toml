@@ -1,0 +1,71 @@
+[package]
+name = "easylabs-gui"
+description = "The EasyLabs program: the window with its six areas, docking, command palette and status bar."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "easylabs-gui"
+path = "src/main.rs"
+
+[features]
+# The program takes releases from a server on this computer and their key from outside, to walk
+# through an update with two whole packages (docs/building.md, "Trying out an update"). A build
+# without debug assertions refuses it.
+local-releases-for-tests = ["easylabs-components/plain-loopback-for-tests"]
+
+[dependencies]
+easylabs-api = { workspace = true }
+# The time of the computer, and what a window asks of the system: on Windows the shell, on a Mac
+# its languages, its menu and a message without a window.
+easylabs-caps = { workspace = true }
+easylabs-compare = { workspace = true }
+easylabs-components = { workspace = true, features = ["https", "gzip", "system-space"] }
+easylabs-devices = { workspace = true }
+easylabs-egui-kit = { workspace = true }
+easylabs-graph-model = { workspace = true }
+easylabs-graph-view = { workspace = true }
+easylabs-i18n = { workspace = true }
+easylabs-ir = { workspace = true }
+easylabs-learn = { workspace = true }
+easylabs-theme = { workspace = true }
+easylabs-core = { workspace = true }
+easylabs-live = { workspace = true }
+easylabs-update = { workspace = true }
+easylabs-workbench = { workspace = true }
+eframe = { workspace = true }
+egui = { workspace = true }
+egui_tiles = { workspace = true }
+thiserror = { workspace = true }
+
+# Shows the file dialogs of Windows and of a Mac.
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+rfd = { workspace = true }
+
+# Shows the file dialogs of the desktop: through its portal, which needs no library of the
+# desktop at build time, and in front of the window also under Wayland.
+[target.'cfg(target_os = "linux")'.dependencies]
+rfd = { workspace = true, features = ["wayland", "xdg-portal"] }
+
+[dev-dependencies]
+easylabs-egui-kit = { workspace = true, features = ["testing"] }
+# The tests of the window run against the stand-in core `FakeCore`.
+easylabs-workbench = { workspace = true, features = ["fake"] }
+egui_kittest = { workspace = true }
+# Packages of a newer version and their checksums, which the tests of the update make.
+flate2 = { workspace = true }
+sha2 = { workspace = true }
+# Packs the pictures of the README, which the example `readme_pictures` takes.
+image = { workspace = true, features = ["png"] }
+# Lists of releases, written as the public releases interface writes them.
+serde_json = { workspace = true }
+
+[[example]]
+name = "readme_pictures"
+# How a picture is framed has a test.
+test = true
+
+[lints]
+workspace = true

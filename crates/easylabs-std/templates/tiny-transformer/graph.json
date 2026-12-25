@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "name": "tiny-transformer",
+  "nodes": [
+    { "id": "ids", "block": "std.input_ids", "params": { "vocab": 16, "context": 16 } },
+    {
+      "id": "emb",
+      "block": "std.embedding",
+      "inputs": { "x": { "node": "ids", "port": "out" } },
+      "params": { "vocab": 16, "width": 32 }
+    },
+    {
+      "id": "pos",
+      "block": "std.position",
+      "inputs": { "x": { "node": "emb", "port": "out" } },
+      "params": { "context": 16 }
+    },
+    { "id": "ln1", "block": "std.layernorm", "inputs": { "x": { "node": "pos", "port": "out" } } },
+    {
+      "id": "attn",
+      "block": "std.attention",
+      "inputs": { "x": { "node": "ln1", "port": "out" } },
+      "params": { "heads": 4 }
+    },
+    {
+      "id": "res1",
+      "block": "std.add",
+      "inputs": { "a": { "node": "pos", "port": "out" }, "b": { "node": "attn", "port": "out" } }
+    },
+    { "id": "ln2", "block": "std.layernorm", "inputs": { "x": { "node": "res1", "port": "out" } } },
+    {
+      "id": "ffn",
+      "block": "std.ffn",
+      "inputs": { "x": { "node": "ln2", "port": "out" } },
+      "params": { "ratio": 2 }
+    },
+    {
+      "id": "res2",
+      "block": "std.add",
+      "inputs": { "a": { "node": "res1", "port": "out" }, "b": { "node": "ffn", "port": "out" } }
+    },
+    { "id": "lnf", "block": "std.layernorm", "inputs": { "x": { "node": "res2", "port": "out" } } },
+    {
+      "id": "out",
+      "block": "std.head",
+      "inputs": { "x": { "node": "lnf", "port": "out" } },
+      "params": { "vocab": 16 }
+    }
+  ],
+  "outputs": [ { "node": "out", "port": "out" } ]
+}

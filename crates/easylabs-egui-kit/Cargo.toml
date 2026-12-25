@@ -1,0 +1,34 @@
+[package]
+name = "easylabs-egui-kit"
+description = "The shared drawing layer of the EasyLabs interface: the design values as an egui theme, and the building blocks every area uses."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Helpers for tests of crates that draw with this kit: harness with a theme, named
+# regions, idle and accessibility checks.
+testing = ["dep:egui_kittest", "dep:egui-wgpu", "dep:image"]
+
+[dependencies]
+easylabs-i18n = { workspace = true }
+easylabs-theme = { workspace = true }
+# `default_fonts`: the built-in fonts that `FontSource::Builtin` stands for.
+# `experimental`: brings no package, only makes the styles of single widgets public. The theme
+# needs it to give buttons another edge than text fields, which `Visuals` cannot tell apart.
+egui = { workspace = true, features = ["default_fonts", "experimental"] }
+thiserror = { workspace = true }
+egui_kittest = { workspace = true, optional = true }
+# The shared adapter of the `testing` pictures and their way to the driver (see
+# `testing::renderer`).
+egui-wgpu = { workspace = true, optional = true }
+image = { workspace = true, optional = true }
+
+[dev-dependencies]
+# The tests of this crate use its own `testing` helpers.
+easylabs-egui-kit = { workspace = true, features = ["testing"] }
+egui_kittest = { workspace = true }
+
+[lints]
+workspace = true

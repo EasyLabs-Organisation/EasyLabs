@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "name": "tiny-mlp",
+  "nodes": [
+    { "id": "ids", "block": "std.input_ids", "params": { "vocab": 32, "context": 16 } },
+    {
+      "id": "emb",
+      "block": "std.embedding",
+      "inputs": { "x": { "node": "ids", "port": "out" } },
+      "params": { "vocab": 32, "width": 32 }
+    },
+    {
+      "id": "l1",
+      "block": "std.linear",
+      "inputs": { "x": { "node": "emb", "port": "out" } },
+      "params": { "width": 64 }
+    },
+    { "id": "act", "block": "std.gelu", "inputs": { "x": { "node": "l1", "port": "out" } } },
+    {
+      "id": "l2",
+      "block": "std.linear",
+      "inputs": { "x": { "node": "act", "port": "out" } },
+      "params": { "width": 32 }
+    },
+    {
+      "id": "out",
+      "block": "std.head",
+      "inputs": { "x": { "node": "l2", "port": "out" } },
+      "params": { "vocab": 32 }
+    }
+  ],
+  "outputs": [ { "node": "out", "port": "out" } ]
+}

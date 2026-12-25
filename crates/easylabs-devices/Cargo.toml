@@ -1,0 +1,22 @@
+[package]
+name = "easylabs-devices"
+description = "Device detection for EasyLabs: what the computer holds, what of it EasyLabs can compute on, and whether a planned run fits."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+easylabs-components = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+wgpu = { workspace = true }
+
+# On Windows helper programs run in a Job Object that ends them and everything they start. On
+# macOS the kernel is asked about the machine.
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+easylabs-caps = { workspace = true }
+
+[lints]
+workspace = true

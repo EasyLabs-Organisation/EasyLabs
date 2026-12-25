@@ -1,0 +1,15 @@
+[package]
+name = "easylabs-i18n"
+description = "Every text a person reads in EasyLabs, in English and German, and the explanations of all error codes."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+easylabs-ir = { workspace = true }
+thiserror = { workspace = true }
+toml = { workspace = true }
+
+[lints]
+workspace = true

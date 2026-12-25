@@ -1,0 +1,41 @@
+{
+  "schema": "studio-architecture-a01",
+  "name": "Kleine GRU-KI von Grund auf",
+  "vocab": 16,
+  "context": 16,
+  "training": {
+    "steps": 50,
+    "batch": 12,
+    "seed": 17,
+    "lr": 0.004,
+    "optimizer": "adamw"
+  },
+  "layers": [
+    {
+      "type": "embedding",
+      "options": {
+        "width": 48
+      }
+    },
+    {
+      "type": "gru",
+      "options": {
+        "layers": 1
+      }
+    },
+    {
+      "type": "ffn",
+      "options": {
+        "ratio": 2
+      }
+    },
+    {
+      "type": "rmsnorm",
+      "options": {}
+    },
+    {
+      "type": "head",
+      "options": {}
+    }
+  ]
+}

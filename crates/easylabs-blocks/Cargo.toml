@@ -1,0 +1,25 @@
+[package]
+name = "easylabs-blocks"
+description = "Blocks of a project folder in EasyLabs: formula and script blocks as files, their acceptance, variants of other blocks, and the one-way bridge from a formula to a script."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+easylabs-api = { workspace = true }
+easylabs-formula = { workspace = true }
+easylabs-ir = { workspace = true }
+easylabs-script = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+easylabs-ir = { workspace = true, features = ["faults"] }
+
+[target.'cfg(windows)'.dependencies]
+winapi-util = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "id": "tiny-mlp",
+  "level": "beginner",
+  "title": {
+    "en": "Tiny network: which letter comes next?",
+    "de": "Kleines Netz: Welcher Buchstabe kommt als Nächstes?"
+  },
+  "summary": {
+    "en": "Learns which letter often follows the current one, from a short story.",
+    "de": "Lernt an einer kurzen Geschichte, welcher Buchstabe oft auf den aktuellen folgt."
+  },
+  "description": {
+    "en": "A small network of four layers reads a short story one letter at a time and guesses the next letter. It sees only the current letter, so it can learn which letter tends to follow which, but not whole words. At the start every guess is as good as chance; after a few hundred steps the model knows, for example, that a space often follows a full stop.",
+    "de": "Ein kleines Netz aus vier Schichten liest eine kurze Geschichte Buchstabe für Buchstabe und rät den nächsten Buchstaben. Es sieht nur den aktuellen Buchstaben; es kann also lernen, welcher Buchstabe oft auf welchen folgt, aber keine ganzen Wörter. Am Anfang ist jeder Tipp so gut wie Zufall; nach einigen hundert Schritten weiß das Modell zum Beispiel, dass nach einem Punkt oft ein Leerzeichen kommt."
+  },
+  "learn": [
+    {
+      "en": "What a token, an embedding and a layer are, in a model you can read from left to right.",
+      "de": "Was ein Token, eine Einbettung und eine Schicht sind, an einem Modell, das man von links nach rechts lesen kann."
+    },
+    {
+      "en": "How to read a loss curve: with 29 different letters, guessing every letter with the same chance gives a loss of ln 29, about 3.37. A value below that means the model guesses better, but at first mostly because it names frequent letters more often, which needs no reading at all: always naming every letter with its share of the story gives about 2.9. Only below that has the model learnt something from the letter it reads.",
+      "de": "Wie man eine Verlustkurve liest: Bei 29 verschiedenen Zeichen ergibt Raten, bei dem jedes Zeichen dieselbe Chance hat, einen Verlust von ln 29, etwa 3,37. Ein Wert darunter heißt, dass das Modell besser rät, am Anfang aber vor allem, weil es häufige Zeichen öfter nennt, wofür es nichts lesen muss: Jedes Zeichen immer mit seinem Anteil an der Geschichte zu nennen ergibt etwa 2,9. Erst darunter hat das Modell etwas aus dem Buchstaben gelernt, den es liest."
+    },
+    {
+      "en": "Why the loss stops falling at some point: a model that sees one letter cannot be sure of the next one.",
+      "de": "Warum der Verlust irgendwann nicht weiter fällt: Ein Modell, das einen Buchstaben sieht, kann sich des nächsten nicht sicher sein."
+    }
+  ],
+  "next": [
+    {
+      "en": "Change the learning rate of the schedule from 0.5 to 0.05 and to 2, and compare the three loss curves.",
+      "de": "Ändere die Lernrate des Plans von 0,5 auf 0,05 und auf 2 und vergleiche die drei Verlustkurven."
+    },
+    {
+      "en": "Remove \"GELU\" and connect the \"Linear\" before it straight to the \"Linear\" after it. Does the model get worse?",
+      "de": "Entferne „GELU“ und verbinde das „Linear“ davor direkt mit dem „Linear“ dahinter. Wird das Modell schlechter?"
+    },
+    {
+      "en": "Make the embedding narrower (width 8) or wider (width 64) and watch how fast the loss falls.",
+      "de": "Mache die Einbettung schmaler (Breite 8) oder breiter (Breite 64) und beobachte, wie schnell der Verlust fällt."
+    },
+    {
+      "en": "Make a project from the template \"Character language model\": it reads letters too, but can look back. Compare its training loss and, after the runs, its loss on unseen data with those of this template. It also differs in its text, window length, optimizer, number of steps, width and depth, so the comparison does not show what looking back alone is worth.",
+      "de": "Lege ein Projekt aus der Vorlage „Zeichen-Sprachmodell“ an: Sie liest ebenfalls Buchstaben, kann aber zurückschauen. Vergleiche ihren Trainingsverlust und nach den Läufen ihren Verlust auf ungesehenen Daten mit denen dieser Vorlage. Sie unterscheidet sich auch im Text, in Fensterlänge, Optimierer, Schrittzahl, Breite und Tiefe; der Vergleich zeigt deshalb nicht, was das Zurückschauen allein wert ist."
+    }
+  ],
+  "data_origin": {
+    "en": "A short story of about 1,950 characters, written for EasyLabs and free of any claim, in lower-case letters, spaces, full stops and commas. It is cut into windows of 16 letters, a new window every 8 letters; the first nine tenths of the story are for training, the rest for validation.",
+    "de": "Eine kurze Geschichte von etwa 1.950 Zeichen, eigens für EasyLabs geschrieben und frei von Rechten Dritter, in Kleinbuchstaben, Leerzeichen, Punkten und Kommas. Sie ist in Fenster von 16 Zeichen geschnitten, alle 8 Zeichen ein neues Fenster; die ersten neun Zehntel der Geschichte dienen dem Training, der Rest der Validierung."
+  },
+  "vocabulary": [" ", "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z", ".", ","]
+}

@@ -1,0 +1,697 @@
+# EasyLabs texts of the area Library: German.
+#
+# The components that can be added after installation, and what this computer holds.
+# The same entries stand in library.en.toml (English). The rules are those of the text
+# files of easylabs-i18n:
+# - The key of a text is the section and the name: [section] components is
+#   "section.components".
+# - A name in braces, like {name}, is a placeholder the program fills in. Keep every
+#   placeholder, with the same name, in a translation.
+# - [plural.files] has the forms "one" and "other"; {count} is the number.
+# - [error.EL-COMP-312] explains one error code: what happened, why, what to do.
+# - Both files must have the same entries; the program refuses them otherwise.
+
+[section]
+models = "Modelle & Daten"
+components = "Komponenten"
+blocks = "Bausteine"
+computer = "Rechner"
+
+# "Blocks": the blocks the open project describes itself, and the built-in ones.
+[blocks]
+status = "{usable} von {own} eigenen Bausteinen benutzbar"
+no_project = "Kein Projekt ist offen"
+no_project_hint = "Öffne ein Projekt: Seine eigenen Bausteine gehören zu ihm und erscheinen hier."
+not_read = "Die Bausteine sind noch nicht gelesen"
+not_read_hint = "Lesen und Prüfen dauern einen Moment. Hat es nicht geklappt, steht der Grund unten im Fenster."
+read_again = "Noch einmal lesen"
+read_only = "Die Bausteine dieses Projekts werden gezeigt, aber keiner davon wird ausgeführt, bis du das Projekt freigibst."
+search_hint = "Bausteine suchen"
+search_name = "Bausteine nach Name, Kennung oder Zustand suchen"
+group_own = "Aus diesem Projekt · {count}"
+group_models = "Eingebaut, für Modelle · {count}"
+group_training = "Eingebaut, fürs Training · {count}"
+none_own = "Dieses Projekt hat noch keine eigenen Bausteine."
+nothing_found = "Kein Baustein passt zur Suche."
+row = "{name} · {state}"
+name_with_id = "{title} ({id})"
+pick = "Wähle einen Baustein"
+pick_hint = "Hier erscheinen sein Zustand, seine Quelle und was du damit tun kannst."
+name = "Kennung"
+kind = "Art"
+written_as = "Geschrieben als"
+variant_of = "Variante von"
+show_original = "Original zeigen"
+state_title = "Zustand"
+checked = "Geprüft, du kannst ihn benutzen."
+checked_how = "Was genau geprüft wurde"
+gradient = "Sein Gradient stimmt an {points} zufälligen Punkten mit einer gemessenen Steigung überein."
+gradient_unchecked = "Seine Werte haben die Prüfung bestanden, aber sein Gradient ließ sich nicht berechnen. Ein falscher Gradient würde ein Training ohne jede Meldung verderben, darum benutzt kein Lauf diesen Baustein."
+draft = "Er wurde gelesen, aber nicht geprüft. Nichts aus einem Projekt wird ausgeführt, bevor du das Projekt freigibst."
+refused = "Dieser Baustein ist nicht benutzbar"
+take_over = "Änderung übernehmen und prüfen"
+use_in_training = "Im Training benutzen"
+put_into_graph = "In den Graphen einsetzen"
+make_variant = "Variante anlegen"
+making = "Die Variante wird angelegt …"
+variant_read_only = "Eine Variante kannst du anlegen, sobald du das Projekt freigibst; bis dahin wird der Ordner nicht verändert."
+open_editor = "Im Editor öffnen"
+discard = "Variante verwerfen …"
+discard_question = "Diese Variante wirklich verwerfen? Ihre Dateien werden gelöscht, mit allem, was du darin geändert hast. Läufe behalten ihre eigenen Kopien."
+discard_yes = "Verwerfen"
+discard_no = "Behalten"
+discarding = "Die Variante wird verworfen …"
+params = "Einstellungen"
+param_needed = "Muss angegeben werden."
+param_default = "Ohne Angabe: {value}."
+source = "Quelle"
+difference = "Unterschied zum Original"
+difference_edited = "Der Unterschied erscheint, sobald du die Änderung übernimmst."
+difference_legend = "Eine Zeile mit - steht nur im Original, eine Zeile mit + nur in der Variante."
+comparing = "Wird mit dem Original verglichen …"
+same = "Die Variante unterscheidet sich noch nicht vom Original."
+made = "Variante {block} angelegt."
+discarded = "Variante {block} verworfen."
+make_failed = "Die Variante ließ sich nicht anlegen"
+discard_failed = "Die Variante ließ sich nicht verwerfen"
+open_failed = "Die Datei ließ sich nicht öffnen"
+compare_failed = "Die Variante ließ sich nicht vergleichen"
+
+[blocks.state]
+accepted = "geprüft und benutzbar"
+unsuited = "geprüft, passt aber nicht zu den Daten"
+built_in = "eingebaut"
+gradient_unchecked = "nicht benutzbar: Gradient ungeprüft"
+edited = "geändert, nicht übernommen"
+rejected = "abgelehnt"
+draft = "Entwurf, nicht geprüft"
+
+[blocks.values]
+reference = "Seine Zahlen stimmen mit einer zweiten Rechnung überein, die der Baustein zum Vergleich mitbringt."
+recomputed = "Er rechnet, was in seiner Quelle steht. Ob das ist, was sein Titel verspricht, wurde nicht verglichen: Der Baustein bringt keine zweite Rechnung mit."
+consistent = "Er gibt jedes Mal dieselben Zahlen, aber nichts sagt, ob es die richtigen sind."
+built_in = "Dieser Baustein gehört zu EasyLabs und wurde zusammen mit ihm getestet."
+
+# Where a fault is, before what is wrong there.
+[blocks.at]
+line = "Zeile {line}: {what}"
+column = "Zeile {line}, Spalte {column}: {what}"
+mark = "In dieser Zeile ist der Fehler"
+similar = "Meintest du „{name}“?"
+
+[blocks.kinds]
+layer = "Schicht (ein Teil eines Modells)"
+loss = "Verlust"
+metric = "Metrik"
+optimizer = "Optimierer"
+schedule = "Lernratenplan"
+sampler = "Sampler (wählt das nächste Token)"
+data_step = "Datenschritt"
+
+[blocks.written]
+formula = "Formel"
+script = "Skript"
+native = "kompilierter Code"
+
+# What the original side of a difference is, if it is not the original as it is now.
+[blocks.with]
+kept_copy = "Das Original hat sich geändert, seit diese Variante angelegt wurde. Verglichen wird mit der Kopie, die die Variante von ihrem Ausgangspunkt behält."
+kept_copy_alone = "Das Original ist nicht mehr in diesem Projekt. Verglichen wird mit der Kopie, die die Variante von ihrem Ausgangspunkt behält."
+changed_original = "Das Original hat sich geändert, seit diese Variante angelegt wurde, und die Variante behält keine Kopie. Verglichen wird mit dem Original, wie es jetzt ist."
+
+# "New block…": what a block of one's own is to be, and what comes of it.
+[new_block]
+button = "Neuer Baustein …"
+title = "Neuer Baustein"
+hint = "Er beginnt als kurzes Beispiel, das schon rechnet. Du änderst ihn in deinem Editor."
+name = "Name des Bausteins"
+empty = "Gib dem Baustein einen Namen."
+does = "Was soll er tun?"
+read_only = "Einen Baustein kannst du anlegen, sobald du das Projekt freigibst."
+making = "Der Baustein wird angelegt und geprüft …"
+made = "Baustein „{block}“ angelegt."
+failed = "Der Baustein ließ sich nicht anlegen"
+
+[new_block.loss]
+title = "Verlust"
+text = "Sagt, wie falsch das Modell liegt. Das Training versucht, ihn zu verkleinern."
+name = "Mein Verlust"
+
+[new_block.layer]
+title = "Schicht"
+text = "Ein Teil eines Modells. Sie berechnet neue Zahlen aus denen, die sie bekommt."
+name = "Meine Schicht"
+
+[new_block.schedule]
+title = "Lernratenplan"
+text = "Legt die Lernrate für jeden Schritt fest."
+name = "Mein Lernratenplan"
+
+[new_block.optimizer]
+title = "Optimierer"
+text = "Ändert nach jedem Schritt die Parameter des Modells, mithilfe der Gradienten."
+name = "Mein Optimierer"
+
+# "Models & data": the open models and datasets EasyLabs downloads from their source.
+[models]
+reading = "Die Bibliothek auf diesem Rechner wird gelesen …"
+open_failed = "Die Bibliothek ließ sich nicht lesen"
+back = "Zurück zu allen Einträgen"
+show_failed = "Das ließ sich nicht zeigen"
+group_models = "Modelle · {count}"
+group_train = "Zum Trainieren · {count}"
+group_look = "Nur zum Ansehen · {count}"
+group_look_hint = "Damit kannst du noch nicht trainieren."
+no_training = "Damit kannst du noch nicht trainieren."
+more_side = "Mehr: Platz und neuere Versionen"
+no_models = "In dieser Version gibt es noch keine Modelle, nur Datensätze."
+empty_title = "Nichts passt"
+empty_hint = "Kein Eintrag passt zur Suche und zu den Filtern oben."
+empty_clear = "Alles zeigen"
+overline = "{kind} · {publisher}"
+facts = "{size} · {license}"
+size_unchecked = "Größe noch nicht geprüft"
+partly_here = "Teilweise heruntergeladen ({size})"
+newer_at_source = "Die Quelle hat eine neuere Version"
+card_name = "{name}, {state}"
+action_for = "{action}: {name}"
+why_not = "Warum noch nicht?"
+load_ellipsis = "Herunterladen …"
+go_on_ellipsis = "Weiter herunterladen …"
+repair_ellipsis = "Reparieren …"
+update_ellipsis = "Aktualisieren …"
+details = "Einzelheiten"
+not_released_title = "Warum es noch nicht heruntergeladen werden kann"
+holds_sizes = "An der Quelle noch nicht geprüfte Größen: {count}."
+holds_checksums = "An der Quelle noch nicht geprüfte Prüfsummen: {count}."
+holds_files = "Welche Dateien"
+not_released_next = "Eine spätere Version von EasyLabs bringt die fehlenden Werte mit. Du musst nichts tun."
+load = "Zustimmen und herunterladen ({size})"
+agree_note = "Mit dem Klick stimmst du der Lizenz {license} zu. Du kannst jederzeit anhalten und alles wieder löschen."
+exactly = "Genau das wird heruntergeladen"
+details_fold = "Angaben und Lizenz"
+go_on = "Weiter herunterladen"
+repair = "Neu herunterladen und reparieren ({size})"
+update = "Neue Version herunterladen ({size})"
+load_note = "Jede Datei wird gegen ihre Größe und SHA-256-Prüfsumme geprüft, bevor sie an ihren Platz kommt. Du kannst jederzeit anhalten und alles hier wieder löschen."
+space_short = "Der Platz reicht vielleicht nicht: auf diesem Laufwerk sind {free} frei. Der Download verlangt {needed}, damit das Laufwerk nicht ganz voll wird."
+deleting = "Wird gelöscht …"
+takes = "Belegt auf diesem Rechner"
+place = "Hier liegen die Dateien, im EasyLabs-Ordner"
+add_to_project = "Ins Projekt übernehmen"
+go_to_start = "Zum Start"
+only_look = "Du kannst die Datei mit anderen Programmen öffnen."
+more = "Dateien und Löschen"
+use_model = "Ein heruntergeladenes Modell kannst du in dein Projekt übernehmen. Dann kann ein Lauf mit seinen Zahlen beginnen. Seine Dateien lassen sich auch mit anderen Programmen öffnen."
+use_tokenizer = "EasyLabs benutzt einen Tokenizer aus der Bibliothek noch nicht. Du kannst seine Dateien mit anderen Programmen öffnen."
+show_files = "Dateien zeigen"
+delete_partial = "Löschen, was schon da ist"
+delete_question = "{name} löschen? Das gibt {size} frei. Du kannst es später wieder herunterladen."
+delete_confirm = "Ja, löschen"
+keep = "Behalten"
+loaded = "Heruntergeladen und geprüft: {size}."
+already_here = "Es war schon da und ist geprüft ({size}); es wurde nichts heruntergeladen."
+deleted = "Gelöscht. Entfernte Dateien: {files}."
+kept = "Behalten, weil EasyLabs sie nicht geschrieben hat oder sie verändert wurden: {paths}"
+stopped = "Der Download wurde angehalten"
+load_failed = "Der Download hat nicht geklappt"
+delete_failed = "Das Löschen hat nicht geklappt"
+fact_kind = "Art"
+fact_publisher = "Herausgeber"
+fact_size = "Größe"
+fact_files = "Dateien"
+fact_revision = "Version"
+revision_unchecked = "noch nicht geprüft"
+fact_source = "Quelle"
+files = "Dateien und ihre Größen"
+offer_files = "Dateien ({count}), jede mit der Größe und SHA-256-Prüfsumme, gegen die sie geprüft wird:"
+checksum_unchecked = "noch nicht geprüft"
+open_source = "Seite der Quelle öffnen"
+freshness = "Neuere Version?"
+license_title = "Lizenz"
+fact_license = "Lizenz"
+fact_license_page = "Seite der Lizenz"
+read_license = "Lizenz lesen"
+space = "Platz"
+space_used = "Belegt von der Bibliothek"
+space_free = "Frei auf diesem Laufwerk"
+space_unknown = "unbekannt"
+sources = "Quellen"
+sources_hint = "Fragt jede Quelle, welche Version sie jetzt anbietet. Es wird nichts heruntergeladen."
+check_all = "Quellen nach neueren Versionen fragen"
+checking = "Die Quellen werden gefragt …"
+checked_current = "Jede Quelle bietet die Version der Liste an (geprüft: {current})."
+checked_moved = "Neuer an der Quelle: {moved}. Wie in der Liste: {current}."
+checked_failed = "Nicht erreicht: {failed}. Neuer an der Quelle: {moved}. Wie in der Liste: {current}."
+network_note = "In der Bibliothek geht EasyLabs nur nach deinem Klick ins Internet: wenn du etwas herunterlädst oder die Quellen nach neueren Versionen fragst."
+
+[models_filter]
+search_hint = "Nach Name, Herausgeber oder Lizenz suchen"
+search_name = "Die Bibliothek durchsuchen"
+kind = "Art"
+all_kinds = "Alle"
+models = "Modelle"
+datasets = "Datensätze"
+state = "Zustand"
+all_states = "Alle"
+here = "Auf diesem Rechner"
+loadable = "Bereit zum Herunterladen"
+not_released = "Noch nicht verfügbar"
+
+[models_announce]
+loaded = "{name} ist heruntergeladen und geprüft."
+stopped = "Der Download von {name} wurde angehalten. Was schon da ist, bleibt."
+load_failed = "Der Download von {name} hat nicht geklappt."
+deleted = "{name} wurde gelöscht."
+delete_failed = "Das Löschen von {name} hat nicht geklappt."
+checked = "Die Quellen wurden gefragt. Neuer: {moved}. Nicht erreicht: {failed}."
+
+# Taking a downloaded model into the open project.
+[take_model]
+title = "Im Projekt benutzen"
+hint = "EasyLabs legt die Dateien des Modells in den Ordner deines Projekts. Das braucht dort höchstens {size} Platz. Es wird dafür nichts heruntergeladen."
+take = "Ins Projekt übernehmen"
+taking = "Das Modell wird geprüft und ins Projekt übernommen …"
+cannot_stop = "Das lässt sich nicht abbrechen. Das Fenster schließt erst, wenn es fertig ist."
+done = "Übernommen. Im Projekt heißt das Modell {name}. Du findest es im Bereich Trainieren unter „Womit beginnen?“."
+is_there = "Dieses Projekt hat das Modell schon, unter dem Namen {name}. Du findest es im Bereich Trainieren unter „Womit beginnen?“."
+no_graph = "Der Graph des Modells kommt noch nicht mit: Er sagt, wie das Modell gebaut ist. Ein Lauf kann erst mit dem Modell beginnen, wenn dein Projekt einen Graphen hat, der genau so gebaut ist."
+other_profile = "Im Profil „Lernen“ beginnt kein Lauf mit einem fertigen Modell. Das Profil „{profile}“ erlaubt es: Klicke oben auf den Namen des Projekts, dann auf „{button}“, und wähle es."
+learning_only = "Dieses Projekt ist für das Profil „Lernen“ gemacht, und darin beginnt kein Lauf mit einem fertigen Modell. Beginne hier mit einem deiner eigenen Läufe."
+no_project = "Öffne zuerst ein Projekt."
+read_only = "Dieses Projekt darf EasyLabs bisher nur lesen. Gib es zuerst frei."
+busy = "EasyLabs übernimmt gerade ein anderes Modell. Warte, bis das fertig ist."
+failed = "Das Modell wurde nicht übernommen"
+see_details = "siehe technische Einzelheiten"
+announce_done = "{name} ist jetzt im Projekt."
+announce_failed = "{name} wurde nicht ins Projekt übernommen."
+
+[list]
+count = "{shown} von {all}"
+group = "{kind} · {count}"
+row = "{title} · {state} · {size} · {fit}"
+reading = "Die Komponenten auf diesem Rechner werden gelesen …"
+open_failed = "Die Komponenten konnten nicht gelesen werden"
+
+[catalog]
+built_in = "In EasyLabs eingebaute Liste, Stand {revision}"
+stored = "Früher von der Quelle heruntergeladene Liste, Stand {revision}"
+built_in_newer = "In EasyLabs eingebaute Liste, Stand {revision}: neuer als der heruntergeladene Stand {stored}"
+stored_invalid = "In EasyLabs eingebaute Liste, Stand {revision}: die heruntergeladene Liste wurde abgelehnt ({code})"
+load = "Katalog von der Quelle herunterladen"
+loading = "Die Quelle wird nach ihrem Katalog gefragt …"
+offline_hint = "Ohne deinen Klick wird nichts heruntergeladen. EasyLabs fragt nur die Quelle, die es nennt, und nur, wenn du klickst."
+updated = "Der Katalog hat jetzt Stand {to} (vorher {from})."
+up_to_date = "Die Quelle bietet den Stand, den du hast ({revision})."
+failed = "Der Katalog konnte nicht heruntergeladen werden"
+
+[machine]
+not_detected = "Dieser Rechner wurde noch nicht erkannt; ob ein Eintrag passt, ist deshalb unbekannt."
+detect = "Diesen Rechner erkennen"
+detect_again = "Neu erkennen"
+detecting = "Dieser Rechner wird erkannt …"
+detecting_limit = "Dieser Rechner wird erkannt (höchstens {seconds} s) …"
+incomplete = "Die Erkennung konnte {missing} nicht feststellen; ob ein Eintrag passt, ist deshalb unbekannt."
+known = "Erkannt: {os}, {arch}, Grafik: {graphics}, Arbeitsspeicher {memory}"
+no_graphics = "keine gefunden"
+failed = "Die Erkennung ist gescheitert"
+devices = "Geräte"
+memory_row = "Arbeitsspeicher: {total}"
+device_row = "{name} · {verdict}"
+maybe_same_row = "{row} · möglicherweise dieselbe Karte wie {others}"
+recommended = "Empfohlen"
+device_with_route = "{name} ({because})"
+device_of_a_run = "Ob ein Lauf auf dem Prozessor oder auf der Grafikkarte rechnet, wählst du in Trainieren unter „Gerät“."
+verdict_graphics = "Dein Rechner kann trainieren. Größere Modelle rechnet {name} oft schneller."
+verdict_processor = "Dein Rechner kann trainieren, mit dem Prozessor. Für kleine Modelle reicht das, größere dauern länger."
+graphics_unchecked = "Die Suche nach einer Grafikkarte wurde nicht fertig. Hast du eine, hilft oft ein neuer Treiber. Klicke danach auf „{button}“."
+unread = "Das ließ sich nicht lesen, hier kann also etwas fehlen: {parts}."
+probe_problems = "Prüfungen, die nicht fertig wurden"
+
+[recommend]
+discrete = "eine eigene Grafikkarte kommt zuerst"
+integrated = "eingebaute Grafik kommt danach"
+virtual = "die Grafik einer virtuellen Maschine"
+fallback = "kein Grafikgerät ist voll nutzbar; der Prozessor ist es immer"
+
+# Whether a device can be used, after its name in the list.
+[usable]
+yes = "nutzbar"
+limited = "eingeschränkt nutzbar"
+no = "nicht nutzbar"
+unknown = "nicht geprüft"
+
+# What the parts of the computer are called that could not be read.
+[part]
+memory = "Arbeitsspeicher"
+processor = "Prozessor"
+accelerators = "KI-Chips (NPU)"
+graphics = "Grafikkarten"
+
+[search]
+hint = "Nach Name, Zweck oder Lizenz suchen"
+name = "Komponenten durchsuchen"
+
+[filter]
+category = "{kind} zeigen"
+all = "Alle"
+installed = "Installiert"
+updates = "Updates"
+not_installed = "Nicht installiert"
+damaged = "Unvollständig"
+
+[category]
+compute = "Rechnen"
+models = "Modelle"
+data = "Daten"
+extensions = "Erweiterungen"
+
+[state]
+not_yet_available = "Noch nicht veröffentlicht"
+not_installed = "Nicht installiert"
+loading = "Wird heruntergeladen, {percent} %"
+loading_elsewhere = "Ein anderes EasyLabs-Fenster installiert diesen Eintrag gerade."
+installed = "Installiert ({version})"
+installed_unchecked = "Installiert ({version}), nicht frisch geprüft"
+update = "Update verfügbar ({installed} auf {offered})"
+damaged = "Unvollständig oder beschädigt"
+
+[size]
+none = "noch keine Dateien"
+
+[empty]
+title = "Kein Eintrag passt zur Suche"
+hint = "Versuche weniger Wörter, oder zeige wieder alle Arten und Zustände."
+clear = "Suche leeren"
+
+[detail]
+none_title = "Kein Eintrag gewählt"
+none_hint = "Wähle einen Eintrag in der Liste, um alles zu sehen, was vor dem Herunterladen über ihn bekannt ist."
+kind_and_id = "{kind} · {id} · {state}"
+hidden_characters = "Dieser Text enthält Zeichen, die du nicht sehen könntest; sie stehen als [U+…] da."
+
+[offer]
+title = "Dem stimmst du zu"
+version = "Version"
+size = "Größe"
+size_value = "{size} ({bytes} Bytes)"
+licence = "Lizenz"
+open_licence = "Lizenz öffnen"
+source = "Quelle"
+host = "Server"
+no_host = "keiner (keine Webadresse)"
+user_in_address = "Vorsicht: Die Adresse nennt etwas vor „@“. Der wirkliche Server ist der oben genannte."
+host_not_ascii = "Vorsicht: Der Server enthält Buchstaben außerhalb des lateinischen Alphabets, die einen anderen Server nachahmen können."
+open_source = "Quelle im Browser öffnen"
+not_openable = "Das ist keine Webadresse; EasyLabs öffnet sie deshalb nicht."
+revision = "Aus Katalogstand"
+no_files = "Dieser Eintrag nennt noch keine Dateien."
+file = "{size} ({bytes} Bytes), SHA-256 {sha256}"
+creates = "Was auf der Platte angelegt wird"
+creates_folder = "Ordner"
+creates_files = "Dateien"
+folder = "EasyLabs-Ordner › components › installed › {id}"
+needs = "Braucht zuerst"
+needs_entry = "{name} ({state})"
+needs_first = "Installiere zuerst die Einträge oben; jeder hat sein eigenes Angebot."
+consent = "Dein Klick stimmt genau diesem Angebot zu: Quelle, Version, Dateien, Prüfsummen und der Lizenz {licence}. Nennt der Katalog bis dahin etwas anderes, wird nichts installiert."
+
+[plural.files]
+one = "{count} Datei"
+other = "{count} Dateien"
+
+[plural.list_line]
+one = "Mitgelieferte Liste, Stand {revision} · {count} Eintrag"
+other = "Mitgelieferte Liste, Stand {revision} · {count} Einträge"
+
+[fit]
+title = "Passt das auf diesen Rechner?"
+fits = "Passt"
+tight = "Knapp"
+does_not_fit = "Passt nicht"
+unknown = "Unbekannt"
+fits_reason = "Alles, was der Eintrag und die Einträge, die er braucht, verlangen, ist da."
+tight_reason = "Er braucht {needed} von {total} Arbeitsspeicher ({share} %), mehr als die bequemen {comfortable} %."
+unknown_not_detected = "Dieser Rechner wurde noch nicht erkannt."
+unknown_detecting = "Die Erkennung läuft."
+unknown_incomplete = "Die Erkennung konnte {missing} nicht feststellen."
+disk_free = "Frei auf der Platte: {free}."
+disk_unknown = "Wie viel Platz auf der Platte frei ist, ließ sich nicht messen."
+or = "oder"
+mismatch_os = "Er läuft nur unter {needed}; dieser Rechner hat {found}."
+mismatch_arch = "Er braucht einen Prozessor der Art {needed}; dieser Rechner hat {found}."
+mismatch_gpu = "Er braucht eine Grafikkarte von {needed}."
+mismatch_gpu_memory = "Er braucht mindestens {needed} Grafikspeicher; dieser Rechner hat {found}."
+mismatch_gpu_memory_unknown = "Er braucht mindestens {needed} Grafikspeicher; wie viel dieser Rechner hat, ist unbekannt."
+mismatch_memory = "Er braucht mindestens {needed} Arbeitsspeicher; dieser Rechner hat {found}."
+mismatch_disk = "Er braucht {needed} freien Platz auf der Platte; frei sind {free}."
+
+[consent]
+unsuitable = "Installieren, obwohl es nicht auf diesen Rechner passt"
+unknown = "Installieren, ohne zu wissen, ob es passt"
+
+[action]
+title = "Was du tun kannst"
+install = "Installieren ({size})"
+install_again = "Erneut herunterladen (beginnt von vorn)"
+update = "Auf {version} aktualisieren …"
+repair = "Reparieren …"
+remove = "Entfernen …"
+verify = "Dateien prüfen"
+copy_address = "Adresse kopieren"
+copy_path = "Pfad kopieren"
+retry = "Noch einmal versuchen"
+dismiss = "Schließen"
+busy = "Gerade läuft eine andere Änderung an einer Komponente; warte, bis sie fertig ist."
+not_yet_available = "Dieser Eintrag ist angekündigt, aber nicht veröffentlicht; er lässt sich noch nicht installieren."
+
+# What a repair or an update can do; {paths} are below the folder of the entry.
+[remedy]
+# A file or folder named in a sentence.
+quoted = "„{text}“"
+set_aside = "Diese Dateien weichen von dem ab, was installiert wurde: {paths}. Eine Reparatur verschiebt sie im Ordner des Eintrags in einen Ordner „changed-…“ und bewahrt sie dort auf."
+move_away = "Das kann EasyLabs nicht selbst reparieren oder aktualisieren: {paths} im Ordner des Eintrags stammen nicht nachweislich von EasyLabs und stehen dort, wo seine Dateien hingehören. Solche Dateien verschiebt oder löscht EasyLabs nie. Verschiebe oder lösche sie selbst und versuche es dann noch einmal."
+newer_catalog = "Er wurde aus einer neueren Liste ({installed_from}) installiert als der, die gerade gilt ({current}). Eine Installation aus dieser Liste ginge auf eine ältere Version zurück, deshalb bietet EasyLabs sie nicht an. Suche nach einer neueren Liste oder entferne ihn."
+stuck = "EasyLabs kann diesen Eintrag gerade nicht ändern: Eine unterbrochene Änderung lässt sich nicht abschließen, oder sein Ordner lässt sich nicht lesen. Einzelheiten: {detail}"
+
+[progress]
+install = "Wird heruntergeladen und geprüft"
+remove = "Wird entfernt"
+preview = "Die Dateien im Ordner werden angesehen"
+verify = "Die Dateien werden geprüft"
+cancelling = "Wird abgebrochen …"
+
+[preview]
+remove_title = "{name} entfernen"
+update_title = "{name} aktualisieren"
+repair_title = "{name} reparieren"
+comes = "Wird heruntergeladen und geprüft"
+goes_remove = "Wird gelöscht (von EasyLabs geschrieben, unverändert)"
+goes_replace = "Wird ersetzt (von EasyLabs geschrieben, unverändert)"
+stays = "Bleibt erhalten"
+stays_hint = "Diese Dateien hat EasyLabs nicht geschrieben, oder sie wurden seitdem verändert; sie bleiben, wo sie sind."
+undecided = "Das entscheidet die Liste der installierten Dateien"
+undecided_hint = "EasyLabs löscht oder ersetzt diese nur, wenn die Liste der installierten Dateien sie unverändert nennt; jede andere Datei bleibt."
+empty = "Der Ordner enthält keine Dateien."
+remove_question = "{name} entfernen? Es gehen nur die Dateien unter „Wird gelöscht“."
+remove_confirm = "Ja, entfernen"
+keep = "Alles lassen, wie es ist"
+change_confirm = "Version {version} jetzt installieren"
+
+[outcome]
+title = "Ergebnis"
+installed = "{name} {version} ist installiert ({size}), jede Datei geprüft."
+replaced = "Es hat die Version {version} ersetzt."
+kept = "Behalten"
+changed = "Behalten, weil sie verändert wurden"
+nothing_kept = "Es ist nichts zurückgeblieben."
+folder_stays = "Weil Dateien behalten wurden, bleibt der Ordner des Eintrags; die Liste zeigt ihn als unvollständig, bis du diese Dateien selbst entfernst oder den Eintrag erneut installierst."
+cancelled = "Das Installieren von {name} wurde abgebrochen"
+offer_changed = "{name} wurde nicht installiert: Das Angebot hat sich geändert"
+failed = "{name}: Die Änderung ist gescheitert"
+
+[plural.removed]
+one = "{name} ist entfernt: {count} Datei wurde gelöscht."
+other = "{name} ist entfernt: {count} Dateien wurden gelöscht."
+
+[plural.verified]
+one = "{count} Datei ({size}) stimmt mit ihrer Prüfsumme überein."
+other = "Alle {count} Dateien ({size}) stimmen mit ihren Prüfsummen überein."
+
+[damage]
+unfinished = "Eine Änderung des Eintrags wurde nicht abgeschlossen; erneutes Installieren oder Entfernen schließt sie ab."
+not_a_folder = "An seiner Stelle liegt eine Datei oder ein Link statt eines Ordners."
+missing_receipt = "In seinem Ordner fehlt die Liste der installierten Dateien."
+invalid_receipt = "Seine Liste der installierten Dateien ist ungültig: {detail}"
+missing_file = "Die Datei „{path}“ fehlt."
+wrong_size = "Die Datei „{path}“ hat {found} Bytes statt {expected}."
+unreadable = "Sein Ordner lässt sich nicht lesen: {detail}"
+changed = "Die letzte Prüfung hat in „{paths}“ einen anderen Inhalt gefunden als den installierten. Bis du den Eintrag reparierst oder entfernst, wird er nicht benutzt; veränderte Dateien bleiben dabei erhalten."
+
+[announce]
+catalog_updated = "Der Katalog wurde heruntergeladen."
+catalog_up_to_date = "Der Katalog ist aktuell."
+catalog_failed = "Der Katalog konnte nicht heruntergeladen werden."
+installed = "{name} ist installiert."
+cancelled = "Das Installieren von {name} wurde abgebrochen; nichts davon wurde behalten."
+install_failed = "{name} wurde nicht installiert."
+preview_ready = "Die Vorschau ist fertig."
+removed = "{name} ist entfernt."
+remove_failed = "{name} wurde nicht entfernt."
+detected = "Dieser Rechner wurde erkannt."
+
+[memory]
+measured = "{size} (gemessen)"
+by_driver = "{size} (vom Treiber gemeldet)"
+by_system = "{size} (vom Betriebssystem gemeldet)"
+unknown = "unbekannt"
+
+[missing]
+os = "das Betriebssystem"
+arch = "die Prozessorarchitektur"
+memory = "den Arbeitsspeicher"
+
+[value]
+unknown = "unbekannt"
+other_vendor = "ein anderer Hersteller"
+
+[verdict]
+yes = "ja"
+limited = "eingeschränkt"
+no = "nein"
+
+[device]
+name_route = "{name} über {route}"
+none_title = "Noch nichts zu sehen"
+none_hint = "Sobald dieser Rechner erkannt ist, steht hier, was in ihm steckt und ob EasyLabs darauf rechnen kann."
+can = "EasyLabs kann darauf rechnen."
+can_limited = "EasyLabs kann nur eingeschränkt darauf rechnen."
+cannot = "EasyLabs kann nicht darauf rechnen."
+untried = "Mit so einer Grafikkarte hat EasyLabs noch niemand ausprobiert. Geht etwas schief, trainiere auf dem Prozessor."
+more = "Mehr über dieses Gerät"
+processor = "Prozessor"
+processor_named = "Prozessor {name}"
+graphics_named = "{id}: {name}"
+accelerator_named = "{id}: {name}"
+memory = "Speicher"
+main_memory = "Arbeitsspeicher"
+memory_total = "Insgesamt"
+memory_available = "Frei bei der Erkennung"
+name = "Name"
+vendor = "Hersteller"
+cores = "Kerne"
+logical = "Logische Prozessoren"
+threads = "Threads, die EasyLabs nutzen darf"
+instruction_sets = "Befehlssätze"
+none_of_checked = "keiner der geprüften"
+checked_sets = "Geprüft: {sets}"
+kind = "Art"
+routes = "Schnittstellen"
+maybe_same = "Möglicherweise dieselbe Karte wie {others}."
+maybe_same_hint = "Die Erkennung konnte nicht sicher sagen, ob das eine Karte ist oder zwei. Sie zeigt beide, statt sie auf Verdacht zusammenzulegen."
+route_driver = "{route}: {driver} {info}"
+npu = "KI-Chip (NPU)"
+status = "Zustand"
+status_working = "arbeitet"
+status_problem = "das Betriebssystem meldet Problem {code}"
+status_unknown = "unbekannt"
+route = "{route}: {verdict}"
+
+[graphics]
+discrete = "eine eigene Grafikkarte"
+integrated = "im Prozessor eingebaute Grafik"
+virtual = "die Grafik einer virtuellen Maschine"
+software = "ein Software-Renderer auf dem Prozessor"
+other = "eine andere Art"
+
+[reason]
+with_code = "{text} ({code})"
+blocked_wrong_results = "{route} ist unter {os} abgeschaltet: Training darüber ergab falsche Ergebnisse."
+blocked_not_used = "{route} ist unter {os} abgeschaltet: Der Rechenkern nutzt es dort nicht."
+not_listed = "Der Rechenkern nutzt {route} unter {os} nicht."
+limited_fallback = "{route} wird nur genutzt, wenn die bevorzugte Schnittstelle fehlt; es ist langsamer oder kann weniger."
+software_tests_only = "Das ist ein Software-Renderer, der auf dem Prozessor rechnet: nur für Tests."
+software_refused = "Das ist ein Software-Renderer, der auf dem Prozessor rechnet; er wird nicht genutzt."
+no_compute_shaders = "{route} bietet keine Compute-Shader."
+too_few_buffers = "{route} bietet {found} Storage-Buffer je Stufe; der Rechenkern braucht {needed}."
+too_few_invocations = "{route} bietet {found} Aufrufe je Arbeitsgruppe; der Rechenkern braucht {needed}."
+no_compute_path = "EasyLabs hat noch keinen Weg, auf dieser Art Gerät zu rechnen."
+device_problem = "Das Betriebssystem meldet Problem {code} für dieses Gerät."
+unknown_system = "Das Betriebssystem ist keines, das die Regeln kennen."
+not_reached = "Das Betriebssystem führt diese Grafikkarte, aber keine Grafikschnittstelle hat sie erreicht; meist fehlt der Treiber ihres Herstellers oder er ist angehalten."
+
+[note]
+not_verified = "Noch niemand hat {route} auf solcher Hardware richtig rechnen sehen."
+
+[undetermined]
+memory = "Die Größe des Arbeitsspeichers ließ sich nicht lesen; sie ist unbekannt."
+processor = "Die Angaben zum Prozessor ließen sich nicht lesen; sie sind unbekannt."
+accelerators = "Die Liste der KI-Beschleuniger (NPUs) ließ sich nicht lesen. Ob dieser Rechner einen hat, ist unbekannt."
+graphics = "Die Liste der Grafikkarten des Betriebssystems ließ sich nicht lesen. Hier kann eine Karte fehlen."
+
+[probe]
+processor = "Prüfung des Prozessors"
+system = "Prüfung des Betriebssystems"
+graphics = "Prüfung der Grafikkarte über {route}"
+failed = "gescheitert ({code}). {what} {fix}"
+timed_out = "nicht innerhalb von {ms} ms fertig"
+panicked = "mit einem inneren Fehler abgebrochen"
+line = "{probe}: {outcome} ({code})"
+
+[settings]
+failed = "Mit den Einstellungen der Bibliothek gibt es ein Problem"
+title = "Einstellungen der Bibliothek"
+detect_seconds = "Die Erkennung darf höchstens dauern"
+comfortable = "Als knapp gilt, was mehr Speicher braucht als"
+bounds = "Grenzen für Kataloge und Downloads, aus dem Sicherheitsprofil:"
+free_confirm = "Ich verstehe: Mit „Frei“ werden Kataloge und Downloads jeder Größe angenommen."
+
+[profile]
+learning = "Lernen"
+standard = "Standard"
+free = "Frei"
+
+[error_unknown]
+what = "Etwas ist schiefgegangen (Code {code})."
+why = "EasyLabs hat für diesen Code noch keine Erklärung."
+fix = "Sieh dir die technischen Einzelheiten unten an und melde den Code, wenn er wiederkommt."
+
+[error.EL-COMP-312]
+what = "„{id}“ wurde nicht installiert: {paths} im Ordner stammen nicht von EasyLabs oder wurden seitdem verändert."
+why = "EasyLabs ersetzt nur Dateien, die es selbst geschrieben hat und die unverändert sind. Diese Dateien liegen dort, wo die neue Version hin muss; sie zu ersetzen könnte deine eigene Arbeit zerstören."
+fix = "Verschiebe oder benenne die genannten Dateien um und installiere erneut. Eine bereits installierte Version ist unverändert."
+
+[error.EL-COMP-313]
+what = "Eine frühere Änderung an „{id}“ wurde nicht abgeschlossen und lässt sich gerade nicht abschließen: {detail}."
+why = "Installieren und Entfernen bestehen aus mehreren Schritten. EasyLabs schreibt jede Änderung vorher auf, um sie nach einem Absturz zu Ende führen zu können. Diese Aufzeichnung lässt sich gerade nicht ausführen."
+fix = "Schließe andere EasyLabs-Fenster und installiere erneut. Bleibt die Meldung, sieh dir den Ordner des Eintrags an; EasyLabs hat nichts gelöscht, was nicht nachweislich von ihm stammt."
+
+[error.EL-COMP-314]
+what = "„{id}“ wurde aus Katalogstand {installed_from} installiert, neuer als der hier verwendete Stand {current}."
+why = "Ein anderes EasyLabs-Fenster oder Programm hat bereits einen neueren Katalog verwendet. Aus dem älteren zu installieren, würde auf eine ältere Version zurückgehen."
+fix = "Lade zuerst den Katalog von der Quelle herunter und installiere dann erneut."
+
+[error.EL-COMP-315]
+what = "Das Angebot für „{id}“ hat sich geändert, nachdem du zugestimmt hast (zugestimmt: Version {agreed}, jetzt gelistet: Version {listed}). Es wurde nichts installiert."
+why = "Deine Zustimmung gilt genau einem Angebot: Quelle, Version, Prüfsummen, Größen und Lizenz. Der Katalog nennt jetzt etwas anderes."
+fix = "Sieh dir das neue Angebot weiter unten an und bestätige es erneut, wenn du es willst."
+
+[error.EL-COMP-316]
+what = "Die Liste der installierten Dateien von „{id}“ lässt sich nicht wieder lesen ({detail}). Es wurde nichts installiert."
+why = "EasyLabs schreibt eine Liste der installierten Dateien und liest sie danach unter denselben Grenzen wieder. Eine unlesbare Liste ließe den Eintrag später beschädigt erscheinen."
+fix = "Melde das den Herausgebern des Katalogs; der Eintrag ist wahrscheinlich zu groß für die geltenden Grenzen."
+
+[error.EL-COMP-406]
+what = "„{id}“ wurde nicht entfernt: An seiner Stelle liegt eine Datei oder ein Link, den EasyLabs nicht angelegt hat."
+why = "EasyLabs entfernt nur Ordner und Dateien, die es selbst angelegt hat. Es hat behalten, was dort liegt."
+fix = "Sieh dir die Stelle des Eintrags an und entferne die Datei oder den Link selbst, wenn du ihn nicht brauchst."
+
+[error.EL-COMP-407]
+what = "Eine frühere Änderung an „{id}“ wurde nicht abgeschlossen und lässt sich gerade nicht abschließen: {detail}."
+why = "Installieren und Entfernen bestehen aus mehreren Schritten. EasyLabs schreibt jede Änderung vorher auf, um sie nach einem Absturz zu Ende führen zu können. Diese Aufzeichnung lässt sich gerade nicht ausführen."
+fix = "Schließe andere EasyLabs-Fenster und entferne erneut. Bleibt die Meldung, sieh dir den Ordner des Eintrags an; EasyLabs hat nichts gelöscht, was nicht nachweislich von ihm stammt."
+
+[error.EL-DEVICES-008]
+what = "Die Erkennung konnte {missing} nicht feststellen."
+why = "Um zu sagen, ob eine Komponente passt, muss EasyLabs das Betriebssystem, die Prozessorarchitektur und den Arbeitsspeicher kennen."
+fix = "Lass den Rechner neu erkennen. Bleibt es unbekannt, sagen die Prüfungen in der Bibliothek unter „Rechner“, warum."

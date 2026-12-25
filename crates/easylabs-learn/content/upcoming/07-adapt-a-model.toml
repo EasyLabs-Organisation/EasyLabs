@@ -1,0 +1,216 @@
+# Lesson 7: adapt a model you trained yourself, first as a whole and then with LoRA.
+#
+# Not part of the program yet, see README.md in this folder. The conditions ask for facts
+# the app cannot tell yet:
+#   started_from_a_run    a run that began with the weights of another run has finished
+#   trained_with_adapter  a run that trained an adapter has finished
+#   exported_a_run        a run was exported
+# The order of the tasks matters: the first run has no adapter, so that it does not meet
+# the condition of the second task in advance.
+
+schema_version = 1
+id = "adapt-a-model"
+requires = ["first-model"]
+
+[title]
+en = "Adapt a model you have trained"
+de = "Ein eigenes Modell anpassen"
+
+[goal]
+en = "Go on training a model that has already learned something, first with all its numbers and then with LoRA, and take the result out of EasyLabs."
+de = "Ein Modell weitertrainieren, das schon etwas gelernt hat, erst mit allen seinen Zahlen und dann mit LoRA, und das Ergebnis aus EasyLabs mitnehmen."
+
+[needs]
+en = "The project from Lesson 1 with a finished run. You need no other model, no other data and no internet connection: the model you adapt is the one you trained yourself."
+de = "Das Projekt aus Lektion 1 mit einem fertigen Lauf. Du brauchst kein anderes Modell, keine anderen Daten und keine Internetverbindung: Das Modell, das du anpasst, hast du selbst trainiert."
+
+[[outcomes]]
+en = "start a run from the weights of an earlier run instead of from random numbers"
+de = "einen Lauf mit den Gewichten eines früheren Laufs beginnen statt mit Zufallszahlen"
+
+[[outcomes]]
+en = "explain what LoRA trains and what it leaves alone"
+de = "erklären, was LoRA trainiert und was es in Ruhe lässt"
+
+[[outcomes]]
+en = "export a trained model into a folder of its own"
+de = "ein trainiertes Modell in einen eigenen Ordner exportieren"
+
+[[steps]]
+id = "idea"
+kind = "explain"
+
+[steps.text]
+en = """
+In Lesson 1 your model began with random numbers and had to learn everything. But a run can also begin with the numbers another run has learned. These are its *start weights*. This is how people usually work with large models: they do not begin again, they adapt a model that can already do something.
+
+There are two ways to do that, and you will try both:
+
+- **Train the whole model.** Every number of the model may change.
+- **Train with LoRA.** The numbers of the model stay as they are. Only a small addition next to them is trained, the *adapter*.
+
+Your project holds only the text the model already knows. So this lesson shows you the way, not a new skill of the model. For a new skill you would train on new text."""
+de = """
+In Lektion 1 hat dein Modell mit Zufallszahlen begonnen und musste alles erst lernen. Ein Lauf kann aber auch mit den Zahlen beginnen, die ein anderer Lauf gelernt hat. Das sind seine *Startgewichte*. So arbeitet man meist mit großen Modellen: Man fängt nicht von vorn an, sondern passt ein Modell an, das schon etwas kann.
+
+Dafür gibt es zwei Wege, und du probierst beide aus:
+
+- **Das ganze Modell trainieren.** Jede Zahl des Modells darf sich ändern.
+- **Mit LoRA trainieren.** Die Zahlen des Modells bleiben, wie sie sind. Trainiert wird nur eine kleine *Ergänzung* daneben, der LoRA-Adapter.
+
+In deinem Projekt liegt nur der Text, den das Modell schon kennt. Diese Lektion zeigt dir deshalb den Weg, keine neue Fähigkeit des Modells. Für eine neue Fähigkeit würdest du mit neuem Text trainieren."""
+
+[[steps]]
+id = "whole-model"
+kind = "task"
+place = "train"
+
+[steps.text]
+en = "Open the area **Train**. In the recipe, open the line *More settings* below the number of steps. In it stands a line that begins with *What to start from?*. Open that too, choose *From a run*, and then your finished run from Lesson 1. Leave the line below it, *Kind of training*, on *Train normally*, and leave every other setting as it is, the seed too. Start the run and let it finish."
+de = "Öffne den Bereich **Trainieren**. Klappe im Rezept unter der Zahl der Schritte die Zeile *Mehr Einstellungen* auf. Darin steht eine Zeile, die mit *Womit beginnen?* anfängt. Klappe auch sie auf, wähle *Aus einem Lauf* und dann deinen fertigen Lauf aus Lektion 1. Lass die Zeile darunter, *Art des Trainings*, auf *Normal trainieren* und lass auch alle anderen Einstellungen, wie sie sind, auch den Startwert. Starte den Lauf und lass ihn zu Ende laufen."
+
+[steps.condition]
+kind = "started_from_a_run"
+
+[[steps]]
+id = "first-loss"
+kind = "explain"
+place = "train"
+
+[steps.text]
+en = "Look at the loss at the very first step of the new run and compare it with the first step of the run from Lesson 1. Both values were measured on the same batch, because the seed and the data are the same. The new run should begin with a clearly lower loss: it already knows what the earlier run learned. Note this first value, you need it in a moment."
+de = "Sieh dir den Verlust beim allerersten Schritt des neuen Laufs an und vergleiche ihn mit dem ersten Schritt des Laufs aus Lektion 1. Beide Werte wurden auf demselben Batch gemessen, weil Startwert und Daten gleich sind. Der neue Lauf sollte mit einem deutlich niedrigeren Verlust beginnen: Er weiß schon, was der frühere Lauf gelernt hat. Notiere diesen ersten Wert, du brauchst ihn gleich."
+
+[[steps]]
+id = "with-lora"
+kind = "task"
+place = "train"
+
+[steps.text]
+en = """
+Now the same with LoRA. Under *What to start from?*, choose the run from Lesson 1 again, not the run you have just made. Then open the line *Kind of training* and choose *Adapt with LoRA*.
+
+LoRA needs to know which weight matrices get an addition. A weight matrix is a table of learned numbers. Choose the linear layers: the window calls this choice *All linear layers*. (The model from Lesson 1 has attention, so you can also choose only the matrices of the attention. In a network without attention such a choice finds nothing.) Leave the *rank* as it is; it says how large the addition is.
+
+Before you start, look at how many numbers this run will train and how many the model has. Then start the run and let it finish."""
+de = """
+Jetzt dasselbe mit LoRA. Wähle unter *Womit beginnen?* wieder den Lauf aus Lektion 1, nicht den Lauf, den du gerade gemacht hast. Klappe dann die Zeile *Art des Trainings* auf und wähle *Mit LoRA anpassen*.
+
+LoRA muss wissen, welche Gewichtsmatrizen eine Ergänzung bekommen. Eine Gewichtsmatrix ist eine Tabelle gelernter Zahlen. Wähle die linearen Schichten: Im Fenster heißt diese Auswahl *Alle linearen Schichten*. (Das Modell aus Lektion 1 hat Attention, also kannst du auch nur die Matrizen der Attention wählen. In einem Netz ohne Attention findet eine solche Auswahl nichts.) Lass den *Rang*, wie er ist; er sagt, wie groß die Ergänzung ist.
+
+Sieh dir vor dem Start an, wie viele Zahlen dieser Lauf trainiert und wie viele das Modell hat. Starte dann den Lauf und lass ihn zu Ende laufen."""
+
+[steps.condition]
+kind = "trained_with_adapter"
+
+[[steps]]
+id = "same-beginning"
+kind = "explain"
+place = "train"
+
+[steps.text]
+en = "Compare the first loss of this run with the value you noted. On the CPU it is the same value: a new adapter changes nothing yet, so both runs begin with exactly the same model. After that the curves part, because one run may change every number and the other only its small addition. Which of them ends lower? Neither result is wrong. One pair of runs shows you only this one case."
+de = "Vergleiche den ersten Verlust dieses Laufs mit dem Wert, den du notiert hast. Auf der CPU ist es derselbe Wert: Eine neue Ergänzung ändert noch nichts, also beginnen beide Läufe mit genau demselben Modell. Danach trennen sich die Kurven, denn der eine Lauf darf jede Zahl ändern und der andere nur seine kleine Ergänzung. Welcher endet niedriger? Keines der Ergebnisse ist falsch. Ein einzelnes Laufpaar zeigt dir nur diesen einen Fall."
+
+[[steps]]
+id = "export"
+kind = "task"
+place = "train"
+
+[steps.text]
+en = "Now take the model with you. Choose the run with LoRA in the list of runs and click *Export the selected run…* above the list. Pick a folder outside the project; if there is something in it already, EasyLabs makes a new one in it. An export never replaces anything."
+de = "Nimm das Modell jetzt mit. Wähle den Lauf mit LoRA in der Liste der Läufe und klicke über der Liste auf *Gewählten Lauf exportieren …*. Wähle einen Ordner außerhalb des Projekts; liegt darin schon etwas, legt EasyLabs einen neuen darin an. Ein Export ersetzt nie etwas."
+
+[steps.condition]
+kind = "exported_a_run"
+
+[[steps]]
+id = "what-happened"
+kind = "explain"
+
+[steps.text]
+en = """
+**Beginning with a run.** EasyLabs read the weights from the last checkpoint of your first run and put them into a new run. The first run was not changed. This is something else than continuing a stopped run: a continued run goes on where it stopped, with the memory of its optimizer and its count of steps. A run that only begins with the weights of another counts its steps from the start, and its optimizer remembers nothing yet.
+
+**What LoRA did.** For every weight matrix you chose, LoRA put two narrow tables next to it. Multiplied with each other they give a table as large as the matrix, and the model calculates with the sum of the two. Only the narrow tables were trained. The matrix itself is *frozen*: training does not change it.
+
+One of the narrow tables begins with random numbers, the other with zeros only. Whatever you multiply with zeros gives zero. That is why the model with a new adapter answered exactly as before, and why the first loss was the same.
+
+**Why people do this.** An optimizer such as AdamW has to remember something about every number it trains. With a small addition it has far less to remember, so a large model needs less memory for training. And the addition can be kept as a small file of its own, while the model under it stays the same for every addition you train. Your model here is so small that this hardly matters.
+
+**When LoRA is not the right choice.** A small addition can change less than a training of all numbers. If the new task has little to do with what the model can do, that may not be enough. And with random start weights LoRA makes no sense: there is nothing worth keeping frozen.
+
+**What the export wrote.** For the export, the addition was added into the weights. The folder holds ordinary weights, the graph and a description with a checksum of every file. The addition alone lies beside them, in the file `adapter.safetensors`. The folder does not hold the memory of the optimizer: another program can read the numbers if it knows how the model is built, but you cannot continue the run from the folder. For that you keep the run in your project."""
+de = """
+**Mit einem Lauf beginnen.** EasyLabs hat die Gewichte aus dem letzten Checkpoint deines ersten Laufs gelesen und in einen neuen Lauf gesetzt. Der erste Lauf wurde dabei nicht verändert. Das ist etwas anderes, als einen angehaltenen Lauf fortzusetzen: Ein fortgesetzter Lauf macht dort weiter, wo er stand, mit dem Gedächtnis seines Optimierers und seiner Schrittzahl. Ein Lauf, der nur mit den Gewichten eines anderen beginnt, zählt seine Schritte von vorn, und sein Optimierer erinnert sich noch an nichts.
+
+**Was LoRA getan hat.** Neben jede Gewichtsmatrix, die du gewählt hast, hat LoRA zwei schmale Tabellen gelegt. Miteinander multipliziert ergeben sie eine Tabelle, die so groß ist wie die Matrix, und das Modell rechnet mit der Summe der beiden. Trainiert wurden nur die schmalen Tabellen. Die Matrix selbst ist *eingefroren*: Das Training ändert sie nicht.
+
+Eine der schmalen Tabellen beginnt mit Zufallszahlen, die andere nur mit Nullen. Was du mit Nullen multiplizierst, ergibt null. Deshalb hat das Modell mit einer neuen Ergänzung genau so geantwortet wie vorher, und deshalb war der erste Verlust gleich.
+
+**Warum man das macht.** Ein Optimierer wie AdamW muss sich zu jeder Zahl, die er trainiert, etwas merken. Bei einer kleinen Ergänzung ist das viel weniger, also braucht ein großes Modell weniger Speicher für das Training. Und die Ergänzung lässt sich als eigene kleine Datei aufheben, während das Modell darunter für jede Ergänzung, die du trainierst, dasselbe bleibt. Dein Modell hier ist so klein, dass das kaum eine Rolle spielt.
+
+**Wann LoRA nicht die richtige Wahl ist.** Eine kleine Ergänzung kann weniger verändern als ein Training aller Zahlen. Hat die neue Aufgabe wenig mit dem zu tun, was das Modell kann, reicht das vielleicht nicht. Und mit zufälligen Startgewichten ergibt LoRA keinen Sinn: Dann gibt es nichts, was eingefroren bleiben sollte.
+
+**Was der Export geschrieben hat.** Für den Export wurde die Ergänzung in die Gewichte eingerechnet. Im Ordner liegen gewöhnliche Gewichte, der Graph und eine Beschreibung mit einer Prüfsumme für jede Datei. Die Ergänzung allein liegt daneben, in der Datei `adapter.safetensors`. Das Gedächtnis des Optimierers liegt nicht darin: Ein anderes Programm kann die Zahlen lesen, wenn es weiß, wie das Modell gebaut ist, aber den Lauf kannst du von dort nicht fortsetzen. Dafür behältst du den Lauf in deinem Projekt."""
+
+[[steps]]
+id = "words"
+kind = "terms"
+terms = ["start-weights", "fine-tuning", "lora", "adapter", "rank", "export"]
+
+[[steps]]
+id = "check"
+kind = "question"
+correct_answers = 1
+
+[steps.text]
+en = "You put a new adapter on a trained model and have not trained a single step yet. How does the model answer now?"
+de = "Du legst eine neue Ergänzung auf ein trainiertes Modell und hast noch keinen einzigen Schritt trainiert. Wie antwortet das Modell jetzt?"
+
+[[steps.answers]]
+correct = false
+
+[steps.answers.text]
+en = "Like a model with random numbers, because the adapter begins with random numbers."
+de = "Wie ein Modell mit Zufallszahlen, weil die Ergänzung mit Zufallszahlen beginnt."
+
+[steps.answers.reason]
+en = "Only one of its tables begins with random numbers. The other holds only zeros, so their product is zero and adds nothing."
+de = "Nur eine ihrer Tabellen beginnt mit Zufallszahlen. Die andere enthält nur Nullen, also ist ihr Produkt null und fügt nichts hinzu."
+
+[[steps.answers]]
+correct = true
+
+[steps.answers.text]
+en = "Exactly as it did without the adapter."
+de = "Genau so wie ohne die Ergänzung."
+
+[steps.answers.reason]
+en = "One table of the adapter holds only zeros at first, so the addition is zero everywhere. Only training gives it an effect."
+de = "Eine Tabelle der Ergänzung enthält am Anfang nur Nullen, also ist ihr Produkt überall null. Erst das Training gibt ihr eine Wirkung."
+
+[[steps.answers]]
+correct = false
+
+[steps.answers.text]
+en = "Not at all: with an adapter the model has to be trained from scratch first."
+de = "Gar nicht: Mit einer Ergänzung muss das Modell erst von Grund auf trainiert werden."
+
+[steps.answers.reason]
+en = "The numbers of the model are still there and stay as they are. The adapter only comes on top."
+de = "Die Zahlen des Modells sind noch da und bleiben, wie sie sind. Die Ergänzung kommt nur dazu."
+
+[[steps]]
+id = "try-it-yourself"
+kind = "explain"
+
+[steps.text]
+en = """
+1. Set up a run with LoRA again and change only the rank. Watch the number of trained numbers before you start: twice the rank means twice as many numbers. Does a higher rank also give a lower loss at the end?
+2. Add a text of your own to the project in the area **Data** and adapt the model to it. You choose which data a run trains on in the area **Train**, under “What the model learns from”. The loss at the first step then tells you how well the model copes with your text before it has learned anything from it. After the run, measure the model in the area **Compare** on the part *For checking* of your text. The run never learned from it, so it shows whether the model has really got better at texts like yours.
+3. After a run on your own text, think about the old text: would you expect the model still to be as good at it as before? How could you find out?"""
+de = """
+1. Stelle noch einmal einen Lauf mit LoRA ein und ändere nur den Rang. Achte vor dem Start auf die Zahl der trainierten Zahlen: Der doppelte Rang bedeutet doppelt so viele Zahlen. Ergibt ein höherer Rang am Ende auch einen niedrigeren Verlust?
+2. Füge dem Projekt im Bereich **Daten** einen eigenen Text hinzu und passe das Modell daran an. Auf welchen Daten ein Lauf trainiert, wählst du im Bereich **Trainieren** unter „Womit das Modell lernt“. Der Verlust beim ersten Schritt sagt dir dann, wie gut das Modell mit deinem Text zurechtkommt, bevor es etwas daraus gelernt hat. Miss das Modell nach dem Lauf im Bereich **Vergleichen** am Teil *Zum Prüfen* deines Textes. Daraus hat der Lauf nie gelernt, also zeigt er, ob das Modell mit Texten wie deinem wirklich besser geworden ist.
+3. Überlege nach einem Lauf mit deinem eigenen Text, was mit dem alten Text ist: Erwartest du, dass das Modell ihn noch so gut beherrscht wie vorher? Wie könntest du das herausfinden?"""

@@ -1,0 +1,286 @@
+{
+  "schema_version": 1,
+  "options": {
+    "confidence": 0.95,
+    "min_runs_per_variant": 3,
+    "score": "final_loss",
+    "smoothing": {
+      "kind": "none"
+    },
+    "at_steps": [],
+    "design": "unstated"
+  },
+  "variants": [
+    {
+      "label": "A",
+      "runs": [
+        {
+          "schema_version": 1,
+          "run_id": "A-run",
+          "device": "cpu",
+          "engine": {
+            "name": "burn",
+            "version": "0.22.1"
+          },
+          "state": "finished",
+          "torn_tail": false,
+          "failure": null,
+          "planned_steps": 4,
+          "steps_done": 4,
+          "first_loss": {
+            "step": 1,
+            "value": 4.0
+          },
+          "last_loss": {
+            "step": 4,
+            "value": 1.0
+          },
+          "best_loss": {
+            "step": 4,
+            "value": 1.0
+          },
+          "last_learning_rate": 0.025,
+          "loss_points": 4,
+          "checkpoints": [
+            {
+              "step": 4,
+              "file": "checkpoints/step-4.safetensors",
+              "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+            }
+          ],
+          "segments": [
+            {
+              "started_at_step": 0,
+              "device": "cpu",
+              "last_step": 4,
+              "end": "finished"
+            }
+          ],
+          "resumes": 0,
+          "redone_steps": 0,
+          "discarded_points": 0
+        }
+      ],
+      "seeds": [
+        1
+      ],
+      "score": {
+        "n": 1,
+        "mean": 1.0,
+        "std_dev": null,
+        "interval": null,
+        "no_interval": "single_value",
+        "min": 1.0,
+        "max": 1.0,
+        "confidence": 0.95,
+        "method": {
+          "estimate": "mean",
+          "spread": "sample",
+          "distribution": "student_t",
+          "sides": "two_sided",
+          "correction": {
+            "kind": "none"
+          }
+        }
+      }
+    },
+    {
+      "label": "B",
+      "runs": [
+        {
+          "schema_version": 1,
+          "run_id": "B-run",
+          "device": "cpu",
+          "engine": {
+            "name": "burn",
+            "version": "0.22.1"
+          },
+          "state": "finished",
+          "torn_tail": false,
+          "failure": null,
+          "planned_steps": 4,
+          "steps_done": 4,
+          "first_loss": {
+            "step": 1,
+            "value": 4.0
+          },
+          "last_loss": {
+            "step": 4,
+            "value": 0.5
+          },
+          "best_loss": {
+            "step": 4,
+            "value": 0.5
+          },
+          "last_learning_rate": 0.025,
+          "loss_points": 4,
+          "checkpoints": [
+            {
+              "step": 4,
+              "file": "checkpoints/step-4.safetensors",
+              "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+            }
+          ],
+          "segments": [
+            {
+              "started_at_step": 0,
+              "device": "cpu",
+              "last_step": 4,
+              "end": "finished"
+            }
+          ],
+          "resumes": 0,
+          "redone_steps": 0,
+          "discarded_points": 0
+        }
+      ],
+      "seeds": [
+        1
+      ],
+      "score": {
+        "n": 1,
+        "mean": 0.5,
+        "std_dev": null,
+        "interval": null,
+        "no_interval": "single_value",
+        "min": 0.5,
+        "max": 0.5,
+        "confidence": 0.95,
+        "method": {
+          "estimate": "mean",
+          "spread": "sample",
+          "distribution": "student_t",
+          "sides": "two_sided",
+          "correction": {
+            "kind": "none"
+          }
+        }
+      }
+    }
+  ],
+  "differences": [
+    {
+      "a": "A",
+      "b": "B",
+      "diff": {
+        "schema_version": 1,
+        "recipe": {
+          "settings": [],
+          "blocks": [
+            {
+              "role": "optimizer",
+              "block": null,
+              "params": [
+                {
+                  "name": "lr",
+                  "change": {
+                    "kind": "changed",
+                    "old": 0.001,
+                    "new": 0.003
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "graph": {
+          "name": null,
+          "nodes_added": [],
+          "nodes_removed": [],
+          "nodes_changed": [],
+          "connections": [],
+          "blocks": [],
+          "outputs": null,
+          "nodes_reordered": false
+        },
+        "environment": {
+          "settings": [],
+          "block_sources": []
+        }
+      }
+    }
+  ],
+  "blockers": [],
+  "caveats": [],
+  "results": {
+    "score": "final_loss",
+    "first_common_step": 1,
+    "last_common_step": 4,
+    "run_scores": [
+      {
+        "variant": "A",
+        "run_id": "A-run",
+        "seed": 1,
+        "final_loss": 1.0,
+        "final_interpolated": false,
+        "area": 7.5,
+        "mean_loss": 2.5
+      },
+      {
+        "variant": "B",
+        "run_id": "B-run",
+        "seed": 1,
+        "final_loss": 0.5,
+        "final_interpolated": false,
+        "area": 5.25,
+        "mean_loss": 1.75
+      }
+    ],
+    "at_steps": [
+      {
+        "step": 4,
+        "values": [
+          {
+            "variant": "A",
+            "mean": 1.0,
+            "interpolated": false
+          },
+          {
+            "variant": "B",
+            "mean": 0.5,
+            "interpolated": false
+          }
+        ]
+      }
+    ],
+    "leaders": [
+      {
+        "from_step": 1,
+        "to_step": 1,
+        "leader": null
+      },
+      {
+        "from_step": 2,
+        "to_step": 4,
+        "leader": "B"
+      }
+    ],
+    "lead_changes": 1,
+    "adjusted_confidence": 0.95,
+    "verdicts": [
+      {
+        "a": "A",
+        "b": "B",
+        "score": "final_loss",
+        "n_a": 1,
+        "n_b": 1,
+        "mean_a": 1.0,
+        "mean_b": 0.5,
+        "observed_difference": -0.5,
+        "design": "unstated",
+        "shared_seeds": [
+          1
+        ],
+        "pairs": null,
+        "left_out": 0,
+        "judgement": {
+          "verdict": "not_established",
+          "reason": {
+            "kind": "too_few_runs",
+            "needed": 3
+          }
+        }
+      }
+    ]
+  }
+}

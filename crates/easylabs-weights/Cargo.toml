@@ -1,0 +1,21 @@
+[package]
+name = "easylabs-weights"
+description = "Reading and writing model weights in the safetensors format, without trusting the file."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+easylabs-api = { workspace = true }
+easylabs-ir = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+easylabs-ir = { workspace = true, features = ["faults"] }
+
+[lints]
+workspace = true

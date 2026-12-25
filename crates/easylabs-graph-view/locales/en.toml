@@ -1,0 +1,43 @@
+# Texts the canvas of the graph editor writes itself, English. Flat keys like the texts of
+# easylabs-graph-model; a text with a count has the forms ".one" and ".other".
+
+"graph_view.canvas.hint" = "Arrow keys move between blocks, Enter opens the ports of a block, Ctrl+F searches in the graph, Ctrl+G groups the selection, Tab leaves the graph"
+"graph_view.join" = ", "
+
+"graph_view.output_node.title" = "Model output"
+"graph_view.output_node.name" = "Model output"
+"graph_view.slot.free" = "new"
+
+"graph_view.port.from_data" = "from the data: {field}"
+
+"graph_view.problem.sign" = "! {count}"
+"graph_view.problem.more.one" = "and {count} more problem"
+"graph_view.problem.more.other" = "and {count} more problems"
+"graph_view.problem.open_input" = "{input} is open"
+"graph_view.problem.missing_value" = "{name} is missing"
+
+"graph_view.tag.formula" = "FORMULA"
+"graph_view.tag.script" = "SCRIPT"
+"graph_view.tag.group" = "GROUP"
+
+"graph_view.group.collapsed.one" = "{title}, collapsed, {count} block"
+"graph_view.group.collapsed.other" = "{title}, collapsed, {count} blocks"
+"graph_view.group.open_hint" = "Double-click it or press Enter to open it; Ctrl+arrow moves it with its blocks"
+"graph_view.group.several" = "{count} × {block}"
+"graph_view.group.hidden" = "{node} is inside the collapsed group {title}"
+"graph_view.group.open_first" = "{title} is a collapsed group. Open it with Enter to rename or inspect one of its blocks"
+"graph_view.group.open.one" = "{title}, {count} block"
+"graph_view.group.open.other" = "{title}, {count} blocks"
+"graph_view.group.open_details" = "Ctrl+E collapses it, Ctrl+Shift+G dissolves it"
+"graph_view.group.default_title" = "Group {number}"
+"graph_view.group.made" = "Grouped as {title}"
+"graph_view.group.dissolved" = "Group {title} dissolved"
+"graph_view.group.collapsed_now" = "Group {title} collapsed"
+"graph_view.group.expanded_now" = "Group {title} expanded"
+"graph_view.group.none" = "No group here"
+
+"graph_view.minimap.name" = "Overview map"
+"graph_view.minimap.description" = "The whole graph; the frame marks the part on screen. Click or drag to move the view there."
+
+"graph_view.drop.connect" = "Release to connect"
+"graph_view.drop.replaces" = "Release to connect; replaces {source}"

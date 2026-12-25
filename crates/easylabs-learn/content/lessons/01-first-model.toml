@@ -1,0 +1,213 @@
+# Lesson 1: train a small model from a template, watch it learn, and try it out.
+
+schema_version = 1
+id = "first-model"
+requires = []
+
+[title]
+en = "Train your first model"
+de = "Dein erstes Modell trainieren"
+
+[goal]
+en = "Train a small model from a template, watch it learn, and try it out."
+de = "Ein kleines Modell aus einer Vorlage trainieren, beim Lernen zusehen und es ausprobieren."
+
+[needs]
+en = "EasyLabs, nothing else. Nothing has to be installed, and no internet connection is needed. You do not need to know how to program."
+de = "EasyLabs, sonst nichts. Es muss nichts nachinstalliert werden, und eine Internetverbindung ist nicht nötig. Du musst nicht programmieren können."
+
+[[outcomes]]
+en = "start a project from a template"
+de = "ein Projekt aus einer Vorlage starten"
+
+[[outcomes]]
+en = "read the graph of a model as boxes and connections"
+de = "den Graphen eines Modells als Kästen und Verbindungen lesen"
+
+[[outcomes]]
+en = "start a training run and follow its progress"
+de = "einen Trainingslauf starten und seinen Fortschritt verfolgen"
+
+[[outcomes]]
+en = "try the trained model with an input of your own"
+de = "das trainierte Modell mit einer eigenen Eingabe ausprobieren"
+
+[[steps]]
+id = "areas"
+kind = "explain"
+
+[steps.text]
+en = """
+EasyLabs has six areas: **Start**, **Design**, **Data**, **Train**, **Compare** and **Library**. The steps below name the area in which you work. When a step has led you to another area, **Start** brings you back to this lesson.
+
+Some steps are tasks. Where it can, EasyLabs checks by itself whether you have done one. Where it cannot, it says so, and you tick the task off by hand. Such a task is marked, because EasyLabs did not check it."""
+de = """
+EasyLabs hat sechs Bereiche: **Start**, **Entwerfen**, **Daten**, **Trainieren**, **Vergleichen** und **Bibliothek**. Die Schritte unten nennen jeweils den Bereich, in dem du arbeitest. Hat dich ein Schritt in einen anderen Bereich geführt, bringt dich **Start** zu dieser Lektion zurück.
+
+Manche Schritte sind Aufgaben. Wo es das kann, prüft EasyLabs von selbst, ob du eine erledigt hast. Wo nicht, sagt es das, und du hakst die Aufgabe von Hand ab. Sie wird dann gekennzeichnet, weil EasyLabs sie nicht geprüft hat."""
+
+[[steps]]
+id = "start"
+kind = "task"
+place = "start"
+
+[steps.text]
+en = """
+Make your first model: press **Make the model…** below this text. EasyLabs asks only for a name and makes the folder for it. If you have a project already, for example the one from **Train it now**, open it and take it for this lesson with **Take this project**.
+
+Runs in a new project stay small, so that your computer stays free. You do not have to change anything."""
+de = """
+Lege dein erstes Modell an: Drücke unter diesem Text auf **Modell anlegen …**. EasyLabs fragt nur nach einem Namen und legt den Ordner dafür an. Hast du schon ein Projekt, zum Beispiel das von **Jetzt trainieren**, öffne es und nimm es mit **Dieses Projekt nehmen** für diese Lektion.
+
+Läufe in einem neuen Projekt bleiben klein, damit dein Rechner frei bleibt. Du musst nichts ändern."""
+
+[steps.condition]
+kind = "command_ran"
+command = "new"
+
+[[steps]]
+id = "design"
+kind = "explain"
+place = "design"
+
+[steps.text]
+en = "Go to the area **Design**. There you see your model: every box is a block, and every line carries numbers from one block to the next. Click a box to see its settings. Do not change anything yet."
+de = "Geh in den Bereich **Entwerfen**. Dort siehst du dein Modell: Jeder Kasten ist ein Baustein, und jede Linie führt Zahlen von einem Baustein zum nächsten. Klicke einen Kasten an, um seine Einstellungen zu sehen. Ändere noch nichts."
+
+[[steps]]
+id = "data"
+kind = "explain"
+place = "data"
+
+[steps.text]
+en = "Go to the area **Data** and have a look at the data the template comes with. It is small on purpose. Do not change anything here either."
+de = "Geh in den Bereich **Daten** und sieh dir die Daten an, die zur Vorlage gehören. Sie sind absichtlich klein. Ändere auch hier nichts."
+
+[[steps]]
+id = "train"
+kind = "task"
+place = "train"
+
+[steps.text]
+en = """
+Go to the area **Train**, start a run with **Start training** and let the run finish. The line shows the loss, that is, how wrong the model still is: the lower, the better. When the run is finished, the sentence above the line names the loss at the first step and at the last step. Note these numbers.
+
+You can also stop a run early with **Pause** and go on later with **Continue**. For that, EasyLabs keeps a *checkpoint*, a saved state of the run from which it can go on."""
+de = """
+Geh in den Bereich **Trainieren**, starte mit **Training starten** einen Lauf und lass ihn zu Ende laufen. Die Linie zeigt den Verlust, also wie falsch das Modell noch liegt: je tiefer, desto besser. Ist der Lauf fertig, nennt der Satz über der Linie den Verlust beim ersten und beim letzten Schritt. Merke dir diese Zahlen.
+
+Du kannst einen Lauf auch vorzeitig mit **Anhalten** stoppen und später mit **Fortsetzen** weiterlaufen lassen. Dafür legt EasyLabs einen *Checkpoint* an, einen gespeicherten Zustand des Laufs, von dem aus er weiterlaufen kann."""
+
+[steps.condition]
+kind = "runs_finished"
+at_least = 1
+
+[[steps]]
+id = "try-out"
+kind = "explain"
+place = "try_out"
+
+[steps.text]
+en = """
+If your run has just finished, the first answer of the model already stands below its curve. Now ask the model yourself: open the window **Try it**. It suggests an input. Press **Let the model answer**, unless the model is answering already, and watch the answer arrive. Then write an input of your own below **Input** and ask again.
+
+The model is tiny and was trained only briefly, so not every answer makes sense. That is normal."""
+de = """
+Ist dein Lauf gerade fertig geworden, steht die erste Antwort des Modells schon unter seiner Kurve. Frage das Modell jetzt selbst: Öffne das Fenster **Ausprobieren**. Es schlägt dir eine Eingabe vor. Drücke auf **Modell antworten lassen**, falls das Modell nicht schon antwortet, und sieh zu, wie die Antwort entsteht. Schreibe dann unter **Eingabe** etwas Eigenes und frage noch einmal.
+
+Das Modell ist winzig und hat nur kurz gelernt, darum ergibt nicht jede Antwort einen Sinn. Das ist normal."""
+
+[[steps]]
+id = "what-happened"
+kind = "explain"
+
+[steps.text]
+en = """
+When you pressed start, EasyLabs read the **recipe** of the template: which graph to train, which data to use, which loss, which optimizer, which learning-rate schedule, how many steps, how big a batch, which seed, and on which device. It handed the job to a **worker**, a separate program that does the calculation, so that this window stayed free. The worker then repeated one **step** again and again:
+
+1. take a **batch** of examples from the data,
+2. send it through the graph and get the model's answer,
+3. measure with the **loss** how wrong the answer was,
+4. work out for every parameter how strongly, and in which direction, the loss grows if you nudge it (the **gradients**),
+5. let the **optimizer** change the parameters a little, using the gradients. Plain gradient descent moves each parameter a small step against its gradient; if that step is not too big, the loss on this batch gets smaller. Where the gradient is zero, plain descent does not move the parameter at all.
+
+The line you watched shows, for every step, the loss measured in part 3, on that step's batch and before the parameters change. It falls when the model gets better at the task of the data.
+
+Everything about this run was written into a folder of its own: the recipe, the graph, the events with their loss values, the checkpoints, the version of the engine, and copies of the source files of any formula or script blocks it used. That is what lets you repeat or compare the run later.
+
+**Try it** does not learn anything. It runs your input through the trained graph (once for a single prediction, or step by step for each generated token of a language model) and shows what comes out. This is called *inference*."""
+de = """
+Als du auf Start gedrückt hast, hat EasyLabs das **Rezept** der Vorlage gelesen: welcher Graph trainiert wird, welche Daten, welcher Verlust, welcher Optimierer, welcher Lernratenplan, wie viele Schritte, wie groß ein Batch, welcher Startwert (Seed) und auf welchem Gerät. Den Auftrag hat es an einen **Arbeiter** übergeben, ein eigenes Programm, das die Rechnung ausführt, damit dieses Fenster frei blieb. Der Arbeiter hat dann immer wieder einen **Schritt** gemacht:
+
+1. einen **Batch** von Beispielen aus den Daten nehmen,
+2. ihn durch den Graphen schicken und die Antwort des Modells bekommen,
+3. mit dem **Verlust** messen, wie falsch die Antwort war,
+4. für jeden Parameter ausrechnen, wie stark und in welche Richtung der Verlust wächst, wenn man ihn etwas verschiebt (die **Gradienten**),
+5. den **Optimierer** die Parameter mithilfe der Gradienten ein wenig ändern lassen. Der einfache Gradientenabstieg verschiebt jeden Parameter einen kleinen Schritt gegen seinen Gradienten; ist dieser Schritt nicht zu groß, wird der Verlust auf diesem Batch kleiner. Wo der Gradient null ist, bewegt der einfache Abstieg den Parameter gar nicht.
+
+Die Linie, die du beobachtet hast, zeigt für jeden Schritt den Verlust aus Teil 3, gemessen auf dem Batch dieses Schritts, bevor sich die Parameter ändern. Sie sinkt, wenn das Modell die Aufgabe der Daten besser löst.
+
+Alles zu diesem Lauf wurde in einen eigenen Ordner geschrieben: das Rezept, der Graph, die Ereignisse mit ihren Verlustwerten, die Checkpoints, die Version des Rechenkerns sowie Kopien der Quelldateien aller benutzten Formel- und Skript-Bausteine. Darauf beruht, dass du den Lauf später wiederholen oder vergleichen kannst.
+
+**Ausprobieren** lernt nichts. Es lässt deine Eingabe durch den trainierten Graphen laufen (einmal für eine einzelne Vorhersage oder Schritt für Schritt für jedes erzeugte Token eines Sprachmodells) und zeigt, was herauskommt. Das nennt man *Inferenz*."""
+
+[[steps]]
+id = "words"
+kind = "terms"
+terms = ["recipe", "worker", "step", "batch", "loss", "gradient", "optimizer", "checkpoint", "inference"]
+
+[[steps]]
+id = "check"
+kind = "question"
+correct_answers = 1
+
+[steps.text]
+en = "What does the window **Try it** do with your input?"
+de = "Was macht das Fenster **Ausprobieren** mit deiner Eingabe?"
+
+[[steps.answers]]
+correct = false
+
+[steps.answers.text]
+en = "It trains the model a little more on your input."
+de = "Es trainiert das Modell mit deiner Eingabe noch ein wenig weiter."
+
+[steps.answers.reason]
+en = "**Try it** does not learn anything; the parameters stay as the run left them."
+de = "**Ausprobieren** lernt nichts; die Parameter bleiben, wie der Lauf sie hinterlassen hat."
+
+[[steps.answers]]
+correct = true
+
+[steps.answers.text]
+en = "It lets the trained model continue your input and changes nothing in the model."
+de = "Es lässt das trainierte Modell deine Eingabe weiterschreiben und ändert nichts am Modell."
+
+[steps.answers.reason]
+en = "This is called inference: the model is used, and nothing is learned."
+de = "Das nennt man Inferenz: Das Modell wird benutzt, und gelernt wird nichts."
+
+[[steps.answers]]
+correct = false
+
+[steps.answers.text]
+en = "It starts a new run with your input as data."
+de = "Es startet einen neuen Lauf mit deiner Eingabe als Daten."
+
+[steps.answers.reason]
+en = "Runs are started in the area **Train**, from a recipe. **Try it** only uses the trained model."
+de = "Läufe startest du im Bereich **Trainieren**, aus einem Rezept. **Ausprobieren** benutzt nur das trainierte Modell."
+
+[[steps]]
+id = "try-it-yourself"
+kind = "explain"
+
+[steps.text]
+en = """
+1. Look at the graph again. Find the block that turns token numbers into vectors, and the block that gives the final scores. What does the window call them, and which setting do they have in common? (Hint: the glossary entries *Embedding* and *Output head* describe them.)
+2. Open the finished run and find four facts about it: the number of steps, the learning rate, the seed, and the device it ran on. Write them down. (All four stand in the recipe: the steps at once, the device under *More settings*, and the learning rate and the seed there under *Advanced: learning rate, loss and more*.) In Lesson 3 you will change the learning rate and then the seed, and compare.
+3. Ask the model the same question twice. Do you get the same answer both times? Think about why that might be, and look up *Sampling* and *Seed* in the glossary."""
+de = """
+1. Sieh dir den Graphen noch einmal an. Finde den Baustein, der Token-Nummern in Vektoren verwandelt, und den Baustein, der die endgültigen Bewertungen liefert. Wie heißen sie im Fenster, und welche Einstellung haben sie gemeinsam? (Tipp: Die Glossar-Einträge *Einbettung* und *Ausgabekopf* beschreiben sie.)
+2. Öffne den fertigen Lauf und finde vier Angaben dazu: die Zahl der Schritte, die Lernrate, den Startwert (Seed) und das Gerät, auf dem er lief. Schreibe sie auf. (Alle vier stehen im Rezept: die Schritte gleich zu sehen, das Gerät unter *Mehr Einstellungen*, die Lernrate und der Startwert dort unter *Erweitert: Lernrate, Verlust und mehr*.) In Lektion 3 änderst du erst die Lernrate, dann den Startwert, und vergleichst.
+3. Stelle dem Modell dieselbe Frage zweimal. Bekommst du beide Male dieselbe Antwort? Überlege, woran das liegen könnte, und lies im Glossar die Einträge *Sampling* und *Startwert (Seed)*."""

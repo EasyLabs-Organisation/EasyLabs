@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "revision": 1,
+  "entries": [
+    {
+      "id": "data.tinystories-valid",
+      "name": "TinyStories (small)",
+      "kind": "dataset",
+      "publisher": "Ronen Eldan (Microsoft Research)",
+      "source": {
+        "kind": "hugging_face_dataset",
+        "repository": "roneneldan/TinyStories",
+        "revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+        "allowed_hosts": ["huggingface.co", "*.huggingface.co", "*.hf.co"]
+      },
+      "files": [
+        { "path": "TinyStories-valid.txt", "bytes": 19447282, "sha256": "94e431816c4cce81ff71e4408ff8d3bda9a42e8d2663986697c3954288cb38b4" }
+      ],
+      "license": {
+        "spdx": "CDLA-Sharing-1.0",
+        "url": "https://cdla.dev/sharing-1-0/",
+        "obligations": ["attribution", "share_alike"]
+      },
+      "total_bytes": 19447282,
+      "summary": {
+        "en": "Short, simple English stories as plain text, for first experiments in training a small language model.",
+        "de": "Kurze, einfache englische Geschichten als reiner Text, für erste Versuche, ein kleines Sprachmodell zu trainieren."
+      },
+      "notes": ["synthetic_content", "validation_part"]
+    },
+    {
+      "id": "data.dolly-15k",
+      "name": "databricks-dolly-15k",
+      "kind": "dataset",
+      "publisher": "Databricks, Inc.",
+      "source": {
+        "kind": "hugging_face_dataset",
+        "repository": "databricks/databricks-dolly-15k",
+        "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a",
+        "allowed_hosts": ["huggingface.co", "*.huggingface.co", "*.hf.co"]
+      },
+      "files": [
+        { "path": "databricks-dolly-15k.jsonl", "bytes": 13085339, "sha256": "2df9083338b4abd6bceb5635764dab5d833b393b55759dffb0959b6fcbf794ec" }
+      ],
+      "license": {
+        "spdx": "CC-BY-SA-3.0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/legalcode",
+        "obligations": ["attribution", "share_alike"]
+      },
+      "total_bytes": 13085339,
+      "summary": {
+        "en": "About 15,000 instruction and answer pairs written by people, in English, as JSON lines: for learning instruction tuning.",
+        "de": "Rund 15 000 von Menschen geschriebene Paare aus Anweisung und Antwort, auf Englisch, als JSON-Zeilen: zum Lernen von Instruction-Tuning."
+      },
+      "notes": []
+    },
+    {
+      "id": "data.oasst1-ready",
+      "name": "OpenAssistant Conversations (oasst1, ready messages)",
+      "kind": "dataset",
+      "publisher": "OpenAssistant (LAION)",
+      "source": {
+        "kind": "hugging_face_dataset",
+        "repository": "OpenAssistant/oasst1",
+        "revision": "fdf72ae0827c1cda404aff25b6603abec9e3399b",
+        "allowed_hosts": ["huggingface.co", "*.huggingface.co", "*.hf.co"]
+      },
+      "files": [
+        { "path": "2023-04-12_oasst_ready.messages.jsonl.gz", "bytes": 34196309, "sha256": "286a6e9a5a413b3272ae9c0b5a20d327983dea1c24342ae28cb244a6da65185c" }
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "obligations": ["attribution", "include_license", "state_changes"]
+      },
+      "total_bytes": 34196309,
+      "summary": {
+        "en": "Chat conversations written and rated by volunteers in 35 languages, German among them, as gzip-packed JSON lines.",
+        "de": "Chat-Gespräche, von Freiwilligen in 35 Sprachen geschrieben und bewertet, darunter Deutsch, als mit gzip gepackte JSON-Zeilen."
+      },
+      "notes": ["user_generated_content", "gzip_compressed"]
+    }
+  ]
+}

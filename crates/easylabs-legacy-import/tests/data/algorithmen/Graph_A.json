@@ -1,0 +1,51 @@
+{
+  "schema": "studio-architecture-a01",
+  "name": "Mini-Transformer mit Aktivierung A",
+  "vocab": 16,
+  "context": 16,
+  "training": {
+    "steps": 50,
+    "batch": 12,
+    "seed": 17,
+    "lr": 0.004,
+    "optimizer": "adamw"
+  },
+  "layers": [
+    {
+      "type": "embedding",
+      "options": {
+        "width": 48
+      }
+    },
+    {
+      "type": "position",
+      "options": {}
+    },
+    {
+      "type": "attention",
+      "options": {
+        "heads": 4
+      }
+    },
+    {
+      "type": "ffn",
+      "options": {
+        "ratio": 2
+      }
+    },
+    {
+      "type": "rmsnorm",
+      "options": {}
+    },
+    {
+      "type": "custom_activation",
+      "options": {
+        "expression": "x + 0.2*tanh(x)"
+      }
+    },
+    {
+      "type": "head",
+      "options": {}
+    }
+  ]
+}

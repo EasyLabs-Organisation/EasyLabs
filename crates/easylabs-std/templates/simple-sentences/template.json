@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "id": "simple-sentences",
+  "level": "beginner",
+  "title": {
+    "en": "Simple sentences",
+    "de": "Einfache Sätze"
+  },
+  "summary": {
+    "en": "Learns to write small English sentences from 310 short examples.",
+    "de": "Lernt aus 310 kurzen Beispielen, kleine deutsche Sätze zu schreiben."
+  },
+  "description": {
+    "en": "A small language model that learns to write. It reads 310 short English sentences, always looks back at up to 32 bytes, about as far as one sentence, and guesses which byte comes next; a byte is mostly one letter. Training takes about a minute on the processor. After that you give it the beginning of a sentence, and it goes on from there. It also works with any text of your own: every text is a row of bytes, and the model knows all 256 values a byte can have.",
+    "de": "Ein kleines Sprachmodell, das schreiben lernt. Es liest 310 kurze deutsche Sätze, schaut dabei immer bis zu 32 Bytes zurück, also etwa einen Satz weit, und rät, welches Byte als Nächstes kommt; ein Byte ist meist ein Buchstabe. Das Training dauert auf dem Prozessor etwa eine Minute. Danach gibst du ihm den Anfang eines Satzes, und es schreibt weiter. Es arbeitet auch mit jedem eigenen Text: Jeder Text ist eine Reihe von Bytes, und das Modell kennt alle 256 Werte, die ein Byte haben kann."
+  },
+  "learn": [
+    {
+      "en": "What looking back is worth: a model that sees only one byte learns which letter often follows which. This one sees up to 32 and learns whole words and how they make a sentence.",
+      "de": "Was das Zurückschauen bringt: Ein Modell, das nur ein Byte sieht, lernt, welcher Buchstabe oft auf welchen folgt. Dieses hier sieht bis zu 32 und lernt ganze Wörter und wie sie einen Satz ergeben."
+    },
+    {
+      "en": "What unseen sentences are good for: 50 sentences are not part of the training text. If the model guesses them well too, it has learned how such sentences are built, and not only the text by heart.",
+      "de": "Wozu ungesehene Sätze gut sind: 50 Sätze gehören nicht zum Trainingstext. Rät das Modell auch sie gut, hat es gelernt, wie solche Sätze gebaut sind, und nicht nur den Text auswendig."
+    }
+  ],
+  "next": [
+    {
+      "en": "Train on a text of your own: in the area Train, click \"Add a text file…\" under \"What the model learns from\". The model stays as it is.",
+      "de": "Trainiere mit einem eigenen Text: Klicke im Bereich Trainieren unter „Womit das Modell lernt“ auf „Textdatei hinzufügen …“. Das Modell bleibt, wie es ist."
+    },
+    {
+      "en": "See what looking back is worth: remove the six blocks between \"Position\" and the last \"Layer norm\", connect these two and train again with the same recipe. The model then sees only one byte. Compare what the two models write.",
+      "de": "Sieh dir an, was das Zurückschauen bringt: Entferne die sechs Bausteine zwischen „Position“ und der letzten „Layer-Norm“, verbinde diese beiden und trainiere mit demselben Rezept noch einmal. Das Modell sieht dann nur noch ein Byte. Vergleiche, was die beiden Modelle schreiben."
+    },
+    {
+      "en": "Raise the steps of the recipe from 300 to 1,000. After the run, compare the loss on the training text with the loss on the unseen sentences: if only the first goes on falling, the model learns the text by heart.",
+      "de": "Erhöhe die Schritte des Rezepts von 300 auf 1.000. Vergleiche nach dem Lauf den Verlust auf dem Trainingstext mit dem auf den ungesehenen Sätzen: Sinkt nur der erste weiter, lernt das Modell den Text auswendig."
+    }
+  ],
+  "data_origin": {
+    "en": "English sentences, made for EasyLabs by a small grammar of 57 words (\"The cat sings under the table.\") and free of any claim: 310 for training, together 9,277 bytes, and 50 others for checking, together 1,459 bytes. None of the 50 stands in the training text.",
+    "de": "Deutsche Sätze, eigens für EasyLabs von einer kleinen Grammatik aus 61 Wörtern gebildet („Die Katze lacht am Fenster.“) und frei von Rechten Dritter: 310 für das Training, zusammen 9.512 Bytes, und 50 andere zum Prüfen, zusammen 1.515 Bytes. Keiner der 50 steht im Trainingstext."
+  },
+  "vocabulary": []
+}

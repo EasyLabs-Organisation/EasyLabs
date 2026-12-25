@@ -1,0 +1,47 @@
+[package]
+name = "easylabs-components"
+description = "The components of EasyLabs that are added after installation: catalog, fit to the computer, install, update and removal."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# The transport of the library over HTTPS (ureq, with the TLS and the trust store of the
+# operating system).
+https = ["dep:ureq"]
+# Lets the tests of the transport speak plain HTTP to their own server on 127.0.0.1. It
+# only adds a constructor for that; the transport of a program is unchanged. Never enable
+# it for a program: builds without debug assertions refuse to compile with it.
+plain-loopback-for-tests = ["https"]
+# Reading gzip-packed files of the library, with a bound on the unpacked size.
+gzip = ["dep:flate2"]
+# The free space of a disk, asked of the operating system.
+system-space = ["dep:easylabs-caps"]
+
+[[example]]
+# Loads the files of one catalog entry into a temporary folder and prints their sizes and
+# SHA-256 checksums next to the values of the catalog. Talks to the internet; run it only
+# by hand.
+name = "catalog-verify"
+path = "examples/catalog_verify.rs"
+required-features = ["https"]
+
+[dependencies]
+easylabs-caps = { workspace = true, optional = true }
+easylabs-ir = { workspace = true }
+flate2 = { workspace = true, optional = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+ureq = { workspace = true, optional = true }
+
+[dev-dependencies]
+# The crate itself with every feature, so that the tests in `tests/` reach the transport
+# (through their own server on 127.0.0.1), the gzip reader and the free space.
+easylabs-components = { workspace = true, features = ["plain-loopback-for-tests", "gzip", "system-space"] }
+easylabs-ir = { workspace = true, features = ["faults"] }
+
+[lints]
+workspace = true

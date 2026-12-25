@@ -1,0 +1,533 @@
+{
+  "schema_version": 1,
+  "language": "de",
+  "blocks": [
+    {
+      "id": "std.add",
+      "kind": "layer",
+      "title": "Addieren",
+      "beginner": "Addiert zwei Tensoren Zahl für Zahl; so geht das, was in einen Block hineinkommt, auch um ihn herum und wird zu seinem Ergebnis addiert.",
+      "advanced": "Die Residualverbindung eines Transformers: x + f(x) hält einen direkten Weg vom Eingang zum Ausgang offen. Auf ihm wird der Gradient unverändert weitergegeben, und der Gradient durch f(x) kommt hinzu; das hält einen tiefen Stapel meist trainierbar, ist aber keine Garantie: Für f(x) = −x heben sich beide auf, und die Ableitung ist 0. Beide Eingänge brauchen Gleitkommazahlen. Ihre Formen werden durch Broadcasting zusammengeführt: Eine Achse der Länge 1 oder eine fehlende vordere Achse wird wiederholt, bis sie zum anderen Eingang passt. Zwei verschiedene feste Längen auf derselben Achse werden beim Prüfen des Graphen abgelehnt. Der Baustein hat keine trainierbaren Zahlen.",
+      "formula": "out = a + b",
+      "inputs": [
+        { "name": "a", "dtype": "f32", "shape": "[..., width]", "text": "Der erste Tensor, meist das, was in den überbrückten Block hineinkommt." },
+        { "name": "b", "dtype": "f32", "shape": "[..., width]", "text": "Der zweite Tensor, meist das Ergebnis dieses Blocks. Beide Formen werden auf eine gemeinsame gebracht: [2, 1] und [1, 3] ergeben [2, 3]." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., width]", "text": "Die Summe, in der Form, auf die sich beide Eingänge broadcasten lassen." }
+      ],
+      "params": [],
+      "mistakes": [
+        "Bei einem std.linear, das die Breite geändert hat, den Eingang zum Ausgang zu addieren: Die letzten Achsen unterscheiden sich, und die Prüfung des Graphen nennt den Baustein.",
+        "Beide Eingänge mit demselben Baustein zu verbinden. Das verdoppelt nur den Wert; der Residualpfad braucht den Tensor von vor dem überbrückten Block.",
+        "Sich aus Versehen auf Broadcasting zu verlassen: Ein Tensor mit einer Achse der Länge 1 wird stillschweigend wiederholt, bis er zum anderen passt."
+      ]
+    },
+    {
+      "id": "std.adamw",
+      "kind": "optimizer",
+      "title": "AdamW",
+      "beginner": "Ändert jede trainierbare Zahl mit einer eigenen Schrittweite, die sich daraus ergibt, wie sich ihr Gradient bisher verhalten hat, und zieht Gewichte sanft gegen null.",
+      "advanced": "Adam mit entkoppelter Gewichtsabnahme. Für jeden trainierbaren Tensor führt er einen gleitenden Mittelwert des Gradienten und seines Quadrats, korrigiert beide dafür, dass sie bei null begonnen haben, und bewegt jede Zahl um die Lernrate mal Mittelwert durch Wurzel des mittleren Quadrats. Zahlen mit beständig großen Gradienten bekommen so Schritte von etwa der Lernrate, verrauschte kleinere. Die Gewichtsabnahme wirkt getrennt vom Gradienten, als Lernrate mal weight_decay mal Wert, und nur auf Gewichtsmatrizen und Einbettungstabellen, nicht auf Bias und die Verstärkungen der Normen. Der Zustand, zwei Tensoren je trainierbarem Tensor, gehört zu jedem Checkpoint. Die Lernrate kommt aus dem Plan des Rezepts.",
+      "formula": "m ← β1·m + (1−β1)·g;  v ← β2·v + (1−β2)·g²;  w ← w − lr·(m/(1−β1^t)) / (√(v/(1−β2^t)) + ε) − lr·λ·w   (λ = weight_decay, t = step + 1)",
+      "inputs": [
+        { "name": "parameter", "dtype": "f32", "shape": "[*]", "text": "Ein trainierbarer Tensor des Modells in beliebiger Form, zusammen mit seinem Gradienten, den der Rechenkern bei jedem Schritt übergibt." }
+      ],
+      "outputs": [
+        { "name": "parameter", "dtype": "f32", "shape": "[*]", "text": "Der geänderte Tensor in derselben Form. Ein Schritt, der einen nicht endlichen Wert hinterlässt, wird abgelehnt und nicht angewandt." }
+      ],
+      "params": [
+        { "name": "beta1", "text": "Wie lange sich der gleitende Mittelwert des Gradienten erinnert: 0,9 mittelt ungefähr über die letzten 10 Schritte.", "typical": "0,9, die Voreinstellung. Kleinere Werte reagieren schneller und rauschen stärker.", "typical_values": [0.9] },
+        { "name": "beta2", "text": "Wie lange sich der gleitende Mittelwert des quadrierten Gradienten erinnert: 0,999 mittelt ungefähr über die letzten 1000 Schritte.", "typical": "0,999, die Voreinstellung; 0,95 für Läufe, in denen Gradienten ihre Größe schnell ändern. Der Wert muss unter 1 liegen.", "typical_values": [0.999, 0.95] },
+        { "name": "epsilon", "text": "Eine kleine Zahl unter dem Bruch, damit ein Gradient von null nicht durch null teilt.", "typical": "1e-8, die Voreinstellung. Sie muss positiv sein; du änderst sie selten.", "typical_values": [1e-8] },
+        { "name": "weight_decay", "text": "Wie stark jeder Schritt Gewichtsmatrizen und Einbettungstabellen gegen null zieht, im Verhältnis zur Lernrate.", "typical": "0,01, die Voreinstellung; 0,1 für größere Modelle; 0,5 in moe-experts. 0 schaltet sie ab. Der Wert muss unter 1 liegen.", "typical_values": [0.01, 0.1, 0.5, 0.0] }
+      ],
+      "mistakes": [
+        "Eine Lernrate zu übernehmen, die mit std.sgd funktioniert hat. AdamW will meist viel kleinere Raten, für die kleinen Vorlagen etwa 0,001 bis 0,01.",
+        "Zu erwarten, dass die Abnahme auch Bias und die Verstärkungen der Normen verkleinert. Sie wirkt nur auf Gewichtsmatrizen und Einbettungstabellen.",
+        "Einen Lauf mit einem anderen Optimierer fortzusetzen: Der Checkpoint hält den Zustand von AdamW und gehört zu diesem Rezept."
+      ]
+    },
+    {
+      "id": "std.attention",
+      "kind": "layer",
+      "title": "Attention",
+      "beginner": "Lässt jede Position sich selbst und die Positionen vor ihr ansehen und übernehmen, was dort nützlich ist; was danach kommt, sieht sie nie.",
+      "advanced": "Kausale Self-Attention mit mehreren Köpfen. Vier gelernte Matrizen der Form [width, width] bilden den Eingang auf Queries, Keys und Values ab, die auf die angegebene Zahl von Köpfen mit je width/heads Merkmalen aufgeteilt werden. Jeder Kopf bewertet jede frühere Position mit dem Produkt aus Query und Key, geteilt durch die Wurzel der Kopfbreite, verdeckt die späteren Positionen, indem er ihre Bewertungen auf minus unendlich setzt, macht aus den Bewertungen mit einem Softmax Anteile und mischt damit die Values. Eine spätere Position erhält deshalb einen Anteil von genau null, wie groß ihre Bewertung auch wäre; ein Test der Crate easylabs-std ändert die Eingabe jeder Vorlage an einer Position und prüft, dass sich keine Ausgabe davor um ein einziges Bit ändert, vor und nach dem Training. Die Köpfe werden wieder zusammengefügt und von der vierten Matrix gemischt. Die Projektionen haben keinen Bias. Der Eingang braucht mindestens zwei Achsen; alle Achsen vor den letzten beiden werden zu einer zusammengefasst, üblich ist also [batch, seq, width]. Der Speicher wächst mit dem Quadrat der Folgenlänge.",
+      "formula": "per head: A = softmax(q·kᵀ/√d + M), out_h = A·v;  out = concat(out_h)·W_out   (q = x·W_query, k = x·W_key, v = x·W_value, d = width/heads, M = 0 up to the diagonal, −∞ above the diagonal)",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[batch, seq, width]", "text": "Merkmale, eine Zeile je Position, meist nach einer Normalisierung. Die Breite muss durch die Zahl der Köpfe teilbar sein. Das ist die übliche Form; jede Form mit mindestens zwei Achsen wird angenommen, auch [seq, width]." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[batch, seq, width]", "text": "Merkmale derselben Form; jede Position ist eine Mischung aus sich selbst und den Positionen vor ihr." }
+      ],
+      "params": [
+        { "name": "heads", "text": "In wie viele Teile die Merkmale aufgeteilt werden. Jeder Teil blickt für sich, so kann das Modell mehreren Beziehungen zugleich folgen.", "typical": "Eine Zahl, die die Breite teilt, sodass jeder Kopf 8 bis 64 Merkmale hat: 2 oder 4 für die kleinen Vorlagen, 8 oder mehr für breite Modelle.", "typical_values": [1, 2, 4, 8] }
+      ],
+      "mistakes": [
+        "Eine Zahl von Köpfen, die die Breite nicht teilt, etwa 5 Köpfe bei Breite 32. Die Prüfung des Graphen lehnt das an diesem Baustein ab.",
+        "std.position wegzulassen. Innerhalb einer Lage sieht eine Position die Tokens vor ihr dann ohne ihre Reihenfolge: Mit Queries und Keys von 0 und Values, die den Eingang übernehmen, ergeben [1, 3, 5] und [3, 1, 5] an der letzten Position dieselbe Ausgabe. Die kausale Maske trägt trotzdem etwas Reihenfolge, denn jede Position sieht ein anderes Präfix ([1, 3] ergibt [1, 2], [3, 1] ergibt [3, 2]); mit std.position ist die Reihenfolge aber viel leichter zu lernen.",
+        "Zu erwarten, dass das Modell benutzt, was später kommt: Die Attention ist kausal und schaut nur zurück."
+      ]
+    },
+    {
+      "id": "std.constant",
+      "kind": "schedule",
+      "title": "Feste Lernrate",
+      "beginner": "Benutzt vom ersten bis zum letzten Schritt dieselbe Lernrate.",
+      "advanced": "Der einfachste Plan: Die Lernrate hängt nicht vom Schritt ab. Er hält die Lernrate aus dem Spiel, während man etwas anderes untersucht, und ist in kleinen Versuchen der übliche Partner des schlichten SGD. Längere Läufe enden oft besser mit einer fallenden Rate, wie std.cosine sie liefert.",
+      "formula": "lr(step) = lr",
+      "inputs": [],
+      "outputs": [
+        { "name": "learning_rate", "dtype": "f32", "shape": "[]", "text": "Eine Zahl: die Lernrate, die der Optimierer in diesem Schritt benutzt." }
+      ],
+      "params": [
+        { "name": "lr", "text": "Die Lernrate: wie weit ein Schritt das Modell bewegt. Jedes Rezept muss sie angeben.", "typical": "0,1 bis 1 mit std.sgd, 0,001 bis 0,01 mit std.adamw.", "typical_values": [0.5, 0.01, 0.001] }
+      ],
+      "mistakes": [
+        "Eine zu große Rate: Der Verlust springt, oder der Lauf bricht mit einem nicht endlichen Verlust ab. Senke sie um den Faktor zehn.",
+        "Eine zu kleine Rate: Der Verlust fällt so langsam, dass der Lauf kaputt wirkt."
+      ]
+    },
+    {
+      "id": "std.cosine",
+      "kind": "schedule",
+      "title": "Kosinus-Abfall",
+      "beginner": "Beginnt mit großen Schritten und endet mit kleinen: Die Lernrate steigt in einer kurzen Aufwärmphase und fällt dann gleichmäßig bis zum Ende des Laufs.",
+      "advanced": "In den ersten warmup Schritten steigt die Rate geradlinig von lr/warmup auf lr. Danach fällt sie entlang einer halben Kosinuswelle und erreicht im letzten Schritt des Laufs floor, auch wenn auf die Aufwärmphase nur ein einziger Schritt folgt; eine Aufwärmphase, die nicht vor dem letzten Schritt endet, wird abgelehnt. Für lr = 1, floor = 0, warmup = 2 und 3 Schritte sind die Raten 0,5, 1 und 0. Die Kurve ist über die Schrittzahl des Rezepts gestreckt und hängt deshalb von ihr ab: Der Checkpoint eines auf 100 Schritte geplanten Laufs setzt keinen Lauf mit 200 fort. Die Aufwärmphase schützt die ersten Schritte von AdamW, dessen gleitende Mittelwerte am Anfang wenig wissen.",
+      "formula": "step < warmup: lr·(step + 1)/warmup;  otherwise: floor + (lr − floor)·½·(1 + cos(π·p)),  p = (step − warmup)/(total_steps − warmup − 1);  p = 1 if a single step follows the warm-up, p = 0 for a single step without warm-up",
+      "inputs": [],
+      "outputs": [
+        { "name": "learning_rate", "dtype": "f32", "shape": "[]", "text": "Eine Zahl: die Lernrate, die der Optimierer in diesem Schritt benutzt." }
+      ],
+      "params": [
+        { "name": "lr", "text": "Die höchste Lernrate, erreicht am Ende der Aufwärmphase. Jedes Rezept muss sie angeben.", "typical": "0,1 bis 1 mit std.sgd (0,5 in tiny-mlp), 0,001 bis 0,01 mit std.adamw (0,01 in tiny-transformer und signal-classifier, 0,006 in moe-experts, 0,005 in char-lm).", "typical_values": [0.5, 0.01, 0.006, 0.005] },
+        { "name": "warmup", "text": "Wie viele Schritte die Lernrate auf ihren vollen Wert steigt. 0 beginnt mit dem vollen Wert.", "typical": "Wenige Prozent des Laufs: 0 bis 20 für die Vorlagen (0 in tiny-mlp), bei großen Läufen oft 100 bis 2000.", "typical_values": [0, 10, 100] },
+        { "name": "floor", "text": "Die Lernrate, mit der der Lauf endet. Sie darf nicht über lr liegen.", "typical": "0, die Voreinstellung, oder etwa ein Zehntel von lr.", "typical_values": [0.0, 0.001] }
+      ],
+      "mistakes": [
+        "Zwei Läufe mit verschieden vielen Schritten zu vergleichen, als wären ihre Raten gleich: Bei Schritt 50 benutzen ein Lauf mit 100 und einer mit 200 Schritten verschiedene Raten.",
+        "Eine Aufwärmphase so lang wie der Lauf oder länger: Die Rate könnte nie fallen, deshalb wird der Lauf beim ersten Schritt abgelehnt.",
+        "Ein floor über lr; das lehnt der Baustein ab."
+      ]
+    },
+    {
+      "id": "std.cross_entropy",
+      "kind": "loss",
+      "title": "Kreuzentropie",
+      "beginner": "Misst, wie wenig von seiner Überzeugung das Modell auf die richtige Antwort gesetzt hat: 0, wenn es immer sicher und richtig ist, größer, je mehr es danebenliegt.",
+      "advanced": "Für jede Position macht er aus den Bewertungen des Modells mit einem Softmax Anteile, nimmt den Logarithmus des Anteils des richtigen Tokens oder der richtigen Klasse und mittelt dessen Negatives über alle Positionen des Batches. Ein Modell, das allen N Antworten denselben Anteil gibt, hat den Verlust ln N, ein guter Maßstab für den ersten Schritt: ln 29 ≈ 3,37 für die Buchstaben-Vorlagen, ln 2 ≈ 0,69 für zwei Klassen. Der Baustein erwartet rohe Bewertungen, wie std.head sie liefert, und die richtigen Antworten als ganze Zahlen. Jede Position zählt gleich; Positionen auszulassen, etwa Füllzeichen, ist noch nicht möglich.",
+      "formula": "loss = mean over positions of ( log Σ_j exp(z_j) − z_right )",
+      "inputs": [
+        { "name": "prediction", "dtype": "f32", "shape": "[batch, seq, vocab]", "text": "Die Bewertungen der ersten Ausgabe des Graphen, eine je möglicher Antwort. Das ist die übliche Form; beliebig viele vordere Achsen werden angenommen, solange das Ziel die Form der Bewertungen ohne ihre letzte Achse hat." },
+        { "name": "target", "dtype": "i64", "shape": "[batch, seq]", "text": "Das Batchfeld target: die Nummer der richtigen Antwort an jeder Position, von 0 bis vocab − 1." }
+      ],
+      "outputs": [
+        { "name": "loss", "dtype": "f32", "shape": "[]", "text": "Eine Zahl, die das Training klein macht." }
+      ],
+      "params": [],
+      "mistakes": [
+        "Eine Zielnummer, die nicht kleiner ist als die Zahl der Bewertungen des Kopfes. Der Schritt scheitert und nennt den Verlust.",
+        "Einen Softmax davorzusetzen. Er nimmt rohe Bewertungen und rechnet die Anteile selbst aus.",
+        "Ziele einer anderen Form als die Bewertungen ohne ihre letzte Achse; der Lauf wird vor dem Start abgelehnt."
+      ]
+    },
+    {
+      "id": "std.cross_entropy_formula",
+      "kind": "loss",
+      "title": "Kreuzentropie einer Position (Lehrformel)",
+      "beginner": "Die Kreuzentropie als kurze Formel, um zu sehen, wie ein Verlust gebaut ist: Sie gilt für einen Schritt mit einer einzigen Position und ergibt dort dieselbe Zahl wie die eingebaute „Kreuzentropie“.",
+      "advanced": "Ein Beispiel der Formelsprache, das zeigt, wie die Kreuzentropie aus exp, log und sum gebaut ist. sum macht aus einem ganzen Tensor eine Zahl, nicht aus den Bewertungen einer einzelnen Position. Die Formel ist deshalb nur dann die Kreuzentropie, wenn der Schritt eine einzige Position enthält (die Funktionen log_softmax und pick der Formelsprache gehen für beliebig viele), und der Baustein lehnt jeden Schritt mit mehr Positionen ab, einen Graphen mit einer festen Achse aus mehreren Positionen schon vor dem Start des Laufs. Die richtige Antwort kommt als Nummer des Tokens oder als Zeile aus 0 und 1 mit einer einzigen 1; alles andere wird abgelehnt. Die Formel zieht vor dem Exponentialwert den Mittelwert m der Bewertungen ab und addiert ihn nach dem Logarithmus wieder. Das lässt den Wert, wie er ist, aber die Summe ist dann mindestens 1, und nur eine Bewertung, die mehr als etwa 88 über dem Mittelwert liegt, lässt den Exponentialwert überlaufen; ein solcher Schritt wird abgelehnt. Der eingebaute Baustein zieht die größte Bewertung ab und hat diese Grenze nicht. Für reguläres Training std.cross_entropy verwenden. Ein Test der Crate easylabs-std prüft, dass beide für eine Position bei Bewertungen bis 8 auf 2e-5 übereinstimmen und bei größeren bis auf wenige Rundungen der größten Bewertung.",
+      "formula": "loss = m + log(Σ exp(pred − m)) − Σ target·pred,  m = mean(pred)",
+      "inputs": [
+        { "name": "prediction", "dtype": "f32", "shape": "[1, 1, vocab]", "text": "Die Bewertungen des Modells für die eine Position des Schritts. Jede Achse vor der letzten muss 1 sein; mehr Positionen werden abgelehnt." },
+        { "name": "target", "dtype": "i64", "shape": "[1, 1]", "text": "Die Nummer des richtigen Tokens. Eine f32-Zeile in der Form der Bewertungen, 1 beim richtigen Token und 0 bei jedem anderen, wird ebenfalls angenommen." }
+      ],
+      "outputs": [
+        { "name": "loss", "dtype": "f32", "shape": "[]", "text": "Eine Zahl, die das Training klein macht." }
+      ],
+      "params": [],
+      "mistakes": [
+        "Sie mit Batches aus mehr als einer Position zu benutzen, etwa denen der Vorlagen: Der Schritt wird abgelehnt. Dort std.cross_entropy verwenden.",
+        "Eine Zielzeile, die nicht überall 0 und bei einem einzigen Token 1 ist, etwa die Anteile 0,5 und 0,5: Sie wird abgelehnt.",
+        "Eine Bewertung, die mehr als etwa 88 über dem Mittelwert der Bewertungen ihrer Position liegt: Der Exponentialwert läuft über, und der Schritt wird abgelehnt."
+      ]
+    },
+    {
+      "id": "std.embedding",
+      "kind": "layer",
+      "title": "Einbettung",
+      "beginner": "Macht aus jeder Token-Nummer eine Liste von Zahlen, mit denen das Modell rechnen kann; die Listen werden gelernt.",
+      "advanced": "Eine trainierbare Tabelle mit einer Zeile aus width Zahlen je Token des Vokabulars; jede Nummer wird durch ihre Zeile ersetzt. Die Zeilen beginnen als kleine Zufallszahlen (normalverteilt, Streuung 1/√width), sodass eine Zeile etwa die Länge 1 hat. An ihrem Ausgang enden die Token-Nummern und beginnen die Gleitkommazahlen.",
+      "formula": "out[..., :] = weight[id, :]   (weight: [vocab, width])",
+      "inputs": [
+        { "name": "x", "dtype": "i64", "shape": "[batch, seq]", "text": "Token-Nummern, meist von std.input_ids." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[batch, seq, width]", "text": "Eine Zeile aus width Zahlen je Token." }
+      ],
+      "params": [
+        { "name": "vocab", "text": "Die Zahl der Zeilen der Tabelle: wie viele verschiedene Tokens es gibt.", "typical": "Das Vokabular der Eingabe, dieselbe Zahl wie in std.input_ids: 29 für die Buchstaben-Vorlagen, 16 in tiny-transformer, 8 in signal-classifier, 66 in moe-experts, 256 für Bytes. In einem Sprachmodell hat std.head dieselbe Zahl, weil er mit dem nächsten Token antwortet; ein Klassifikator antwortet stattdessen mit seinen Klassen (2 in signal-classifier, 3 in moe-experts).", "typical_values": [29, 256] },
+        { "name": "width", "text": "Wie viele Zahlen ein Token beschreiben. Jede folgende Schicht arbeitet mit dieser Breite.", "typical": "16 bis 64 für die Vorlagen; größere Breiten geben mehr Platz und kosten Speicher und Zeit.", "typical_values": [16, 32, 64] }
+      ],
+      "mistakes": [
+        "Ein vocab, das kleiner ist, als die Daten brauchen: Eine Nummer ohne Zeile bricht den Schritt ab.",
+        "Gleitkommazahlen hineinzugeben. Sie braucht Token-Nummern; alles andere lehnt die Prüfung des Graphen ab.",
+        "Die Breite hier zu ändern, ohne die Schichten dahinter anzupassen, die für die alte Breite eingestellt waren, etwa ein std.add mit einem anderen Zweig."
+      ]
+    },
+    {
+      "id": "std.ffn",
+      "kind": "layer",
+      "title": "Feed-Forward",
+      "beginner": "Lässt jede Position für sich nachdenken: weitet die Merkmale auf, biegt sie mit GELU und verengt sie wieder auf die alte Breite.",
+      "advanced": "Der Feed-Forward-Teil eines Transformer-Blocks, auf jede Position einzeln angewandt: eine lineare Schicht auf width·ratio Merkmale, GELU und eine lineare Schicht zurück auf die Breite des Eingangs, jede mit Bias. Weil der Ausgang die Form des Eingangs hat, lässt er sich mit std.add zurückaddieren. Die meisten trainierbaren Zahlen eines Transformers sitzen hier: etwa 2·ratio·width².",
+      "formula": "out = gelu(x·W_expand + b_expand)·W_project + b_project   (hidden width = width·ratio)",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., width]", "text": "Merkmale, meist nach einer Normalisierung." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., width]", "text": "Merkmale in der Form des Eingangs." }
+      ],
+      "params": [
+        { "name": "ratio", "text": "Wie viel breiter die Schicht innen ist als außen.", "typical": "4, die Voreinstellung und die übliche Wahl in Transformern; 2 für sehr kleine Modelle.", "typical_values": [2, 4] }
+      ],
+      "mistakes": [
+        "Das Residual-std.add dahinter zu vergessen, sodass der Block die Merkmale ersetzt, statt etwas hinzuzufügen.",
+        "In einem kleinen Modell ein großes ratio zu wählen: Der Speicher wächst damit, der Gewinn oft nicht."
+      ]
+    },
+    {
+      "id": "std.gelu",
+      "kind": "layer",
+      "title": "GELU",
+      "beginner": "Eine glatte Biegung, auf jede Zahl angewandt: Positive Werte gehen fast unverändert durch (aus 1 wird etwa 0,84, aus 3 etwa 2,996), negative werden gegen null gedämpft.",
+      "advanced": "Die Gaussian Error Linear Unit, eine glatte Verwandte von ReLU: Jeder Wert wird mit der Wahrscheinlichkeit multipliziert, dass ein standardnormalverteilter Wert darunter liegt. Ohne eine solche Biegung dazwischen sind zwei lineare Schichten nicht mehr als eine. Der Baustein hat keine trainierbaren Zahlen und behält die Form.",
+      "formula": "out = x·Φ(x) = x·½·(1 + erf(x/√2))",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[*]", "text": "Gleitkommazahlen in beliebiger Form." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[*]", "text": "Die gebogenen Werte, in der Form von x." }
+      ],
+      "params": [],
+      "mistakes": [
+        "Sie zwischen zwei std.linear wegzulassen und sich zu wundern, warum das tiefere Modell nicht besser ist.",
+        "Sie auf Token-Nummern anzuwenden. Sie braucht Gleitkommazahlen; setze eine std.embedding davor."
+      ]
+    },
+    {
+      "id": "std.grouped_attention",
+      "kind": "layer",
+      "title": "Gruppierte Attention",
+      "beginner": "Lässt jede Position auf sich und die Positionen davor schauen, wie die Attention Llama-artiger Modelle: Mehrere Anfrage-Köpfe teilen sich einen Kopf für Schlüssel und Werte, und die rotierende Positionseinbettung zeigt, wie weit zwei Tokens auseinanderliegen.",
+      "advanced": "Kausale Self-Attention mit gruppierten Schlüsseln und Werten. Eine gelernte Matrix [width, width] macht die Anfragen, aufgeteilt in Köpfe aus width/heads Merkmalen; zwei Matrizen [width, kv_heads·width/heads] machen Schlüssel und Werte, aufgeteilt in kv_heads Köpfe. Anfrage-Kopf h liest Schlüssel- und Werte-Kopf h / (heads/kv_heads); aufeinanderfolgende Anfrage-Köpfe teilen sich also einen, in der Reihenfolge veröffentlichter Modelle. Außer bei rope = false werden Anfragen und Schlüssel mit der rotierenden Positionseinbettung von std.rope zur Basis theta gedreht. Jede Anfrage bewertet jeden früheren Schlüssel mit ihrem Produkt geteilt durch die Wurzel der Kopfbreite; spätere Positionen werden verdeckt, ein Softmax macht aus den Bewertungen Anteile, und die Anteile mischen die Werte. Eine vierte Matrix [width, width] mischt die Köpfe wieder zusammen. Mit bias kommt zu Anfragen, Schlüsseln und Werten ein gelernter Wert hinzu. Mit kv_heads = heads und rope = false ist das std.attention. Weniger Köpfe für Schlüssel und Werte brauchen weniger Speicher für Schlüssel und Werte.",
+      "formula": "per head h: A = softmax(rot(q_h)·rot(k_g)ᵀ/√d + M), out_h = A·v_g, g = h / (heads/kv_heads);  out = concat(out_h)·W_out   (d = width/heads, rot = rotary position embedding unless rope = false, M = 0 up to the diagonal, −∞ above the diagonal)",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[batch, seq, width]", "text": "Merkmale, eine Zeile je Position, meist nach einer Normalisierung. Die Breite muss durch heads teilbar sein, und mit Drehung muss die Kopfbreite width/heads gerade sein." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[batch, seq, width]", "text": "Merkmale derselben Form; jede Position ist eine Mischung aus sich und den Positionen davor." }
+      ],
+      "params": [
+        { "name": "heads", "text": "In wie viele Anfrage-Köpfe die Merkmale aufgeteilt werden; jeder schaut für sich auf die Folge.", "typical": "Eine Zahl, die die Breite teilt: 9 in SmolLM2-135M (Breite 576, Köpfe aus 64 Merkmalen), 2 bis 8 in kleinen Modellen.", "typical_values": [2, 4, 8] },
+        { "name": "kv_heads", "text": "Wie viele Köpfe für Schlüssel und Werte es gibt. Jeder bedient heads/kv_heads Anfrage-Köpfe; weniger davon brauchen weniger Speicher.", "typical": "Eine Zahl, die heads teilt: 3 in SmolLM2-135M; so viele wie heads für gewöhnliche Attention, 1 für einen einzigen geteilten Kopf.", "typical_values": [1, 2, 4] },
+        { "name": "rope", "text": "Ob Anfragen und Schlüssel mit der rotierenden Positionseinbettung gedreht werden.", "typical": "true, die Vorgabe, wie in Llama-artigen Modellen; false nur, wo die Positionen anders hineinkommen, etwa über std.position.", "typical_values": [true, false] },
+        { "name": "theta", "text": "Die Basis der Drehwinkel: Je größer sie ist, desto langsamer drehen sich die langsamen Paare.", "typical": "10000, die Vorgabe und der Wert der Arbeit, die die Drehung eingeführt hat. Veröffentlichte Modelle nennen sie rope_theta: 100000 in SmolLM2-135M.", "typical_values": [10000.0, 100000.0] },
+        { "name": "bias", "text": "Ob zu Anfragen, Schlüsseln und Werten ein gelernter Wert hinzukommt.", "typical": "false, die Vorgabe, wie in Llama-artigen Modellen; manche andere Modelle wie Qwen2 nutzen true.", "typical_values": [false, true] }
+      ],
+      "mistakes": [
+        "Ein kv_heads, das heads nicht teilt, etwa 3 Köpfe für Schlüssel und Werte bei 4 Anfrage-Köpfen. Der Baustein lehnt das ab.",
+        "Eine ungerade Kopfbreite width/heads bei eingeschalteter Drehung: Die Drehung dreht Merkmale paarweise, deshalb lehnt die Prüfung des Graphen das an diesem Baustein ab.",
+        "Zusätzlich std.position oder std.rope davorzusetzen: Die Drehung steckt schon drin, die Positionen zählten dann doppelt."
+      ]
+    },
+    {
+      "id": "std.head",
+      "kind": "layer",
+      "title": "Ausgabekopf",
+      "beginner": "Macht aus den Merkmalen jeder Position eine Bewertung für jede mögliche Antwort: jedes Token, das als Nächstes kommen könnte, oder jede Klasse.",
+      "advanced": "Eine lineare Schicht mit Bias von der Breite des Modells auf vocab Bewertungen (Logits). Die Bewertungen sind roh: std.cross_entropy macht selbst Anteile daraus. Bei einem Sprachmodell ist vocab die Größe des Vokabulars, bei einem Klassifikator die Zahl der Klassen, die vom Vokabular der Eingabe abweichen kann.",
+      "formula": "out = x·W + b   (W: [width, vocab])",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., width]", "text": "Merkmale, meist nach einer letzten Normalisierung." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., vocab]", "text": "Eine rohe Bewertung je möglicher Antwort und Position." }
+      ],
+      "params": [
+        { "name": "vocab", "text": "Wie viele Bewertungen jede Position bekommt: die Zahl der Tokens oder Klassen, mit denen das Modell antworten kann.", "typical": "Bei einem Sprachmodell das Vokabular der Daten (29 für die Buchstaben-Vorlagen, 16 in tiny-transformer, 256 für Bytes), bei einem Klassifikator die Zahl der Klassen (2 in signal-classifier, 3 in moe-experts).", "typical_values": [2, 29, 256] }
+      ],
+      "mistakes": [
+        "Ein vocab, das von den Antworten in den Daten abweicht: Eine Zielnummer ab vocab bricht den Schritt ab.",
+        "Danach einen Softmax einzufügen. Die Kreuzentropie erwartet rohe Bewertungen."
+      ]
+    },
+    {
+      "id": "std.input_ids",
+      "kind": "layer",
+      "title": "Token-Eingang",
+      "beginner": "Hier kommen die Daten ins Modell, als eine ganze Zahl je Token.",
+      "advanced": "Liest das Batchfeld ids und gibt es unverändert weiter. Nur so gelangen Token-Nummern in einen Graphen; der Eingang wird nicht verdrahtet, er kommt aus den Daten. Beim Prüfen des Graphen stellt er sicher, dass die Nummern ganze Zahlen sind und eine feste Folgenlänge context nicht übersteigt, und bei jedem Schritt, dass jede Nummer zwischen 0 und vocab − 1 liegt und keine Folge länger als context ist.",
+      "formula": "out = ids   (0 ≤ id < vocab, seq ≤ context)",
+      "inputs": [
+        { "name": "ids", "dtype": "i64", "shape": "[batch, seq]", "text": "Das Batchfeld ids: die Token-Nummern, eine Folge je Zeile. Das ist die übliche Form; jede Form, deren letzte Achse die Folge ist, wird angenommen, auch eine einzelne Folge [seq]." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "i64", "shape": "[batch, seq]", "text": "Die Token-Nummern, unverändert." }
+      ],
+      "params": [
+        { "name": "vocab", "text": "Wie viele verschiedene Tokens es gibt; jede Nummer muss kleiner sein.", "typical": "Das Vokabular der Daten: 29 für die Buchstaben-Vorlagen, 16 in tiny-transformer, 8 in signal-classifier, 66 in moe-experts, 256 für Bytes.", "typical_values": [8, 29, 256] },
+        { "name": "context", "text": "Die längste Folge von Tokens, die das Modell auf einmal liest.", "typical": "Die Länge der Beispiele oder mehr: 3, 16 oder 32 in den Vorlagen, 128 oder mehr für längere Texte. std.position braucht mindestens dasselbe.", "typical_values": [3, 16, 32, 128] }
+      ],
+      "mistakes": [
+        "Den Ausgang direkt mit std.linear oder einer Norm zu verbinden. Er liefert ganze Zahlen; setze eine std.embedding dazwischen.",
+        "Ein vocab, das nicht zu den Daten passt: Eine Nummer ab vocab bricht den Schritt ab und nennt den Baustein.",
+        "Daten mit längeren Folgen als context."
+      ]
+    },
+    {
+      "id": "std.layernorm",
+      "kind": "layer",
+      "title": "Layer-Norm",
+      "beginner": "Bringt die Merkmale jeder Position auf Mittelwert 0 und eine Streuung von etwa 1 und skaliert und verschiebt sie dann mit gelernten Werten; das hält das Training ruhig. Eine Zeile gleicher Werte wird zu 0.",
+      "advanced": "Normalisiert über die letzte Achse: zieht den Mittelwert ab, teilt durch die Wurzel aus Varianz (dem Mittel der quadrierten Abweichungen) plus epsilon und wendet je Merkmal eine gelernte Verstärkung (Start 1) und einen Bias (Start 0) an. Die Streuung vor Verstärkung und Bias ist √(var/(var + ε)): etwa 1, wenn die Varianz deutlich über epsilon liegt, 0 für eine Zeile gleicher Werte wie [2, 2]. Die Form ändert er nie. In einem Transformer steht er vor der Attention und vor dem Feed-Forward-Teil und noch einmal vor dem Kopf.",
+      "formula": "out = (x − mean(x)) / √(var(x) + ε) · gain + bias   (over the last axis)",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., width]", "text": "Merkmale, eine Zeile je Position." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., width]", "text": "Die normalisierten Merkmale." }
+      ],
+      "params": [
+        { "name": "epsilon", "text": "Eine kleine Zahl, die zur Varianz addiert wird, damit eine Zeile aus gleichen Werten nicht durch null teilt.", "typical": "1e-5, die Voreinstellung. Sie muss eine kleine positive Zahl sein.", "typical_values": [1e-5, 1e-6] }
+      ],
+      "mistakes": [
+        "Zu erwarten, dass er die Breite ändert. Um die Breite zu ändern, nimm std.linear.",
+        "Token-Nummern zu normalisieren: Er braucht Gleitkommazahlen, nach einer std.embedding."
+      ]
+    },
+    {
+      "id": "std.linear",
+      "kind": "layer",
+      "title": "Linear",
+      "beginner": "Mischt die Merkmale jeder Position mit einer gelernten Matrix zu neuen.",
+      "advanced": "Ein Matrixprodukt über die letzte Achse plus, sofern nicht abgeschaltet, ein gelernter Bias. Die Matrix hat die Form [n, width], wobei n die Breite des Eingangs ist, die der Baustein aus der eingehenden Verbindung nimmt. Ihre Werte beginnen gleichverteilt zwischen ±1/√n, der Bias bei 0. Alle Achsen vor der letzten bleiben erhalten; jede Position wird gleich und für sich behandelt.",
+      "formula": "out = x·W + b   (W: [n, width], b only with bias = true)",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., n]", "text": "Merkmale, eine Zeile je Position." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., width]", "text": "Die gemischten Merkmale, width je Position." }
+      ],
+      "params": [
+        { "name": "width", "text": "Wie viele Merkmale die Schicht je Position ausgibt.", "typical": "16 bis 128 in kleinen Modellen; eine verdeckte Schicht ist oft zwei- bis viermal so breit wie die Einbettung.", "typical_values": [16, 32, 64, 128] },
+        { "name": "bias", "text": "Ob zu jedem ausgegebenen Merkmal ein gelernter Wert addiert wird.", "typical": "true, die Voreinstellung; false, wo ein Modell darauf verzichten soll, etwa vor einer Norm in vielen Transformern. Eine Norm nimmt nicht jede Verschiebung heraus: std.layernorm entfernt eine, die alle Merkmale teilen, nicht aber [1, −1], und std.rmsnorm nicht einmal eine gemeinsame.", "typical_values": [true, false] }
+      ],
+      "mistakes": [
+        "Zwei std.linear hintereinander ohne std.gelu dazwischen: Zusammen sind sie nicht mehr als eine.",
+        "Token-Nummern hineinzugeben. Sie braucht Gleitkommazahlen; setze eine std.embedding davor.",
+        "Die Breite einer Schicht zu ändern, deren Ausgabe mit std.add zu einem anderen Zweig addiert wird: Die beiden Breiten unterscheiden sich dann."
+      ]
+    },
+    {
+      "id": "std.moe_router",
+      "kind": "layer",
+      "title": "Experten-Router",
+      "beginner": "Entscheidet für jede Position, welche Experten an ihr arbeiten und wie viel jeder zählt: Er bewertet die Experten, behält die besten davon und macht aus ihren Bewertungen Gewichte, die zusammen 1 ergeben.",
+      "advanced": "Das Tor einer Experten-Mischung. Eine gelernte Matrix W [width, experts] macht aus den Merkmalen x jeder Position eine Bewertung je Experte, z = x·W, ohne Bias. Der Router behält die top_k größten Bewertungen; bei gleichen Bewertungen kommt der Experte mit der kleineren Nummer zuerst, auf dem Prozessor wie auf der Grafikkarte. Die behaltenen Bewertungen gehen durch eine Softmax, ihre Gewichte sind also positiv und ergeben zusammen 1; jeder andere Experte bekommt genau 0. Schaltest du renormalize aus, bekommt ein behaltener Experte stattdessen seinen Anteil an der Softmax über alle Experten, und die Gewichte einer Position ergeben zusammen höchstens 1. top_k = experts ist die weiche Mischung, in der jeder Experte zählt. Der Router berechnet nur Gewichte: Führe die Ausgabe jedes Experten zusammen mit diesen Gewichten in ein std.moe_scale, eines je Experte, und addiere die Ergebnisse mit std.add. Jeder Experte wird trotzdem an jeder Position berechnet; die Gewichte entscheiden, was zählt, nicht, was gerechnet wird. Wie er lernt: Welche Experten behalten werden, ist eine Auswahl, und durch sie fließt kein Gradient. Mit renormalize bekommen nur die Bewertungen der behaltenen Experten einen Gradienten. Bei top_k = 1 mit renormalize ist das eine Gewicht immer genau 1, der Router bekommt also gar keinen Gradienten und lernt nie; schalte für top_k = 1 renormalize aus, wie es der Switch Transformer macht. Eine Position, deren Merkmale oder Bewertungen nicht endlich sind, bekommt NaN als jedes Gewicht; keine andere Position merkt etwas davon. Ein behaltenes Gewicht ist nur dann 0, wenn seine Bewertung mehr als etwa 87 bis 103 unter der besten liegt, zu wenig für eine 32-Bit-Zahl. Nicht enthalten: ein Verlust, der die Last der Experten ausgleicht, Rauschen auf den Bewertungen und eine Kapazitätsgrenze je Experte.",
+      "formula": "z = x·W;  K = the top_k largest z (equal scores: lower number first);  w_i = exp(z_i) / Σ_{j∈K} exp(z_j) for i ∈ K, w_i = 0 otherwise;  renormalize = false: Σ over all j   (W: [width, experts])",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., width]", "text": "Merkmale, eine Zeile je Position, meist dieselben Merkmale, die auch die Experten lesen." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., experts]", "text": "Ein Gewicht je Experte und Position: 0 für einen Experten, der nicht behalten wird." }
+      ],
+      "params": [
+        { "name": "experts", "text": "Unter wie vielen Experten der Router wählt. Der Graph braucht ein std.moe_scale je Experte.", "typical": "2 bis 8 in kleinen Versuchen; veröffentlichte Modelle nutzen 8 bis zu einigen Hundert.", "typical_values": [2, 4, 8] },
+        { "name": "top_k", "text": "Wie viele Experten jede Position nutzt, von 1 bis zur Zahl der Experten. So viele, wie es Experten gibt, ergibt die weiche Mischung.", "typical": "2, wie in vielen veröffentlichten Modellen; 1 zusammen mit ausgeschaltetem renormalize; die Zahl der Experten für eine weiche Mischung.", "typical_values": [1, 2, 4] },
+        { "name": "renormalize", "text": "Ob die Gewichte der behaltenen Experten so skaliert werden, dass sie zusammen 1 ergeben.", "typical": "true, die Voreinstellung; false für top_k = 1, sonst lernt der Router nicht.", "typical_values": [true, false] }
+      ],
+      "mistakes": [
+        "top_k = 1 mit eingeschaltetem renormalize zu nutzen: Jedes behaltene Gewicht ist genau 1, der Router bekommt keinen Gradienten und lernt nie, welchen Experten er wählen soll.",
+        "Dem Router eine andere Zahl von Experten zu geben, als im Graphen Bausteine „Experten-Gewicht“ (std.moe_scale) stehen: Ein Experte ohne einen solchen Baustein wird nie benutzt, und ein Baustein, der nach einem Experten fragt, den der Router nicht hat, wird beim Prüfen des Graphen abgelehnt.",
+        "Zu erwarten, dass ein kleines top_k Rechenzeit spart: Jeder Experte wird trotzdem berechnet; die Gewichte entscheiden nur, was zählt."
+      ]
+    },
+    {
+      "id": "std.moe_scale",
+      "kind": "layer",
+      "title": "Experten-Gewicht",
+      "beginner": "Multipliziert die Ausgabe eines Experten mit dem Gewicht, das der Router ihm gegeben hat, Position für Position. Die gewichteten Ausgaben aller Experten führst du mit Bausteinen „Addieren“ zusammen.",
+      "advanced": "Nimmt das Gewicht eines Experten, den Eintrag expert (ab 1 gezählt) der letzten Achse der Router-Gewichte [..., experts], und multipliziert die Ausgabe x [..., width] des Experten an jeder Position damit. Beide Eingänge brauchen dieselben Achsen vor der letzten; die Zahl der Experten muss eine feste Länge sein und expert höchstens diese Zahl. Ein Experte mit dem Gewicht genau 0 trägt genau nichts bei, gleich was er ausgibt, selbst Unendlich oder NaN: Seine Ausgabe bekommt dann keinen Gradienten, und das Gewicht bekommt die Ausgabe des Experten als Gradienten, wo sie endlich ist. Sonst ist die Ableitung nach der Ausgabe des Experten das Gewicht und die Ableitung nach dem Gewicht die Ausgabe des Experten. Der Baustein hat keine trainierbaren Zahlen. Er nimmt beliebige Gewichte, auch negative, und prüft nicht, ob sie von einem Router stammen.",
+      "formula": "out = weights[..., expert − 1] · x",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., width]", "text": "Die Ausgabe eines Experten, eine Zeile je Position." },
+        { "name": "weights", "dtype": "f32", "shape": "[..., experts]", "text": "Die Gewichte von std.moe_router, mit denselben Achsen vor der letzten." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., width]", "text": "Die Ausgabe des Experten mal sein Gewicht, in derselben Form." }
+      ],
+      "params": [
+        { "name": "expert", "text": "Welcher Experte das ist, ab 1 gezählt: welches Gewicht des Routers er nimmt.", "typical": "1 für den ersten Experten, bis zur Zahl der Experten des Routers.", "typical_values": [1, 2, 3] }
+      ],
+      "mistakes": [
+        "Die Experten ab 0 zu zählen: Der erste Experte ist 1, und 0 wird abgelehnt.",
+        "Zwei Bausteinen denselben Experten zu geben: Ein Gewicht wird dann zweimal benutzt und ein anderes gar nicht, und nichts lehnt das ab.",
+        "Die Gewichte eines anderen Routers anzuschließen: Hat er gleich viele Experten, passen die Formen, und nichts lehnt das ab."
+      ]
+    },
+    {
+      "id": "std.position",
+      "kind": "layer",
+      "title": "Position",
+      "beginner": "Addiert für jede Position eine gelernte Liste von Zahlen, damit das Modell die Reihenfolge der Tokens kennt.",
+      "advanced": "Eine trainierbare Tabelle aus context Zeilen, jede so breit wie der Eingang; Zeile i wird zu den Merkmalen an Position i addiert. Die Zeilen beginnen als kleine Zufallszahlen (normalverteilt, Streuung 1/√width). Der Baustein nimmt die Breite von seinem Eingang und braucht mindestens zwei Achsen, die vorletzte sind die Positionen. Eine Folge länger als context wird abgelehnt.",
+      "formula": "out[..., i, :] = x[..., i, :] + weight[i, :]   (weight: [context, width])",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[batch, seq, width]", "text": "Merkmale, eine Zeile je Position, meist von std.embedding." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[batch, seq, width]", "text": "Die Merkmale mit addierter Position." }
+      ],
+      "params": [
+        { "name": "context", "text": "Wie viele Positionen die Tabelle hat: die längste Folge, die der Baustein bedienen kann.", "typical": "Derselbe Wert wie context von std.input_ids: 3, 16 oder 32 in den Vorlagen.", "typical_values": [3, 16, 32, 128] }
+      ],
+      "mistakes": [
+        "Ein context kleiner als die Folgen der Daten; das bricht den Schritt an diesem Baustein ab.",
+        "Ihn in einem Modell mit std.attention wegzulassen: Innerhalb einer Lage sieht eine Position die Tokens vor ihr dann ohne ihre Reihenfolge; nur die kausale Maske, die jeder Position ein anderes Präfix zeigt, verrät etwas davon."
+      ]
+    },
+    {
+      "id": "std.rmsnorm",
+      "kind": "layer",
+      "title": "RMS-Norm",
+      "beginner": "Teilt die Merkmale jeder Position durch ihre typische Größe und skaliert sie mit gelernten Werten; eine leichtere Verwandte der Layer-Norm.",
+      "advanced": "Normalisierung mit dem quadratischen Mittel über die letzte Achse: teilt durch die Wurzel aus dem Mittel der Quadrate plus epsilon und wendet je Merkmal eine gelernte Verstärkung an (Start 1). Anders als std.layernorm zieht sie den Mittelwert nicht ab und hat keinen Bias, was etwas Arbeit spart; viele neuere Sprachmodelle benutzen sie. Die Form ändert sie nie.",
+      "formula": "out = x / √(mean(x²) + ε) · gain   (over the last axis)",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., width]", "text": "Merkmale, eine Zeile je Position." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., width]", "text": "Die normalisierten Merkmale." }
+      ],
+      "params": [
+        { "name": "epsilon", "text": "Eine kleine Zahl, die zum Mittel der Quadrate addiert wird, damit eine Zeile aus Nullen nicht durch null teilt.", "typical": "1e-5, die Voreinstellung. Sie muss eine kleine positive Zahl sein.", "typical_values": [1e-5, 1e-6] }
+      ],
+      "mistakes": [
+        "Zu erwarten, dass sie die Werte zentriert: Sie skaliert sie nur.",
+        "Sie gegen std.layernorm zu tauschen und im selben Lauf anderes zu ändern: Ändere immer nur eines, um zu sehen, was es bewirkt."
+      ]
+    },
+    {
+      "id": "std.rope",
+      "kind": "layer",
+      "title": "Rotierende Position",
+      "beginner": "Dreht Zahlenpaare jeder Position um einen Winkel, der mit der Position wächst, damit die Attention erkennt, wie weit zwei Tokens auseinanderliegen.",
+      "advanced": "Die rotierende Positionseinbettung (RoPE). Die Merkmale werden in Köpfe aus d = width/heads Zahlen aufgeteilt; in jedem Kopf bilden die Zahlen i und i + d/2 ein Paar (die Reihenfolge veröffentlichter Llama-artiger Modelle, nicht benachbarte Zahlen). An Position p wird Paar i um den Winkel p·theta^(−2i/d) gedreht. Das Produkt einer gedrehten Anfrage mit einem gedrehten Schlüssel hängt dann nur davon ab, wie weit ihre Positionen auseinanderliegen, nicht davon, wo sie stehen. Die Winkel stehen fest, gelernt wird nichts; sie werden im Hauptspeicher berechnet, damit jedes Gerät dieselben bekommt. std.grouped_attention wendet dieselbe Drehung selbst auf Anfragen und Schlüssel an; dieser Baustein zeigt sie für sich.",
+      "formula": "(a, b) → (a·cos φ − b·sin φ, a·sin φ + b·cos φ),  φ = p·theta^(−2i/d)   (pair (i, i + d/2) of a head of d = width/heads features, p = position)",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[batch, seq, width]", "text": "Merkmale, eine Zeile je Position. Die Breite muss durch heads teilbar und die Kopfbreite gerade sein." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[batch, seq, width]", "text": "Die Merkmale, gedreht um einen Winkel, der mit der Position wächst." }
+      ],
+      "params": [
+        { "name": "heads", "text": "In wie viele Teile die Merkmale aufgeteilt werden; jeder Teil wird für sich gedreht.", "typical": "So viele, wie die Attention dahinter Köpfe hat.", "typical_values": [1, 2, 4] },
+        { "name": "theta", "text": "Die Basis der Winkel: Je größer sie ist, desto langsamer drehen sich die langsamen Paare.", "typical": "10000, die Vorgabe und der Wert der Arbeit, die die Drehung eingeführt hat. Veröffentlichte Modelle nennen sie rope_theta: 100000 in SmolLM2-135M.", "typical_values": [10000.0, 100000.0] }
+      ],
+      "mistakes": [
+        "Eine ungerade Kopfbreite width/heads: Die Zahlen werden paarweise gedreht, deshalb lehnt die Prüfung des Graphen das an diesem Baustein ab.",
+        "Ihn vor std.grouped_attention zu setzen, die Anfragen und Schlüssel selbst dreht: Die Positionen zählten dann doppelt.",
+        "Ein heads, das von den Köpfen der Attention dahinter abweicht: Die Paare liegen dann quer zu deren Köpfen."
+      ]
+    },
+    {
+      "id": "std.sgd",
+      "kind": "optimizer",
+      "title": "SGD",
+      "beginner": "Die schlichteste Regel: jede trainierbare Zahl einen kleinen Schritt in die Richtung bewegen, die den Verlust senkt.",
+      "advanced": "Stochastischer Gradientenabstieg: zieht den Gradienten mal die Lernrate des Plans ab. Mit Momentum führt er je trainierbarem Tensor eine Geschwindigkeit, die einen Teil der früheren Schritte in den nächsten trägt und verrauschte Gradienten glättet; die Geschwindigkeit gehört zu jedem Checkpoint. Die Gewichtsabnahme addiert weight_decay mal Wert zum Gradienten, nur für Gewichtsmatrizen und Einbettungstabellen.",
+      "formula": "d = g + λ·w;  with momentum: v ← μ·v + d, d = v;  w ← w − lr·d   (μ = momentum, λ = weight_decay)",
+      "inputs": [
+        { "name": "parameter", "dtype": "f32", "shape": "[*]", "text": "Ein trainierbarer Tensor des Modells in beliebiger Form, zusammen mit seinem Gradienten, den der Rechenkern bei jedem Schritt übergibt." }
+      ],
+      "outputs": [
+        { "name": "parameter", "dtype": "f32", "shape": "[*]", "text": "Der geänderte Tensor in derselben Form. Ein Schritt, der einen nicht endlichen Wert hinterlässt, wird abgelehnt und nicht angewandt." }
+      ],
+      "params": [
+        { "name": "momentum", "text": "Wie viel vom vorigen Schritt in den nächsten getragen wird. 0 schaltet es ab.", "typical": "0, die Voreinstellung, für die ersten Läufe; 0,9 ist der übliche Wert mit Momentum. Der Wert muss unter 1 liegen.", "typical_values": [0.0, 0.9] },
+        { "name": "weight_decay", "text": "Wie stark jeder Schritt Gewichtsmatrizen und Einbettungstabellen gegen null zieht.", "typical": "0, die Voreinstellung; kleine Werte wie 0,0001 gegen Überanpassung. Der Wert muss unter 1 liegen.", "typical_values": [0.0, 0.0001] }
+      ],
+      "mistakes": [
+        "Eine Lernrate zu übernehmen, die mit std.adamw funktioniert hat: SGD braucht meist eine viel größere, 0,1 bis 1 für die kleinen Vorlagen.",
+        "Momentum und Lernrate zugleich zu erhöhen: Momentum macht die Schritte schon größer, und der Verlust kann zu springen beginnen."
+      ]
+    },
+    {
+      "id": "std.swiglu",
+      "kind": "layer",
+      "title": "Feed-Forward mit Tor",
+      "beginner": "Lässt jede Position für sich an ihren Merkmalen arbeiten, wie in Llama-artigen Modellen: verbreitert sie zweimal, lässt die eine Verbreiterung die andere öffnen oder schließen und macht das Ergebnis wieder schmal.",
+      "advanced": "Der SwiGLU-Feed-Forward-Teil Llama-artiger Modelle, für jede Position einzeln. Zwei gelernte Matrizen [width, hidden] verbreitern die Merkmale zu gate und up; gate geht durch SiLU (z·sigmoid(z)) und multipliziert up Zahl für Zahl, entscheidet also, wie viel von jedem Merkmal durchkommt; eine dritte Matrix [hidden, width] bringt das Ergebnis zurück auf die Breite des Eingangs. Einen Bias gibt es nicht. hidden darf jede Zahl sein, wie in veröffentlichten Modellen; es ist kein Vielfaches der Breite. Gegenüber std.ffn hat er eine dritte Matrix und ein Tor. Weil der Ausgang die Form des Eingangs hat, lässt er sich mit std.add zurückaddieren.",
+      "formula": "out = (silu(x·W_gate) ⊙ (x·W_up))·W_down,  silu(z) = z·sigmoid(z)   (W_gate, W_up: [width, hidden], W_down: [hidden, width])",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., width]", "text": "Merkmale, eine Zeile je Position, meist nach einer Normalisierung." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., width]", "text": "Merkmale derselben Breite." }
+      ],
+      "params": [
+        { "name": "hidden", "text": "Wie viele Merkmale die Schicht innen hat. Veröffentlichte Modelle nennen das intermediate_size.", "typical": "Etwa das 2,7-Fache der Breite: 1536 für die Breite 576 von SmolLM2-135M; 16 bis 64 in kleinen Versuchen.", "typical_values": [16, 64, 1536] }
+      ],
+      "mistakes": [
+        "Das std.add danach zu vergessen, sodass der Baustein die Merkmale ersetzt, statt zu ihnen zu addieren.",
+        "Veröffentlichte Gewichte mit vertauschtem gate und up zu laden: Beide haben dieselbe Form, nichts lehnt das ab, aber das Modell rechnet etwas anderes."
+      ]
+    },
+    {
+      "id": "std.tied_embedding",
+      "kind": "layer",
+      "title": "Geteilte Einbettung",
+      "beginner": "Macht aus jedem Token eine Liste von Zahlen, wie die Einbettung, und reicht ihre Tabelle an einen Ausgabekopf weiter, der mit denselben Zahlen das nächste Token bewertet.",
+      "advanced": "Eine trainierbare Tabelle mit einer Zeile aus width Zahlen je Token des Vokabulars, wie in std.embedding; jede Nummer wird durch ihre Zeile ersetzt. Die Zeilen beginnen als kleine Zufallszahlen (normalverteilt, Streuung 1/√width). Der zweite Ausgang, table, reicht die ganze Tabelle [vocab, width] über eine Verbindung an std.tied_head weiter. Das Modell hält die Tabelle nur einmal, und die Gradienten beider Verwendungen addieren sich in ihr. Die meisten kleinen veröffentlichten Sprachmodelle teilen ihre Tabelle so und sparen damit vocab·width Parameter.",
+      "formula": "out[..., :] = weight[id, :],  table = weight   (weight: [vocab, width])",
+      "inputs": [
+        { "name": "x", "dtype": "i64", "shape": "[batch, seq]", "text": "Token-Nummern, meist von std.input_ids." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[batch, seq, width]", "text": "Eine Zeile aus width Zahlen je Token." },
+        { "name": "table", "dtype": "f32", "shape": "[vocab, width]", "text": "Die ganze Tabelle, für einen Ausgabekopf, der sie mitbenutzt." }
+      ],
+      "params": [
+        { "name": "vocab", "text": "Die Zahl der Zeilen der Tabelle: wie viele verschiedene Tokens es gibt.", "typical": "Das Vokabular der Daten, dieselbe Zahl wie in std.input_ids: 29 für die Buchstaben-Vorlagen, 256 für Bytes, 49152 in SmolLM2-135M.", "typical_values": [29, 256] },
+        { "name": "width", "text": "Wie viele Zahlen ein Token beschreiben. Jede folgende Schicht arbeitet mit dieser Breite, und der geteilte Kopf liest Zeilen davon.", "typical": "16 bis 64 für kleine Modelle, 576 in SmolLM2-135M.", "typical_values": [16, 32, 64] }
+      ],
+      "mistakes": [
+        "Den Ausgang table nirgends anzuschließen: Dann arbeitet die Einbettung wie std.embedding, und der Kopf des Modells braucht eine eigene Tabelle.",
+        "Ein vocab, das kleiner ist, als die Daten brauchen: Eine Nummer ohne Zeile bricht den Schritt ab."
+      ]
+    },
+    {
+      "id": "std.tied_head",
+      "kind": "layer",
+      "title": "Geteilter Ausgabekopf",
+      "beginner": "Bewertet jedes Token, das als Nächstes kommen könnte, mit der Tabelle einer geteilten Einbettung, ohne eigene Zahlen.",
+      "advanced": "Multipliziert die Merkmale jeder Position mit der transponierten Tabelle von std.tied_embedding: Die Bewertung eines Tokens ist das Produkt der Merkmale mit seiner Zeile. Der Kopf hat keine Parameter und keinen Bias; er lernt über die Tabelle, in der sich die Gradienten von Einbettung und Kopf addieren. Die Bewertungen sind roh: std.cross_entropy macht selbst Anteile daraus.",
+      "formula": "out = x·tableᵀ   (table: [vocab, width] from std.tied_embedding)",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., width]", "text": "Merkmale, meist nach einer letzten Normalisierung." },
+        { "name": "table", "dtype": "f32", "shape": "[vocab, width]", "text": "Die Tabelle einer geteilten Einbettung: eine Zeile je Token." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., vocab]", "text": "Eine rohe Bewertung je Token des Vokabulars, für jede Position." }
+      ],
+      "params": [],
+      "mistakes": [
+        "Eine Tabelle, deren Zeilen eine andere Breite haben als die Merkmale: Die Prüfung des Graphen lehnt das an diesem Baustein ab.",
+        "Danach einen Softmax einzufügen. Die Kreuzentropie erwartet rohe Bewertungen.",
+        "Ihn für einen Klassifikator zu nehmen: Er kann nur die Tokens der geteilten Tabelle bewerten; ein Klassifikator braucht std.head."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+# Justified exceptions for the packages that package.ps1, package.sh and package-macos.sh of
+# tools/package put together. Use this list (with --no-tree --no-cargo) when checking the folder of
+# a package, never for the source tree. Same format as allow.txt. The programs themselves are
+# searched for the name of the user and of the computer and for the names of a list given with
+# --deny.
+
+# The programs are what a package is for.
+forbidden-file *.exe
+large-file *.exe
+large-file easylabs
+large-file easylabs-gui
+large-file easylabs-worker
+
+# The licence texts and notices of others word for word, as in allow-bundle.txt.
+foreign-copyright THIRD-PARTY-LICENSES.txt
+email THIRD-PARTY-LICENSES.txt
+large-file THIRD-PARTY-LICENSES.txt
+
+# The text for the person who unpacks it is in English and German. The mark at its start tells
+# every text program of Windows that it is written in UTF-8.
+non-english README.txt
+hidden-character README.txt for Windows 10 and 11 (64-bit)
+
+# The worker for a run on another machine.
+large-file remote/linux-x86_64/easylabs-worker
+
+# The same in the program for macOS, which is a folder: the programs, the worker for another
+# machine, the licence texts of others, and what macOS says in German when it asks the person.
+large-file EasyLabs.app/Contents/MacOS/*
+large-file EasyLabs.app/Contents/Resources/remote/linux-x86_64/easylabs-worker
+foreign-copyright EasyLabs.app/Contents/Resources/THIRD-PARTY-LICENSES.txt
+email EasyLabs.app/Contents/Resources/THIRD-PARTY-LICENSES.txt
+large-file EasyLabs.app/Contents/Resources/THIRD-PARTY-LICENSES.txt
+non-english-literal EasyLabs.app/Contents/Resources/de.lproj/InfoPlist.strings
+hidden-character README.txt for macOS 13

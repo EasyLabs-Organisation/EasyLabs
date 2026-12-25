@@ -1,0 +1,6 @@
+# Snapshot test leftovers: the picture of a failed comparison, its difference, and the
+# backup written while snapshots are updated. The tests compare in the temporary folder of
+# the build; these lines only catch a run of egui_kittest that writes here directly.
+tests/snapshots/**/*.new.png
+tests/snapshots/**/*.diff.png
+tests/snapshots/**/*.old.png

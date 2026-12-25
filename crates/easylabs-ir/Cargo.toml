@@ -1,0 +1,29 @@
+[package]
+name = "easylabs-ir"
+description = "Typed file formats of EasyLabs and their schema version."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+toml = { workspace = true }
+
+# Calls of the system that need `unsafe`, which only easylabs-caps may hold. On Windows:
+# renaming without replacing and removing a name only while it names a given file, in one
+# step. On macOS: flushing a file on a drive that has no full flush. On macOS and Linux: two
+# folders that take each other's name in one step.
+easylabs-caps = { workspace = true }
+
+[lints]
+workspace = true
+
+[features]
+# Lets the tests of other crates stand in for the file system calls of a write
+# (`faults`) and make links to folders judged by their result (`test_links`). Never
+# turned on outside tests.
+faults = []

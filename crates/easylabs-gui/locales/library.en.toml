@@ -1,0 +1,697 @@
+# EasyLabs texts of the area Library: English.
+#
+# The components that can be added after installation, and what this computer holds.
+# The same entries stand in library.de.toml (German). The rules are those of the text
+# files of easylabs-i18n:
+# - The key of a text is the section and the name: [section] components is
+#   "section.components".
+# - A name in braces, like {name}, is a placeholder the program fills in. Keep every
+#   placeholder, with the same name, in a translation.
+# - [plural.files] has the forms "one" and "other"; {count} is the number.
+# - [error.EL-COMP-312] explains one error code: what happened, why, what to do.
+# - Both files must have the same entries; the program refuses them otherwise.
+
+[section]
+models = "Models & data"
+components = "Components"
+blocks = "Blocks"
+computer = "Computer"
+
+# "Blocks": the blocks the open project describes itself, and the built-in ones.
+[blocks]
+status = "{usable} of {own} own blocks usable"
+no_project = "No project is open"
+no_project_hint = "Open a project: its own blocks belong to it and are shown here."
+not_read = "The blocks are not read yet"
+not_read_hint = "Reading and checking them takes a moment. If it failed, the reason stands at the bottom of the window."
+read_again = "Read again"
+read_only = "The blocks of this project are shown, but none of them runs until you approve the project."
+search_hint = "Search blocks"
+search_name = "Search blocks by name, id or state"
+group_own = "Of this project · {count}"
+group_models = "Built in, for models · {count}"
+group_training = "Built in, for training · {count}"
+none_own = "This project has no blocks of its own yet."
+nothing_found = "No block matches the search."
+row = "{name} · {state}"
+name_with_id = "{title} ({id})"
+pick = "Choose a block"
+pick_hint = "Its state, its source and what you can do with it appear here."
+name = "Id"
+kind = "Kind"
+written_as = "Written as"
+variant_of = "Variant of"
+show_original = "Show the original"
+state_title = "State"
+checked = "Checked, you can use it."
+checked_how = "What exactly was checked"
+gradient = "Its gradient agrees with a measured slope at {points} random points."
+gradient_unchecked = "Its values passed the check, but its gradient could not be worked out. A wrong gradient would spoil a training without a message, so no run uses this block."
+draft = "It was read but not checked. Nothing of a project runs before you approve it."
+refused = "This block cannot be used"
+take_over = "Take over the change and check it"
+use_in_training = "Use in training"
+put_into_graph = "Insert into the graph"
+make_variant = "Make a variant"
+making = "Making the variant…"
+variant_read_only = "A variant can be made once you approve the project; until then the folder is not changed."
+open_editor = "Open in an editor"
+discard = "Discard the variant…"
+discard_question = "Really discard this variant? Its files are deleted with everything you changed in it. Runs keep their own copies."
+discard_yes = "Discard it"
+discard_no = "Keep it"
+discarding = "Discarding the variant…"
+params = "Settings"
+param_needed = "Has to be stated."
+param_default = "Without a value: {value}."
+source = "Source"
+difference = "Difference to the original"
+difference_edited = "The difference appears once you take over the change."
+difference_legend = "A line with - stands only in the original, a line with + only in the variant."
+comparing = "Comparing with the original…"
+same = "The variant does not differ from the original yet."
+made = "Variant {block} made."
+discarded = "Variant {block} discarded."
+make_failed = "The variant could not be made"
+discard_failed = "The variant could not be discarded"
+open_failed = "The file could not be opened"
+compare_failed = "The variant could not be compared"
+
+[blocks.state]
+accepted = "checked, ready to use"
+unsuited = "checked, but does not suit the data"
+built_in = "built in"
+gradient_unchecked = "not usable: gradient not checked"
+edited = "changed, not taken over"
+rejected = "rejected"
+draft = "draft, not checked"
+
+[blocks.values]
+reference = "Its numbers agree with a second calculation that the block states for comparison."
+recomputed = "It computes what its source says. Whether that is what its title promises was not compared: the block states no second calculation."
+consistent = "It gives the same numbers each time, but nothing says whether they are the right ones."
+built_in = "This block belongs to EasyLabs and was tested together with it."
+
+# Where a fault is, before what is wrong there.
+[blocks.at]
+line = "Line {line}: {what}"
+column = "Line {line}, column {column}: {what}"
+mark = "The fault is in this line"
+similar = "Did you mean “{name}”?"
+
+[blocks.kinds]
+layer = "layer (a part of a model)"
+loss = "loss"
+metric = "metric"
+optimizer = "optimizer"
+schedule = "learning rate schedule"
+sampler = "sampler (chooses the next token)"
+data_step = "data step"
+
+[blocks.written]
+formula = "formula"
+script = "script"
+native = "compiled code"
+
+# What the original side of a difference is, if it is not the original as it is now.
+[blocks.with]
+kept_copy = "The original changed since this variant was made. The comparison uses the copy the variant keeps of its starting point."
+kept_copy_alone = "The original is not in this project any more. The comparison uses the copy the variant keeps of its starting point."
+changed_original = "The original changed since this variant was made, and the variant keeps no copy. The comparison uses the original as it is now."
+
+# "New block…": what a block of one's own is to be, and what comes of it.
+[new_block]
+button = "New block…"
+title = "New block"
+hint = "It starts as a short example that works. You change it in your editor."
+name = "Name of the block"
+empty = "Give the block a name."
+does = "What should it do?"
+read_only = "You can make a block once you approve the project."
+making = "Making and checking the block…"
+made = "Block “{block}” made."
+failed = "The block could not be made"
+
+[new_block.loss]
+title = "Loss"
+text = "Says how wrong the model is. Training tries to make it smaller."
+name = "My loss"
+
+[new_block.layer]
+title = "Layer"
+text = "A part of a model. It works out new numbers from those it gets."
+name = "My layer"
+
+[new_block.schedule]
+title = "Learning rate schedule"
+text = "Sets the learning rate for every step."
+name = "My learning rate schedule"
+
+[new_block.optimizer]
+title = "Optimizer"
+text = "Changes the parameters of the model after every step, using the gradients."
+name = "My optimizer"
+
+# "Models & data": the open models and datasets EasyLabs downloads from their source.
+[models]
+reading = "Reading the library on this computer…"
+open_failed = "The library could not be read"
+back = "Back to all entries"
+show_failed = "That could not be shown"
+group_models = "Models · {count}"
+group_train = "Ready for training · {count}"
+group_look = "Only to look at · {count}"
+group_look_hint = "You cannot train with these yet."
+no_training = "You cannot train with this yet."
+more_side = "More: space and newer versions"
+no_models = "There are no models in this version yet, only datasets."
+empty_title = "Nothing matches"
+empty_hint = "No entry fits the search and the filters above."
+empty_clear = "Show everything"
+overline = "{kind} · {publisher}"
+facts = "{size} · {license}"
+size_unchecked = "Size not checked yet"
+partly_here = "Partly downloaded ({size})"
+newer_at_source = "The source has a newer version"
+card_name = "{name}, {state}"
+action_for = "{action}: {name}"
+why_not = "Why not yet?"
+load_ellipsis = "Download…"
+go_on_ellipsis = "Go on…"
+repair_ellipsis = "Repair…"
+update_ellipsis = "Update…"
+details = "Details"
+not_released_title = "Why it cannot be downloaded yet"
+holds_sizes = "Sizes not checked at the source yet: {count}."
+holds_checksums = "Checksums not checked at the source yet: {count}."
+holds_files = "Which files"
+not_released_next = "A later version of EasyLabs brings the missing values. You do not have to do anything."
+load = "Agree and download ({size})"
+agree_note = "With your click you agree to the license {license}. You can stop at any time and delete everything again."
+exactly = "Exactly what is downloaded"
+details_fold = "Details and license"
+go_on = "Go on downloading"
+repair = "Download again to repair ({size})"
+update = "Download the new version ({size})"
+load_note = "Every file is checked against its size and SHA-256 checksum before it is put into place. You can stop at any time and delete it here again."
+space_short = "There may not be enough room: {free} are free on this disk. The download asks for {needed}, so that the disk does not fill up completely."
+deleting = "Deleting…"
+takes = "Takes on this computer"
+place = "Where the files are, in the EasyLabs folder"
+add_to_project = "Add to my project"
+go_to_start = "Go to Start"
+only_look = "You can open the file with other programs."
+more = "Files and deleting"
+use_model = "You can add a downloaded model to your project. A run can then start with its numbers. Its files can be opened with other programs too."
+use_tokenizer = "EasyLabs does not use a tokenizer from the library yet. You can open its files with other programs."
+show_files = "Show the files"
+delete_partial = "Delete what came so far"
+delete_question = "Delete {name}? This frees {size}. You can download it again later."
+delete_confirm = "Yes, delete"
+keep = "Keep it"
+loaded = "Downloaded and checked: {size}."
+already_here = "It was here already and checked ({size}); nothing was downloaded."
+deleted = "Deleted. Files removed: {files}."
+kept = "Kept, because EasyLabs did not write them or they were changed: {paths}"
+stopped = "The download was stopped"
+load_failed = "The download did not work"
+delete_failed = "Deleting did not work"
+fact_kind = "Kind"
+fact_publisher = "Publisher"
+fact_size = "Size"
+fact_files = "Files"
+fact_revision = "Version"
+revision_unchecked = "not checked yet"
+fact_source = "Source"
+files = "Files and their sizes"
+offer_files = "Files ({count}), each with the size and SHA-256 checksum it is checked against:"
+checksum_unchecked = "not checked yet"
+open_source = "Open the source page"
+freshness = "Newer version?"
+license_title = "License"
+fact_license = "License"
+fact_license_page = "License page"
+read_license = "Read the license"
+space = "Space"
+space_used = "Used by the library"
+space_free = "Free on this disk"
+space_unknown = "unknown"
+sources = "Sources"
+sources_hint = "Asks each source which version it offers now. Nothing is downloaded."
+check_all = "Check the sources for newer versions"
+checking = "Asking the sources…"
+checked_current = "Every source offers the version of the list (checked: {current})."
+checked_moved = "Newer at the source: {moved}. As listed: {current}."
+checked_failed = "Not reached: {failed}. Newer at the source: {moved}. As listed: {current}."
+network_note = "In the Library, EasyLabs goes online only after your click: when you download something or check the sources for newer versions."
+
+[models_filter]
+search_hint = "Search by name, publisher or license"
+search_name = "Search the library"
+kind = "Kind"
+all_kinds = "All"
+models = "Models"
+datasets = "Datasets"
+state = "State"
+all_states = "All"
+here = "On this computer"
+loadable = "Ready to download"
+not_released = "Not available yet"
+
+[models_announce]
+loaded = "{name} is downloaded and checked."
+stopped = "The download of {name} was stopped. What came so far stays."
+load_failed = "The download of {name} did not work."
+deleted = "{name} was deleted."
+delete_failed = "Deleting {name} did not work."
+checked = "The sources were asked. Newer: {moved}. Not reached: {failed}."
+
+# Taking a downloaded model into the open project.
+[take_model]
+title = "Use it in the project"
+hint = "EasyLabs puts the files of the model into the folder of your project. That takes at most {size} there. Nothing is downloaded for it."
+take = "Add to my project"
+taking = "The model is being checked and added to the project…"
+cannot_stop = "This cannot be stopped. The window waits for it before it closes."
+done = "Added. The project calls the model {name}. You find it in the area Train under “What to start from?”."
+is_there = "This project has the model already, under the name {name}. You find it in the area Train under “What to start from?”."
+no_graph = "The graph of the model does not come with it yet: it says how the model is built. A run can start from the model only once your project has a graph that is built exactly like it."
+other_profile = "The profile “Learning” starts no run from a ready-made model. The profile “{profile}” allows it: click the name of the project at the top, then “{button}”, and choose it."
+learning_only = "This project is made for the profile “Learning”, which starts no run from a ready-made model. Start from one of your own runs here."
+no_project = "Open a project first."
+read_only = "EasyLabs may only read this project so far. Approve it first."
+busy = "EasyLabs is adding another model right now. Wait until that is done."
+failed = "The model was not added"
+see_details = "see the technical details"
+announce_done = "{name} is in the project now."
+announce_failed = "{name} was not added to the project."
+
+[list]
+count = "{shown} of {all}"
+group = "{kind} · {count}"
+row = "{title} · {state} · {size} · {fit}"
+reading = "Reading the components on this computer…"
+open_failed = "The components could not be read"
+
+[catalog]
+built_in = "List built into EasyLabs, revision {revision}"
+stored = "List downloaded from the source earlier, revision {revision}"
+built_in_newer = "List built into EasyLabs, revision {revision}: newer than the downloaded revision {stored}"
+stored_invalid = "List built into EasyLabs, revision {revision}: the downloaded list was refused ({code})"
+load = "Download the catalog from the source"
+loading = "Asking the source for its catalog…"
+offline_hint = "Nothing is downloaded without your click. EasyLabs asks only the source it names, and only when you click."
+updated = "The catalog is now revision {to} (was {from})."
+up_to_date = "The source offers the revision you have ({revision})."
+failed = "The catalog could not be downloaded"
+
+[machine]
+not_detected = "This computer has not been detected yet, so whether an entry fits is unknown."
+detect = "Detect this computer"
+detect_again = "Detect again"
+detecting = "Detecting this computer…"
+detecting_limit = "Detecting this computer (at most {seconds} s)…"
+incomplete = "The detection could not tell the {missing}, so whether an entry fits is unknown."
+known = "Detected: {os}, {arch}, graphics: {graphics}, memory {memory}"
+no_graphics = "none found"
+failed = "The detection failed"
+devices = "Devices"
+memory_row = "Main memory: {total}"
+device_row = "{name} · {verdict}"
+maybe_same_row = "{row} · may be the same card as {others}"
+recommended = "Recommended"
+device_with_route = "{name} ({because})"
+device_of_a_run = "You choose in Train, under “Device”, whether a run computes on the processor or on the graphics card."
+verdict_graphics = "Your computer can train. Larger models are often faster with {name}."
+verdict_processor = "Your computer can train, with the processor. That is enough for small models; larger ones take longer."
+graphics_unchecked = "The search for a graphics card did not finish. If you have one, a newer driver often helps. Then click “{button}”."
+unread = "This could not be read, so something may be missing here: {parts}."
+probe_problems = "Checks that did not finish"
+
+[recommend]
+discrete = "a graphics card of its own comes first"
+integrated = "built-in graphics come next"
+virtual = "the graphics of a virtual machine"
+fallback = "no graphics device is fully usable; the processor always is"
+
+# Whether a device can be used, after its name in the list.
+[usable]
+yes = "usable"
+limited = "usable with limits"
+no = "not usable"
+unknown = "not checked"
+
+# What the parts of the computer are called that could not be read.
+[part]
+memory = "main memory"
+processor = "processor"
+accelerators = "AI chips (NPU)"
+graphics = "graphics cards"
+
+[search]
+hint = "Search by name, purpose or license"
+name = "Search components"
+
+[filter]
+category = "Show {kind}"
+all = "All"
+installed = "Installed"
+updates = "Updates"
+not_installed = "Not installed"
+damaged = "Incomplete"
+
+[category]
+compute = "Compute"
+models = "Models"
+data = "Data"
+extensions = "Extensions"
+
+[state]
+not_yet_available = "Not published yet"
+not_installed = "Not installed"
+loading = "Downloading, {percent} %"
+loading_elsewhere = "Another EasyLabs window installs this entry right now."
+installed = "Installed ({version})"
+installed_unchecked = "Installed ({version}), not freshly checked"
+update = "Update available ({installed} to {offered})"
+damaged = "Incomplete or damaged"
+
+[size]
+none = "no files yet"
+
+[empty]
+title = "No entry fits the search"
+hint = "Try fewer words, or show every kind and state again."
+clear = "Clear the search"
+
+[detail]
+none_title = "No entry chosen"
+none_hint = "Choose an entry in the list to see everything that is known about it before anything is downloaded."
+kind_and_id = "{kind} · {id} · {state}"
+hidden_characters = "This text holds characters you could not see; they are shown as [U+…]."
+
+[offer]
+title = "What you agree to"
+version = "Version"
+size = "Size"
+size_value = "{size} ({bytes} bytes)"
+licence = "License"
+open_licence = "Open the license"
+source = "Source"
+host = "Server"
+no_host = "none (not a web address)"
+user_in_address = "Careful: the address names something before “@”. The real server is the one named above."
+host_not_ascii = "Careful: the server has letters outside the Latin alphabet, which can imitate another server."
+open_source = "Open the source in the browser"
+not_openable = "This is not a web address, so EasyLabs does not open it."
+revision = "From catalog revision"
+no_files = "This entry lists no files yet."
+file = "{size} ({bytes} bytes), SHA-256 {sha256}"
+creates = "What is created on disk"
+creates_folder = "Folder"
+creates_files = "Files"
+folder = "EasyLabs folder › components › installed › {id}"
+needs = "Needs first"
+needs_entry = "{name} ({state})"
+needs_first = "Install the entries above first; each has its own offer."
+consent = "Your click agrees to exactly this offer: source, version, files, checksums and the license {licence}. If the catalog lists anything else by then, nothing is installed."
+
+[plural.files]
+one = "{count} file"
+other = "{count} files"
+
+[plural.list_line]
+one = "Built-in list, version {revision} · {count} entry"
+other = "Built-in list, version {revision} · {count} entries"
+
+[fit]
+title = "Does it fit this computer?"
+fits = "Fits"
+tight = "Tight"
+does_not_fit = "Does not fit"
+unknown = "Unknown"
+fits_reason = "Everything it and the entries it needs ask for is there."
+tight_reason = "It needs {needed} of {total} main memory ({share} %), more than the comfortable {comfortable} %."
+unknown_not_detected = "This computer has not been detected yet."
+unknown_detecting = "The detection runs."
+unknown_incomplete = "The detection could not tell the {missing}."
+disk_free = "Free on the disk: {free}."
+disk_unknown = "How much room is free on the disk could not be measured."
+or = "or"
+mismatch_os = "It runs only on {needed}; this computer has {found}."
+mismatch_arch = "It needs a {needed} processor; this computer has {found}."
+mismatch_gpu = "It needs a graphics card from {needed}."
+mismatch_gpu_memory = "It needs at least {needed} of graphics memory; this computer has {found}."
+mismatch_gpu_memory_unknown = "It needs at least {needed} of graphics memory; how much this computer has is unknown."
+mismatch_memory = "It needs at least {needed} of main memory; this computer has {found}."
+mismatch_disk = "It needs {needed} of free space on the disk; {free} are free."
+
+[consent]
+unsuitable = "Install although it does not fit this computer"
+unknown = "Install without knowing whether it fits"
+
+[action]
+title = "What you can do"
+install = "Install ({size})"
+install_again = "Download again (starts from the beginning)"
+update = "Update to {version}…"
+repair = "Repair…"
+remove = "Remove…"
+verify = "Check the files"
+copy_address = "Copy the address"
+copy_path = "Copy the path"
+retry = "Try again"
+dismiss = "Dismiss"
+busy = "Another change of a component runs; wait until it ends."
+not_yet_available = "This entry is announced but not published, so it cannot be installed yet."
+
+# What a repair or an update can do; {paths} are below the folder of the entry.
+[remedy]
+# A file or folder named in a sentence.
+quoted = "“{text}”"
+set_aside = "These files differ from what was installed: {paths}. A repair moves them, inside the folder of the entry, to a folder “changed-…” and keeps them there."
+move_away = "EasyLabs cannot repair or update this on its own: {paths} in the folder of the entry did not provably come from EasyLabs and stand where its files go. EasyLabs never moves or deletes such files. Move or delete them yourself, then try again."
+newer_catalog = "It was installed from a newer list ({installed_from}) than the one in use ({current}). Installing from this list would go back to an older version, so EasyLabs does not offer it. Check for a newer list, or remove it."
+stuck = "EasyLabs cannot change this entry now: an interrupted change cannot be finished, or its folder cannot be read. Details: {detail}"
+
+[progress]
+install = "Downloading and checking"
+remove = "Removing"
+preview = "Looking at the files in the folder"
+verify = "Checking the files"
+cancelling = "Cancelling…"
+
+[preview]
+remove_title = "Removing {name}"
+update_title = "Updating {name}"
+repair_title = "Repairing {name}"
+comes = "Downloaded and checked"
+goes_remove = "Deleted (written by EasyLabs, unchanged)"
+goes_replace = "Replaced (written by EasyLabs, unchanged)"
+stays = "Kept"
+stays_hint = "EasyLabs did not write these files, or they changed since; they stay where they are."
+undecided = "Decided by the list of installed files"
+undecided_hint = "EasyLabs deletes or replaces these only if the list of installed files names them unchanged; every other file stays."
+empty = "The folder holds no files."
+remove_question = "Remove {name}? Only the files under “Deleted” go."
+remove_confirm = "Yes, remove"
+keep = "Keep everything as it is"
+change_confirm = "Install version {version} now"
+
+[outcome]
+title = "Result"
+installed = "{name} {version} is installed ({size}), every file checked."
+replaced = "It replaced version {version}."
+kept = "Kept"
+changed = "Kept because they changed"
+nothing_kept = "Nothing was left behind."
+folder_stays = "Because files were kept, the folder of the entry stays; the list shows it as incomplete until you remove those files yourself or install the entry again."
+cancelled = "Installing {name} was cancelled"
+offer_changed = "{name} was not installed: the offer changed"
+failed = "{name}: the change failed"
+
+[plural.removed]
+one = "{name} is removed: {count} file was deleted."
+other = "{name} is removed: {count} files were deleted."
+
+[plural.verified]
+one = "{count} file ({size}) matches its checksum."
+other = "All {count} files ({size}) match their checksums."
+
+[damage]
+unfinished = "A change of the entry did not finish; installing or removing it again completes it."
+not_a_folder = "Its place holds a file or a link instead of a folder."
+missing_receipt = "The list of installed files is missing from its folder."
+invalid_receipt = "Its list of installed files is not valid: {detail}"
+missing_file = "The file “{path}” is missing."
+wrong_size = "The file “{path}” has {found} bytes instead of {expected}."
+unreadable = "Its folder cannot be read: {detail}"
+changed = "The last check found content other than the installed one in “{paths}”. Until you repair or remove the entry, it is not used; changed files are kept either way."
+
+[announce]
+catalog_updated = "The catalog was downloaded."
+catalog_up_to_date = "The catalog is up to date."
+catalog_failed = "The catalog could not be downloaded."
+installed = "{name} is installed."
+cancelled = "Installing {name} was cancelled; nothing of it was kept."
+install_failed = "{name} was not installed."
+preview_ready = "The preview is ready."
+removed = "{name} is removed."
+remove_failed = "{name} was not removed."
+detected = "This computer was detected."
+
+[memory]
+measured = "{size} (measured)"
+by_driver = "{size} (reported by the driver)"
+by_system = "{size} (reported by the operating system)"
+unknown = "unknown"
+
+[missing]
+os = "operating system"
+arch = "processor architecture"
+memory = "main memory"
+
+[value]
+unknown = "unknown"
+other_vendor = "another maker"
+
+[verdict]
+yes = "yes"
+limited = "limited"
+no = "no"
+
+[device]
+name_route = "{name} through {route}"
+none_title = "Nothing to see yet"
+none_hint = "Once this computer is detected, this shows what it holds and whether EasyLabs can compute on it."
+can = "EasyLabs can compute on it."
+can_limited = "EasyLabs can compute on it only with limits."
+cannot = "EasyLabs cannot compute on it."
+untried = "Nobody has tried EasyLabs with such a graphics card yet. If something goes wrong, train on the processor."
+more = "More about this device"
+processor = "Processor"
+processor_named = "Processor {name}"
+graphics_named = "{id}: {name}"
+accelerator_named = "{id}: {name}"
+memory = "Memory"
+main_memory = "Main memory"
+memory_total = "In all"
+memory_available = "Free at the detection"
+name = "Name"
+vendor = "Maker"
+cores = "Cores"
+logical = "Logical processors"
+threads = "Threads EasyLabs may use"
+instruction_sets = "Instruction sets"
+none_of_checked = "none of those checked"
+checked_sets = "Checked: {sets}"
+kind = "Kind"
+routes = "Interfaces"
+maybe_same = "May be the same card as {others}."
+maybe_same_hint = "The detection could not tell for sure whether these are one card or two. It lists both rather than merging them on a guess."
+route_driver = "{route}: {driver} {info}"
+npu = "Neural processing unit (NPU)"
+status = "State"
+status_working = "working"
+status_problem = "the operating system reports problem {code}"
+status_unknown = "unknown"
+route = "{route}: {verdict}"
+
+[graphics]
+discrete = "a graphics card of its own"
+integrated = "graphics built into the processor"
+virtual = "the graphics of a virtual machine"
+software = "a software renderer on the processor"
+other = "another kind"
+
+[reason]
+with_code = "{text} ({code})"
+blocked_wrong_results = "{route} is switched off on {os}: training through it gave wrong results."
+blocked_not_used = "{route} is switched off on {os}: the engine does not use it there."
+not_listed = "The engine does not use {route} on {os}."
+limited_fallback = "{route} is used only when the preferred interface is missing; it is slower or offers less."
+software_tests_only = "This is a software renderer that computes on the processor: for tests only."
+software_refused = "This is a software renderer that computes on the processor; it is not used."
+no_compute_shaders = "{route} offers no compute shaders."
+too_few_buffers = "{route} offers {found} storage buffers per stage; the engine needs {needed}."
+too_few_invocations = "{route} offers {found} invocations per workgroup; the engine needs {needed}."
+no_compute_path = "EasyLabs has no way to compute on this kind of device yet."
+device_problem = "The operating system reports problem {code} for this device."
+unknown_system = "The operating system is not one the rules know."
+not_reached = "The operating system lists this graphics card, but no graphics interface reached it; usually the driver of its maker is missing or stopped."
+
+[note]
+not_verified = "Nobody has seen {route} compute correctly on such hardware yet."
+
+[undetermined]
+memory = "The size of the main memory could not be read; it is unknown."
+processor = "The details of the processor could not be read; they are unknown."
+accelerators = "The list of AI accelerators (NPUs) could not be read. Whether this computer has one is unknown."
+graphics = "The list of graphics cards of the operating system could not be read. A card may be missing here."
+
+[probe]
+processor = "Check of the processor"
+system = "Check of the operating system"
+graphics = "Check of the graphics card through {route}"
+failed = "failed ({code}). {what} {fix}"
+timed_out = "did not finish within {ms} ms"
+panicked = "stopped with an internal error"
+line = "{probe}: {outcome} ({code})"
+
+[settings]
+failed = "There is a problem with the settings of the library"
+title = "Settings of the library"
+detect_seconds = "The detection may take at most"
+comfortable = "“Tight” means: needs more memory than"
+bounds = "Bounds for catalogs and downloads, from the safety profile:"
+free_confirm = "I understand: with “Free”, catalogs and downloads of any size are accepted."
+
+[profile]
+learning = "Learning"
+standard = "Standard"
+free = "Free"
+
+[error_unknown]
+what = "Something went wrong (code {code})."
+why = "EasyLabs has no explanation for this code yet."
+fix = "Look at the technical details below, and report the code if it keeps coming back."
+
+[error.EL-COMP-312]
+what = "“{id}” was not installed: {paths} in its folder were not written by EasyLabs or were changed since."
+why = "EasyLabs replaces only files it wrote itself and that are unchanged. These files stand where the new version has to go; replacing them could destroy your own work."
+fix = "Move the named files out of the folder, or rename them, and install again. The installed version, if any, is unchanged."
+
+[error.EL-COMP-313]
+what = "An earlier change of “{id}” did not finish and cannot be finished now: {detail}."
+why = "Installing and removing take several steps. EasyLabs writes down each change first, so that it can complete it after a crash. This record cannot be carried out at the moment."
+fix = "Close other EasyLabs windows and install again. If the message stays, look at the folder of the entry; EasyLabs did not delete anything it could not prove to be its own."
+
+[error.EL-COMP-314]
+what = "“{id}” was installed from catalog revision {installed_from}, which is newer than the revision {current} in use here."
+why = "Another EasyLabs window or program already used a newer catalog. Installing from the older one would go back to an older version."
+fix = "Download the catalog from the source first, then install again."
+
+[error.EL-COMP-315]
+what = "The offer for “{id}” changed after you agreed to it (agreed: version {agreed}, listed now: version {listed}). Nothing was installed."
+why = "Your consent applies to exactly one offer: source, version, checksums, sizes and license. The catalog now lists something different."
+fix = "Look at the new offer below and confirm it again if you want it."
+
+[error.EL-COMP-316]
+what = "The list of installed files of “{id}” cannot be read back ({detail}). Nothing was installed."
+why = "EasyLabs writes a list of the installed files and then reads it again under the same limits. A list that cannot be read would make the entry look damaged later."
+fix = "Report this to the makers of the catalog; the entry is probably too large for the current limits."
+
+[error.EL-COMP-406]
+what = "“{id}” was not removed: its place holds a file or a link that EasyLabs did not make."
+why = "EasyLabs removes only folders and files it made itself. It kept what is there."
+fix = "Look at the place of the entry and remove the file or link yourself if you do not need it."
+
+[error.EL-COMP-407]
+what = "An earlier change of “{id}” did not finish and cannot be finished now: {detail}."
+why = "Installing and removing take several steps. EasyLabs writes down each change first, so that it can complete it after a crash. This record cannot be carried out at the moment."
+fix = "Close other EasyLabs windows and remove again. If the message stays, look at the folder of the entry; EasyLabs did not delete anything it could not prove to be its own."
+
+[error.EL-DEVICES-008]
+what = "The detection could not tell the {missing}."
+why = "To say whether a component fits, EasyLabs has to know the operating system, the processor architecture and the main memory."
+fix = "Detect again. If it stays unknown, the checks in the library under “Computer” say why."

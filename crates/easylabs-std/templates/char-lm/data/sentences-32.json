@@ -1,0 +1,50 @@
+{
+  "format": "json_lines",
+  "name": "sentences-32",
+  "schema_version": 1,
+  "splits": [
+    {
+      "bytes": 133613,
+      "file": "data/train.jsonl",
+      "name": "train",
+      "sha256": "acf1b6e67fea5fc471075a805d1048b6d42d353ec0c3c390324257d28c7504c7"
+    },
+    {
+      "bytes": 26954,
+      "file": "data/validation.jsonl",
+      "name": "validation",
+      "sha256": "4312f86d716062ad58590f1232f6353c03e14f4c65d73ecf64cfcbddf08a69bc"
+    }
+  ],
+  "vocabulary": [
+    " ",
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i",
+    "j",
+    "k",
+    "l",
+    "m",
+    "n",
+    "o",
+    "p",
+    "q",
+    "r",
+    "s",
+    "t",
+    "u",
+    "v",
+    "w",
+    "x",
+    "y",
+    "z",
+    ".",
+    ","
+  ]
+}

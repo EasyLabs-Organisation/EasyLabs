@@ -1,0 +1,4 @@
+# Pictures written when a comparison fails.
+*.diff.png
+*.new.png
+*.old.png

@@ -1,0 +1,15 @@
+[package]
+name = "easylabs-formula"
+description = "The formula language of EasyLabs: reader, checker and evaluation of blocks written as one expression."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+easylabs-api = { workspace = true }
+easylabs-ir = { workspace = true }
+thiserror = { workspace = true }
+
+[lints]
+workspace = true

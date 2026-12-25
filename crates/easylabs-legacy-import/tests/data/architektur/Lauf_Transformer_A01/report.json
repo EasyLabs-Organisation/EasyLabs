@@ -1,0 +1,82 @@
+{
+  "architecture_sha256": "44a3d292a545aa6858190c6d0221d8d6264ae2f5d7002d94d353a70a8ce4d8fc",
+  "checkpoint_kind": "inference_only",
+  "graph": [
+    {
+      "in": "[B,T] int64",
+      "out": "[B,T,48] float32",
+      "type": "embedding"
+    },
+    {
+      "in": "[B,T,48] float32",
+      "out": "[B,T,48] float32",
+      "type": "position"
+    },
+    {
+      "in": "[B,T,48] float32",
+      "out": "[B,T,48] float32",
+      "type": "attention"
+    },
+    {
+      "in": "[B,T,48] float32",
+      "out": "[B,T,48] float32",
+      "type": "ffn"
+    },
+    {
+      "in": "[B,T,48] float32",
+      "out": "[B,T,48] float32",
+      "type": "rmsnorm"
+    },
+    {
+      "in": "[B,T,48] float32",
+      "out": "[B,T,16] float32",
+      "type": "head"
+    }
+  ],
+  "label": "synthetic modular next-token task; not a model benchmark",
+  "loss_after": 0.007554,
+  "loss_before": 3.000243,
+  "parameters": 21312,
+  "runner_sha256": "6c9bdb3aa4fc2d64500b58bff57048bfc162c89f6ea745f6ba7ab6781330e7c0",
+  "runtime": {
+    "device": "CPU",
+    "torch": "2.15.0+cpu"
+  },
+  "schema": "architecture-toy-run-a01",
+  "seconds": 0.203,
+  "steps": 50,
+  "train_tokens": 9600,
+  "train_trace": [
+    [
+      1,
+      2.99558,
+      1.828051
+    ],
+    [
+      10,
+      0.429187,
+      0.668464
+    ],
+    [
+      20,
+      0.061914,
+      0.125764
+    ],
+    [
+      30,
+      0.022809,
+      0.050313
+    ],
+    [
+      40,
+      0.011923,
+      0.026958
+    ],
+    [
+      50,
+      0.007734,
+      0.017672
+    ]
+  ],
+  "weights_sha256": "9376470959b54fb06bbcb2b7a6b2bc2bb6d143d7c5d14654f152db750b0edaec"
+}

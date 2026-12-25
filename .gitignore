@@ -1,0 +1,25 @@
+# Build output
+target/
+
+# Binaries and archives are released, never committed
+*.exe
+*.dll
+*.pdb
+*.zip
+
+# Model weights and run output stay local
+*.safetensors
+*.gguf
+models/
+runs/
+
+# Editor and OS files
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Leftovers of failed snapshot comparisons, beside their reference
+*.new.png
+*.diff.png
+*.old.png

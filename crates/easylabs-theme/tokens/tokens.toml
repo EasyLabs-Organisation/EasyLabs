@@ -1,0 +1,183 @@
+# EasyLabs design values.
+#
+# In every palette each pair of colours the interface draws one on the other (the list of
+# `drawn_pairs` in the crate) keeps its contrast: text 4.5 to 1, lines and marks 3 to 1,
+# and 7 and 4.5 to 1 in the high contrast palette. The crate refuses a palette that breaks
+# one of these rules and names every pair that does.
+# Colours are "#RRGGBB" or "#RRGGBBAA", sizes are logical pixels.
+
+schema_version = 1
+
+[palettes.dark]
+window_bg = "#111418"
+pane_bg = "#111418"
+header_bg = "#14181D"
+inset_bg = "#0B0D10"
+raised_bg = "#1C2027"
+hover_bg = "#2C323D"
+border = "#272C35"
+border_strong = "#6E7889"
+text = "#E4E7EC"
+text_muted = "#A0A8B6"
+text_disabled = "#5E6676"
+text_on_accent = "#0B1514"
+accent = "#45D3BB"
+accent_muted = "#143B35"
+focus_ring = "#FFD166"
+selection_bg = "#45D3BB2B"
+success = "#66D394"
+warning = "#EABD6B"
+danger = "#FF9C8F"
+info = "#8AC2FF"
+canvas_bg = "#0E1114"
+canvas_grid = "#262B33"
+node_bg = "#1C2027"
+node_header_bg = "#252A33"
+node_border = "#727C8E"
+node_selected = "#45D3BB"
+wire = "#8A94A6"
+wire_selected = "#45D3BB"
+wire_invalid = "#FF9C8F"
+port_wired = "#45D3BB"
+port_batch = "#8AC2FF"
+port_open = "#929BAA"
+plot_series = ["#45D3BB", "#F0A07E", "#9DB0FF", "#D2C47A", "#C3A6F0", "#86C98F", "#FF8FB1", "#6CC3E0"]
+
+[palettes.light]
+window_bg = "#F3F4F6"
+pane_bg = "#F3F4F6"
+header_bg = "#FFFFFF"
+inset_bg = "#FFFFFF"
+raised_bg = "#FFFFFF"
+hover_bg = "#E0E5EC"
+border = "#DCE0E7"
+border_strong = "#7F8897"
+text = "#111827"
+text_muted = "#4B5563"
+text_disabled = "#9CA3AF"
+text_on_accent = "#FFFFFF"
+accent = "#007461"
+accent_muted = "#D3F3EA"
+focus_ring = "#1D4ED8"
+selection_bg = "#14C8A826"
+success = "#136630"
+warning = "#7F4E05"
+danger = "#B42318"
+info = "#1D4ED8"
+canvas_bg = "#F3F4F6"
+canvas_grid = "#D3D8E0"
+node_bg = "#FFFFFF"
+node_header_bg = "#EEF1F5"
+node_border = "#7C8594"
+node_selected = "#007461"
+wire = "#6B7280"
+wire_selected = "#007461"
+wire_invalid = "#B42318"
+port_wired = "#007461"
+port_batch = "#1D4ED8"
+port_open = "#6B7280"
+plot_series = ["#007D6C", "#C2410C", "#1D4ED8", "#7C3AED", "#A16207", "#15803D", "#BE185D", "#0E7490"]
+
+[palettes.high_contrast]
+window_bg = "#000000"
+pane_bg = "#000000"
+header_bg = "#0A0A0A"
+inset_bg = "#000000"
+raised_bg = "#0A0A0A"
+hover_bg = "#1F1F1F"
+border = "#FFFFFF"
+border_strong = "#FFFFFF"
+text = "#FFFFFF"
+text_muted = "#E6E6E6"
+text_disabled = "#8C8C8C"
+text_on_accent = "#000000"
+accent = "#FFD84A"
+accent_muted = "#2E2600"
+focus_ring = "#FFD84A"
+selection_bg = "#FFD84A2B"
+success = "#7DFF9B"
+warning = "#FFD84A"
+danger = "#FFA9A1"
+info = "#B8CFFF"
+canvas_bg = "#000000"
+canvas_grid = "#5A5A5A"
+node_bg = "#000000"
+node_header_bg = "#1A1A1A"
+node_border = "#FFFFFF"
+node_selected = "#FFD84A"
+wire = "#FFFFFF"
+wire_selected = "#FFD84A"
+wire_invalid = "#FFA9A1"
+port_wired = "#FFD84A"
+port_batch = "#B8CFFF"
+port_open = "#E6E6E6"
+plot_series = ["#6CE4FF", "#FFAA80", "#9DBBFF", "#F2E27A", "#E3B6FF", "#7DFF9B", "#FF9FC4", "#FFFFFF"]
+
+[spacing]
+# `m` is the room inside a card, between the parts of a page and at the edges of the window, and
+# `pane_padding` the room inside a pane: equal, so that what stands above each other lines up.
+unit = 4.0
+xs = 4.0
+s = 8.0
+m = 16.0
+l = 16.0
+xl = 24.0
+pane_padding = 16.0
+item_gap = 8.0
+
+[radius]
+# Fields and buttons, cards and nodes, windows and menus: what holds something is rounder than it.
+s = 8.0
+m = 12.0
+l = 16.0
+
+[stroke]
+hairline = 1.0
+normal = 1.5
+strong = 2.5
+focus = 2.0
+
+[typography.body]
+size = 14.0
+line_height = 20.0
+
+[typography.small]
+size = 12.0
+line_height = 16.0
+
+[typography.button]
+size = 14.0
+line_height = 20.0
+
+[typography.heading]
+size = 17.0
+line_height = 24.0
+
+[typography.title]
+size = 24.0
+line_height = 32.0
+
+[typography.mono]
+size = 13.0
+line_height = 18.0
+
+[typography.families]
+proportional = [{ source = "builtin" }]
+monospace = [{ source = "builtin" }]
+
+[sizing]
+min_interactive = 28.0
+header_height = 32.0
+tab_bar_height = 32.0
+rail_width = 56.0
+node_min_width = 160.0
+node_header_height = 28.0
+node_row_height = 28.0
+port_radius = 6.0
+port_hit_radius = 14.0
+wire_width = 2.0
+wire_hit_tolerance = 8.0
+grid_step = 24.0
+
+[motion]
+animation_seconds = 0.12

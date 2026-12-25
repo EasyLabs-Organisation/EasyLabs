@@ -1,0 +1,51 @@
+[package]
+name = "easylabs-remote"
+description = "Computing on another machine for EasyLabs: runs over SSH, which the programs use, and the machines of Google Colab, which they do not use yet."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Lets the tests of this crate talk plain HTTP and WebSocket to their own server on
+# 127.0.0.1. Never enable it for a program: builds without debug assertions refuse to
+# compile with it (see `endpoint.rs`).
+plain-loopback-for-tests = []
+# Builds `easylabs-fake-ssh`, the test double of the `ssh` client that the SSH tests start.
+# Never enable it for a program; the tests of this crate switch it on themselves.
+fake-ssh-for-tests = ["dep:easylabs-caps"]
+
+[[bin]]
+name = "easylabs-fake-ssh"
+path = "testtools/fake_ssh/main.rs"
+test = false
+doc = false
+required-features = ["fake-ssh-for-tests"]
+
+[dependencies]
+base64 = { workspace = true }
+easylabs-core = { workspace = true }
+easylabs-ir = { workspace = true }
+getrandom = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+tungstenite = { workspace = true }
+ureq = { workspace = true }
+zeroize = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+# Only for the test double of `ssh`.
+easylabs-caps = { workspace = true, optional = true }
+keyring-core = { workspace = true }
+windows-native-keyring-store = { workspace = true }
+
+[dev-dependencies]
+# The crate itself with the test feature, so that the tests in `tests/` can reach their
+# own server on 127.0.0.1.
+easylabs-remote = { workspace = true, features = ["plain-loopback-for-tests", "fake-ssh-for-tests"] }
+easylabs-ir = { workspace = true, features = ["faults"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- What macOS reads about EasyLabs.app. package-macos.sh fills in the version. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<!-- It never changes: macOS remembers by it what the person allowed. -->
+	<key>CFBundleIdentifier</key>
+	<string>io.github.easylabs-organisation.easylabs</string>
+	<key>CFBundleName</key>
+	<string>EasyLabs</string>
+	<key>CFBundleDisplayName</key>
+	<string>EasyLabs</string>
+	<key>CFBundleExecutable</key>
+	<string>easylabs-gui</string>
+	<key>CFBundleIconFile</key>
+	<string>EasyLabs</string>
+	<!-- The version as people read it, and its numbers alone, as macOS compares them. -->
+	<key>CFBundleShortVersionString</key>
+	<string>{version}</string>
+	<key>CFBundleVersion</key>
+	<string>{numbers}</string>
+	<key>CFBundleSupportedPlatforms</key>
+	<array>
+		<string>MacOSX</string>
+	</array>
+	<!-- The programs are built for this system, too: macos-programs.sh reads it here. -->
+	<key>LSMinimumSystemVersion</key>
+	<string>13.0</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.developer-tools</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright (c) 2026 The EasyLabs authors, MIT License</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<!-- The dialogs of the system speak these languages in EasyLabs. -->
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>de</string>
+	</array>
+	<key>CFBundleAllowMixedLocalizations</key>
+	<true/>
+	<!-- What macOS says when it asks whether EasyLabs may; in German: InfoPlist.de.strings. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>EasyLabs connects to a machine of yours in your network only when you ask it to compute there.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>EasyLabs opens the projects and files you choose there.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>EasyLabs opens the projects and files you choose there.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>EasyLabs opens the projects and files you choose there.</string>
+	<key>NSRemovableVolumesUsageDescription</key>
+	<string>EasyLabs opens the projects and files you choose there.</string>
+</dict>
+</plist>

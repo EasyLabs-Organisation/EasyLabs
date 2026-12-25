@@ -1,0 +1,196 @@
+# Lesson 2: tell from the shape of a loss curve whether a run is going well.
+
+schema_version = 1
+id = "loss-curve"
+requires = ["first-model"]
+
+[title]
+en = "Read the loss curve"
+de = "Die Verlustkurve lesen"
+
+[goal]
+en = "Read from the shape of a loss curve hints about how a run is going, and what to try if it looks wrong."
+de = "An der Form einer Verlustkurve Hinweise darauf ablesen, wie ein Lauf läuft, und was du versuchen kannst, wenn sie falsch aussieht."
+
+[needs]
+en = "The project and the finished run from Lesson 1."
+de = "Das Projekt und den fertigen Lauf aus Lektion 1."
+
+[[outcomes]]
+en = "explain what the loss curve shows and why it is jagged"
+de = "erklären, was die Verlustkurve zeigt und warum sie gezackt ist"
+
+[[outcomes]]
+en = "recognize the common shapes: falling, flattening, jumping, climbing, flat"
+de = "die häufigen Formen erkennen: fallend, abflachend, springend, steigend, flach"
+
+[[outcomes]]
+en = "work out the loss a model has when it is only guessing"
+de = "ausrechnen, welchen Verlust ein Modell hat, das nur rät"
+
+[[outcomes]]
+en = "decide what to change after a poor run"
+de = "entscheiden, was du nach einem schlechten Lauf änderst"
+
+[[steps]]
+id = "whole-curve"
+kind = "explain"
+place = "train"
+
+[steps.text]
+en = "Open the area **Train** and choose the finished run from Lesson 1 in the list **Runs**. Look at its loss curve as a whole. Then look at three places: the start, the middle and the end. Note the loss at each of them. The sentence above the curve names it at the start and at the end; in the middle you read it off the scale beside the curve."
+de = "Öffne den Bereich **Trainieren** und wähle in der Liste **Läufe** den fertigen Lauf aus Lektion 1. Sieh dir seine Verlustkurve als Ganzes an. Sieh dir dann drei Stellen an: den Anfang, die Mitte und das Ende. Notiere jeweils den Verlust. Am Anfang und am Ende nennt ihn der Satz über der Kurve; in der Mitte liest du ihn an der Skala neben der Kurve ab."
+
+[[steps]]
+id = "vocabulary"
+kind = "explain"
+place = "design"
+
+[steps.text]
+en = "Switch to the area **Design** and click the last block, the *Output head* (`std.head`). Its setting **Vocabulary size** (`vocab`) says how many scores the model gives at every position: one for every possible answer. In a language model that is one for every token of the vocabulary; in a model that sorts its input into a few classes, it is one for every class. Call this number *C*."
+de = "Wechsle in den Bereich **Entwerfen** und klicke den letzten Baustein an, den *Ausgabekopf* (`std.head`). Seine Einstellung **Größe des Vokabulars** (`vocab`) sagt, wie viele Bewertungen das Modell an jeder Position abgibt: eine für jede mögliche Antwort. In einem Sprachmodell ist das eine für jedes Token des Vokabulars; in einem Modell, das seine Eingabe in wenige Klassen einordnet, eine für jede Klasse. Nenne diese Zahl *C*."
+
+[[steps]]
+id = "guessing"
+kind = "explain"
+place = "paper"
+
+[steps.text]
+en = "Compute ln(*C*), the natural logarithm of *C*. For *C* = 32 that is about 3.47. Compare it with the loss at the first step of your run. A model that gives all *C* possible answers the same probability has exactly this loss with the cross-entropy loss. At the start the weights are small random numbers and the probabilities are nearly equal, so a run usually starts somewhere near it."
+de = "Berechne ln(*C*), den natürlichen Logarithmus von *C*. Für *C* = 32 sind das etwa 3,47. Vergleiche das mit dem Verlust im ersten Schritt deines Laufs. Ein Modell, das allen *C* möglichen Antworten dieselbe Wahrscheinlichkeit gibt, hat mit der Kreuzentropie genau diesen Verlust. Am Anfang sind die Gewichte kleine Zufallszahlen und die Wahrscheinlichkeiten fast gleich; ein Lauf beginnt deshalb meist irgendwo in der Nähe davon."
+
+[[steps]]
+id = "validation-line"
+kind = "explain"
+place = "train"
+
+[steps.text]
+en = "Go back to the curve. It shows the training loss: the loss on the data the run learns from. How the model does on unseen data is checked after the run: press **Check on unseen data…** above the curve, beside **Try it**. EasyLabs goes to the area **Compare** and measures the run right away on the part for checking of its dataset, from which it never learned. If the dataset has no such part, the window says so; the next step shows how to get one. Then compare both losses: are they close together, or is the loss on unseen data clearly higher?"
+de = "Geh zurück zur Kurve. Sie zeigt den Trainingsverlust: den Verlust auf den Daten, aus denen der Lauf lernt. Wie gut das Modell mit ungesehenen Daten zurechtkommt, prüfst du nach dem Lauf: Drücke über der Kurve, neben **Ausprobieren**, auf **Auf ungesehenen Daten prüfen …**. EasyLabs geht in den Bereich **Vergleichen** und misst den Lauf gleich am Teil zum Prüfen seines Datensatzes, aus dem er nie gelernt hat. Hat der Datensatz keinen solchen Teil, sagt das Fenster es dir; der nächste Schritt zeigt, wie du einen bekommst. Vergleiche dann beide Verluste: Liegen sie nah beieinander, oder ist der Verlust auf ungesehenen Daten deutlich höher?"
+
+[[steps]]
+id = "splits"
+kind = "explain"
+place = "data"
+
+[steps.text]
+en = "Open the area **Data**, choose the dataset of the run and look under *Unseen data* at how the data is split: the model learns from the part *For learning* and never from the part *For checking*. Without that second part nobody can measure the validation loss separately from the training loss. If the dataset does not have it, press **Keep a part as unseen data…**: this makes a new dataset that holds back a share of the text. Train with the new dataset afterwards, because a run that learned from the old one already knows all of it."
+de = "Öffne den Bereich **Daten**, wähle den Datensatz des Laufs und sieh dir unter *Ungesehene Daten* an, wie die Daten aufgeteilt sind: Aus dem Teil *Zum Lernen* lernt das Modell, aus dem Teil *Zum Prüfen* nie. Ohne diesen zweiten Teil lässt sich der Validierungsverlust nicht getrennt vom Trainingsverlust messen. Fehlt er dem Datensatz, drücke auf **Einen Teil als ungesehene Daten zurückhalten …**: Daraus entsteht ein neuer Datensatz, der einen Anteil des Textes zurückhält. Trainiere danach mit dem neuen Datensatz, denn ein Lauf, der aus dem alten gelernt hat, kennt schon alles davon."
+
+[[steps]]
+id = "what-happened"
+kind = "explain"
+
+[steps.text]
+en = """
+The loss curve is a diary of the run: one point for every step, showing how wrong the model was on that step's batch.
+
+Why is the line jagged? Every step looks at a different batch, and some batches are harder than others. A jagged line that goes down on average is normal. A bigger batch makes the line smoother, because every point is an average over more examples.
+
+The number ln(*C*) is your yardstick for the start. If the first loss is close to it, the model begins as a guesser, and what it learns shows up as a drop below that value. A loss that begins far above it means the model started with confident wrong answers.
+
+The yardstick has limits, so read it together with the answers of the model. A loss of exactly ln(*C*) does not prove that nothing was learned: with two possible answers (*C* = 2), a model that gives the right answer the probability 1 on one example and only 0.25 on another has the mean loss ln 2, about 0.69, just like a model that says 0.5 to everything. And a loss below ln(*C*) does not prove that the model uses its input: with two possible answers again, if 90 of 100 examples have the same answer, a model that always gives that answer the probability 0.9 and the other answer 0.1 reaches about 0.33, well below ln 2, without looking at its input at all.
+
+When a run is finished, the window says above the curve how far the loss fell and how it moved at the end. The shape of the curve tells you more. Here is how to read the common shapes. Each line says what you see, what it usually means, and what to try:
+
+- **Falls quickly, then flattens.** Usually normal: the model has learned most of what it can learn with these settings. Whether its answers are good, the shape alone cannot tell. *What to try:* More steps rarely help much. A smaller learning rate towards the end sometimes does (see the cosine schedule).
+- **Falls slowly but steadily.** The model is still learning. *What to try:* More steps, or a larger learning rate.
+- **Jagged, falling on average.** Normal noise between batches. *What to try:* Nothing, or a larger batch if you want a smoother line.
+- **A sudden jump up, then it recovers.** An unusually hard batch, or a learning rate that is a little too large. *What to try:* Watch whether it happens again; lower the learning rate if it does.
+- **Training loss climbs, or the run stops with a message about a loss that is not finite.** A learning rate that is too large is a common cause: the numbers have run away. A mistake in an own loss formula or invalid data can also produce a loss that is not finite. If the run stops already at the very first step, the learning rate is not the cause: that loss was measured before any parameter changed. *What to try:* Lower the learning rate by a factor of ten and run again; if the run stops at the very first step, look at the data and the loss instead.
+- **Stays flat near ln(*C*) from the start.** Most likely the model is not learning; look at its answers in **Try it** too, because the loss alone cannot tell. *What to try:* Check that the learning rate is neither far too small nor far too large (a rate that is far too large can also hold the loss in place instead of making it run away), that the graph is connected as intended, and that data and model fit each other.
+- **Training loss falls, validation loss stops falling or rises.** Overfitting: the model memorizes the training data. *What to try:* More data, a smaller model, fewer steps.
+
+Always read the curve together with the settings of the run. The same curve can have different causes, and the way to find out which one is true is to change one thing and run again. That is the next lesson."""
+de = """
+Die Verlustkurve ist ein Tagebuch des Laufs: ein Punkt je Schritt, der zeigt, wie falsch das Modell bei dem Batch dieses Schritts lag.
+
+Warum ist die Linie gezackt? Jeder Schritt sieht einen anderen Batch, und manche Batches sind schwerer als andere. Eine gezackte Linie, die im Durchschnitt sinkt, ist normal. Ein größerer Batch macht die Linie glatter, weil jeder Punkt ein Durchschnitt über mehr Beispiele ist.
+
+Die Zahl ln(*C*) ist dein Maßstab für den Anfang. Liegt der erste Verlust in ihrer Nähe, beginnt das Modell als Rater, und was es lernt, zeigt sich als Abfall unter diesen Wert. Beginnt der Verlust weit darüber, hat das Modell mit überzeugten falschen Antworten angefangen.
+
+Der Maßstab hat Grenzen; lies ihn deshalb zusammen mit den Antworten des Modells. Ein Verlust von genau ln(*C*) beweist nicht, dass nichts gelernt wurde: Bei zwei möglichen Antworten (*C* = 2) hat ein Modell, das der richtigen Antwort bei einem Beispiel die Wahrscheinlichkeit 1 und bei einem anderen nur 0,25 gibt, den mittleren Verlust ln 2, etwa 0,69, genau wie ein Modell, das zu allem 0,5 sagt. Und ein Verlust unter ln(*C*) beweist nicht, dass das Modell seine Eingabe nutzt: Haben bei wieder zwei möglichen Antworten 90 von 100 Beispielen dieselbe Antwort, erreicht ein Modell, das dieser Antwort immer die Wahrscheinlichkeit 0,9 und der anderen 0,1 gibt, etwa 0,33, deutlich unter ln 2, ohne seine Eingabe überhaupt anzusehen.
+
+Ist ein Lauf fertig, sagt das Fenster über der Kurve, wie weit der Verlust gesunken ist und wie er sich zuletzt bewegt hat. Die Form der Kurve verrät dir mehr. So liest du die häufigen Formen. Jede Zeile sagt, was du siehst, was es in der Regel bedeutet und was du versuchen kannst:
+
+- **Fällt schnell, flacht dann ab.** In der Regel normal: Das Modell hat das meiste gelernt, was es mit diesen Einstellungen lernen kann. Ob seine Antworten gut sind, kann die Form allein nicht sagen. *Was du versuchen kannst:* Mehr Schritte helfen selten viel. Eine kleinere Lernrate gegen Ende hilft manchmal (siehe Kosinusplan).
+- **Fällt langsam, aber stetig.** Das Modell lernt noch. *Was du versuchen kannst:* Mehr Schritte oder eine größere Lernrate.
+- **Gezackt, im Durchschnitt fallend.** Normales Rauschen zwischen den Batches. *Was du versuchen kannst:* Nichts, oder einen größeren Batch, wenn du eine glattere Linie willst.
+- **Plötzlicher Sprung nach oben, dann erholt sie sich.** Ein ungewöhnlich schwerer Batch oder eine etwas zu große Lernrate. *Was du versuchen kannst:* Beobachte, ob es wieder passiert; senke dann die Lernrate.
+- **Der Trainingsverlust steigt, oder der Lauf bricht mit einer Meldung über einen nicht endlichen Verlust ab.** Eine häufige Ursache ist eine zu große Lernrate: Die Zahlen sind davongelaufen. Auch ein Fehler in einer eigenen Verlustformel oder ungültige Daten können einen nicht endlichen Verlust auslösen. Bricht der Lauf schon im allerersten Schritt ab, ist die Lernrate nicht die Ursache: Dieser Verlust wurde gemessen, bevor sich irgendein Parameter geändert hat. *Was du versuchen kannst:* Senke die Lernrate um den Faktor zehn und starte neu; bricht der Lauf im allerersten Schritt ab, sieh dir stattdessen Daten und Verlust an.
+- **Bleibt von Anfang an flach nahe ln(*C*).** Wahrscheinlich lernt das Modell nicht; sieh dir auch seine Antworten in **Ausprobieren** an, denn der Verlust allein kann das nicht entscheiden. *Was du versuchen kannst:* Prüfe, dass die Lernrate weder viel zu klein noch viel zu groß ist (eine viel zu große Lernrate kann den Verlust auch festhalten, statt ihn davonlaufen zu lassen), dass der Graph wie gedacht verbunden ist und dass Daten und Modell zueinander passen.
+- **Trainingsverlust fällt, Validierungsverlust hört auf zu fallen oder steigt.** Überanpassung: Das Modell lernt die Trainingsdaten auswendig. *Was du versuchen kannst:* Mehr Daten, ein kleineres Modell, weniger Schritte.
+
+Lies die Kurve immer zusammen mit den Einstellungen des Laufs. Dieselbe Kurve kann verschiedene Ursachen haben, und man findet die richtige heraus, indem man eine Sache ändert und neu läuft. Das ist die nächste Lektion."""
+
+[[steps]]
+id = "words"
+kind = "terms"
+terms = ["loss-curve", "batch", "cross-entropy", "vocabulary", "validation", "overfitting", "learning-rate", "not-finite-value"]
+
+[[steps]]
+id = "check"
+kind = "question"
+correct_answers = 2
+
+[steps.text]
+en = "Which signs point to a learning rate that is too large? Choose every answer that fits."
+de = "Welche Anzeichen sprechen für eine zu große Lernrate? Wähle jede Antwort, die passt."
+
+[[steps.answers]]
+correct = true
+
+[steps.answers.text]
+en = "The training loss climbs steadily."
+de = "Der Trainingsverlust steigt stetig."
+
+[steps.answers.reason]
+en = "A climbing training loss is a typical sign that the steps are too big and the numbers are running away. (If only the validation loss climbs while the training loss falls, that points to overfitting instead.)"
+de = "Ein steigender Trainingsverlust ist ein typisches Zeichen dafür, dass die Schritte zu groß sind und die Zahlen davonlaufen. (Steigt dagegen nur der Validierungsverlust, während der Trainingsverlust fällt, spricht das für Überanpassung.)"
+
+[[steps.answers]]
+correct = true
+
+[steps.answers.text]
+en = "The run stops with a message about a loss that is not finite."
+de = "Der Lauf bricht mit einer Meldung über einen nicht endlichen Verlust ab."
+
+[steps.answers.reason]
+en = "A learning rate that is too large is a common cause of a loss that is no longer a usable number. (A mistake in a formula or invalid data can also cause it.)"
+de = "Eine zu große Lernrate ist eine häufige Ursache für einen Verlust, der keine brauchbare Zahl mehr ist. (Auch ein Formelfehler oder ungültige Daten können ihn auslösen.)"
+
+[[steps.answers]]
+correct = false
+
+[steps.answers.text]
+en = "The curve is jagged but falls on average."
+de = "Die Kurve ist gezackt, fällt aber im Durchschnitt."
+
+[steps.answers.reason]
+en = "That is normal noise between batches and no sign of a learning rate that is too large. (Whether the model works, the shape alone cannot tell.)"
+de = "Das ist normales Rauschen zwischen den Batches und kein Zeichen für eine zu große Lernrate. (Ob das Modell etwas taugt, kann die Form allein nicht sagen.)"
+
+[[steps.answers]]
+correct = false
+
+[steps.answers.text]
+en = "The loss falls quickly at first and then flattens out at a much lower value."
+de = "Der Verlust fällt zuerst schnell und flacht dann auf einem deutlich niedrigeren Wert ab."
+
+[steps.answers.reason]
+en = "Falling quickly and then flattening out at a lower value is the usual shape of a run that goes well, and no sign of a learning rate that is too large."
+de = "Zuerst schnell zu fallen und dann auf einem niedrigeren Wert abzuflachen ist die übliche Form eines Laufs, der gut läuft, und kein Zeichen für eine zu große Lernrate."
+
+[[steps]]
+id = "try-it-yourself"
+kind = "explain"
+
+[steps.text]
+en = """
+1. Write down a prediction: if you ran the same recipe with twice as many steps, would the loss at the end be clearly lower, a little lower, or the same? Why do you think so? Keep your answer for Lesson 3.
+2. Compute ln(*C*) for 256 possible answers and for 50,000. What does it tell you about the loss a language model with a big vocabulary starts with?
+3. Look at the last quarter of your curve. Is it still falling? Draw (on paper) what you expect the next hundred steps to look like."""
+de = """
+1. Schreibe eine Vorhersage auf: Wenn du dasselbe Rezept mit doppelt so vielen Schritten laufen ließest, wäre der Verlust am Ende deutlich niedriger, etwas niedriger oder gleich? Warum glaubst du das? Heb deine Antwort für Lektion 3 auf.
+2. Berechne ln(*C*) für 256 mögliche Antworten und für 50.000. Was sagt dir das über den Verlust, mit dem ein Sprachmodell mit großem Vokabular anfängt?
+3. Sieh dir das letzte Viertel deiner Kurve an. Fällt sie noch? Zeichne (auf Papier), wie du die nächsten hundert Schritte erwartest."""

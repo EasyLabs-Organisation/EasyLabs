@@ -1,0 +1,24 @@
+[package]
+name = "easylabs-std"
+description = "What comes with EasyLabs: templates with their own sample data, explanations of every built-in block in English and German, and an example formula."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+easylabs-api = { workspace = true }
+easylabs-formula = { workspace = true }
+easylabs-ir = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+easylabs-engine = { workspace = true }
+# The recipe the window starts with is checked against the real blocks and the engine.
+easylabs-workbench = { workspace = true }
+sha2 = { workspace = true }
+
+[lints]
+workspace = true

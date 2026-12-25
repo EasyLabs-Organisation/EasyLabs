@@ -1,0 +1,533 @@
+{
+  "schema_version": 1,
+  "language": "en",
+  "blocks": [
+    {
+      "id": "std.add",
+      "kind": "layer",
+      "title": "Add",
+      "beginner": "Adds two tensors number by number, which is how the input of a block is led around it and added back to its output.",
+      "advanced": "The residual connection of a transformer: x + f(x) keeps a direct path from the input to the output. Along it the gradient passes on unchanged, and the gradient through f(x) is added to it; that usually keeps a deep stack trainable, but it is no guarantee: for f(x) = −x the two cancel and the derivative is 0. Both inputs need floating point numbers. Their shapes are combined by broadcasting: an axis of length 1, or a missing leading axis, is repeated to fit the other input. Two different fixed lengths on the same axis are refused when the graph is checked. The block has no trainable numbers.",
+      "formula": "out = a + b",
+      "inputs": [
+        { "name": "a", "dtype": "f32", "shape": "[..., width]", "text": "The first tensor, usually the input of the block that is bridged." },
+        { "name": "b", "dtype": "f32", "shape": "[..., width]", "text": "The second tensor, usually the output of that block. Both shapes are broadcast to a common one: [2, 1] and [1, 3] give [2, 3]." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., width]", "text": "The sum, in the shape both inputs broadcast to." }
+      ],
+      "params": [],
+      "mistakes": [
+        "Adding the input of a std.linear that changed the width to its output: the last axes differ, and the graph check names the block.",
+        "Wiring both inputs to the same block. That only doubles the value; the residual path needs the input from before the bridged block.",
+        "Relying on broadcasting by accident: a tensor with an axis of length 1 is silently repeated to fit the other one."
+      ]
+    },
+    {
+      "id": "std.adamw",
+      "kind": "optimizer",
+      "title": "AdamW",
+      "beginner": "Changes every trainable number by its own step size, worked out from how its gradient behaved so far, and pulls weights gently towards zero.",
+      "advanced": "Adam with decoupled weight decay. For every trainable tensor it keeps a running mean of the gradient and of its square, corrects both for having started at zero, and moves each number by the learning rate times mean over root of mean square. Numbers with steadily large gradients therefore get steps of about the learning rate, noisy ones smaller steps. The weight decay is applied apart from the gradient, as lr times weight_decay times the value, and only to weight matrices and embedding tables, not to biases and the gains of norms. The state, two tensors per trainable tensor, is part of every checkpoint. The learning rate comes from the schedule of the recipe.",
+      "formula": "m ← β1·m + (1−β1)·g;  v ← β2·v + (1−β2)·g²;  w ← w − lr·(m/(1−β1^t)) / (√(v/(1−β2^t)) + ε) − lr·λ·w   (λ = weight_decay, t = step + 1)",
+      "inputs": [
+        { "name": "parameter", "dtype": "f32", "shape": "[*]", "text": "A trainable tensor of the model, of any shape, together with its gradient, which the engine hands over at every step." }
+      ],
+      "outputs": [
+        { "name": "parameter", "dtype": "f32", "shape": "[*]", "text": "The changed tensor, in the same shape. A step that leaves a value that is not finite is refused and not applied." }
+      ],
+      "params": [
+        { "name": "beta1", "text": "How long the running mean of the gradient remembers: 0.9 averages over roughly the last 10 steps.", "typical": "0.9, the default. Lower values react faster and are noisier.", "typical_values": [0.9] },
+        { "name": "beta2", "text": "How long the running mean of the squared gradient remembers: 0.999 averages over roughly the last 1000 steps.", "typical": "0.999, the default; 0.95 for runs where gradients change their size quickly. It must be below 1.", "typical_values": [0.999, 0.95] },
+        { "name": "epsilon", "text": "A small number added below the fraction so that a gradient of zero does not divide by zero.", "typical": "1e-8, the default. It has to be a positive number; you rarely change it.", "typical_values": [1e-8] },
+        { "name": "weight_decay", "text": "How strongly every step pulls weight matrices and embedding tables towards zero, relative to the learning rate.", "typical": "0.01, the default; 0.1 for larger models; 0.5 in moe-experts. 0 switches it off. It must be below 1.", "typical_values": [0.01, 0.1, 0.5, 0.0] }
+      ],
+      "mistakes": [
+        "Taking over a learning rate that worked for std.sgd. AdamW usually wants far smaller rates, around 0.001 to 0.01 for the small templates.",
+        "Expecting the decay to shrink biases and the gains of norms as well. It acts on weight matrices and embedding tables only.",
+        "Continuing a run with another optimizer: the checkpoint holds the state of AdamW and belongs to this recipe."
+      ]
+    },
+    {
+      "id": "std.attention",
+      "kind": "layer",
+      "title": "Attention",
+      "beginner": "Lets every position look at itself and the positions before it and take over what is useful there; it never sees what comes after.",
+      "advanced": "Causal multi-head self-attention. Four learned matrices of shape [width, width] map the input to queries, keys and values, which are split into the given number of heads of width/heads features each. Every head scores each earlier position by the product of query and key divided by the square root of the head width, hides the later positions by setting their scores to minus infinity, turns the scores into shares with a softmax and mixes the values with them. A later position therefore gets a share of exactly zero, however large its score would be; a test of the crate easylabs-std changes the input of every template at one position and checks that no output before it changes by a single bit, before and after training. The heads are joined again and mixed by the fourth matrix. The projections have no bias. The input needs at least two axes; all axes before the last two are folded into one, so [batch, seq, width] is the usual shape. Memory grows with the square of the sequence length.",
+      "formula": "per head: A = softmax(q·kᵀ/√d + M), out_h = A·v;  out = concat(out_h)·W_out   (q = x·W_query, k = x·W_key, v = x·W_value, d = width/heads, M = 0 up to the diagonal, −∞ above the diagonal)",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[batch, seq, width]", "text": "Features, one row per position, usually after a normalization. The width has to be divisible by the number of heads. This is the usual shape; every shape of at least two axes is taken, [seq, width] as well." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[batch, seq, width]", "text": "Features of the same shape; each position is a mix of itself and the positions before it." }
+      ],
+      "params": [
+        { "name": "heads", "text": "Into how many parts the features are split. Each part attends on its own, so the model can follow several relations at once.", "typical": "A number that divides the width, so that each head has 8 to 64 features: 2 or 4 for the small templates, 8 or more for wide models.", "typical_values": [1, 2, 4, 8] }
+      ],
+      "mistakes": [
+        "A number of heads that does not divide the width, for example 5 heads for a width of 32. The graph check refuses it at this block.",
+        "Leaving out std.position. Within one layer, a position then sees the tokens before it without their order: with queries and keys of 0 and values that copy the input, [1, 3, 5] and [3, 1, 5] give the same output at the last position. The causal mask still carries some order, since every position sees another prefix ([1, 3] gives [1, 2], [3, 1] gives [3, 2]), but with std.position order is far easier to learn.",
+        "Expecting the model to use what comes later: the attention is causal and only looks back."
+      ]
+    },
+    {
+      "id": "std.constant",
+      "kind": "schedule",
+      "title": "Constant rate",
+      "beginner": "Uses the same learning rate from the first step to the last.",
+      "advanced": "The simplest schedule: the learning rate does not depend on the step. It keeps the learning rate out of the picture while something else is studied, and it is the usual partner of plain SGD in small experiments. Longer runs often end better with a rate that falls, as std.cosine gives.",
+      "formula": "lr(step) = lr",
+      "inputs": [],
+      "outputs": [
+        { "name": "learning_rate", "dtype": "f32", "shape": "[]", "text": "One number: the learning rate the optimizer uses at this step." }
+      ],
+      "params": [
+        { "name": "lr", "text": "The learning rate: how far one step moves the model. Every recipe has to state it.", "typical": "0.1 to 1 with std.sgd, 0.001 to 0.01 with std.adamw.", "typical_values": [0.5, 0.01, 0.001] }
+      ],
+      "mistakes": [
+        "A rate that is too large: the loss jumps or the run stops with a loss that is not finite. Lower it by a factor of ten.",
+        "A rate that is too small: the loss falls so slowly that the run looks broken."
+      ]
+    },
+    {
+      "id": "std.cosine",
+      "kind": "schedule",
+      "title": "Cosine decay",
+      "beginner": "Starts with large steps and ends with small ones: the learning rate rises during a short warm-up and then falls smoothly until the run ends.",
+      "advanced": "During the first warmup steps the rate rises in a straight line from lr/warmup to lr. After that it falls along half a cosine wave and reaches floor at the last step of the run, also when a single step follows the warm-up; a warm-up that does not end before the last step is refused. For lr = 1, floor = 0, warmup = 2 and 3 steps the rates are 0.5, 1 and 0. The curve is stretched over the number of steps of the recipe, so it depends on that number: a checkpoint of a run planned for 100 steps does not continue a run of 200. Warm-up protects the first steps of AdamW, whose running means know little at the start.",
+      "formula": "step < warmup: lr·(step + 1)/warmup;  otherwise: floor + (lr − floor)·½·(1 + cos(π·p)),  p = (step − warmup)/(total_steps − warmup − 1);  p = 1 if a single step follows the warm-up, p = 0 for a single step without warm-up",
+      "inputs": [],
+      "outputs": [
+        { "name": "learning_rate", "dtype": "f32", "shape": "[]", "text": "One number: the learning rate the optimizer uses at this step." }
+      ],
+      "params": [
+        { "name": "lr", "text": "The highest learning rate, reached at the end of the warm-up. Every recipe has to state it.", "typical": "0.1 to 1 with std.sgd (0.5 in tiny-mlp), 0.001 to 0.01 with std.adamw (0.01 in tiny-transformer and signal-classifier, 0.006 in moe-experts, 0.005 in char-lm).", "typical_values": [0.5, 0.01, 0.006, 0.005] },
+        { "name": "warmup", "text": "For how many steps the learning rate rises to its full value. 0 starts at full value.", "typical": "A few percent of the run: 0 to 20 for the templates (0 in tiny-mlp), often 100 to 2000 for large runs.", "typical_values": [0, 10, 100] },
+        { "name": "floor", "text": "The learning rate the run ends with. It cannot be above lr.", "typical": "0, the default, or about a tenth of lr.", "typical_values": [0.0, 0.001] }
+      ],
+      "mistakes": [
+        "Comparing two runs with a different number of steps as if their rates were the same: at step 50, a run of 100 steps and one of 200 use different rates.",
+        "A warm-up as long as the run or longer: the rate could never fall, so the run is refused at its first step.",
+        "A floor above lr, which the block refuses."
+      ]
+    },
+    {
+      "id": "std.cross_entropy",
+      "kind": "loss",
+      "title": "Cross entropy",
+      "beginner": "Measures how little of its belief the model put on the right answer: 0 when it is always sure and right, larger the more it is wrong.",
+      "advanced": "For every position it turns the scores of the model into shares with a softmax, takes the logarithm of the share of the right token or class, and averages the negative of that over all positions of the batch. A model that gives all N answers the same share has a loss of ln N, a useful yardstick for the first step: ln 29 ≈ 3.37 for the letter templates, ln 2 ≈ 0.69 for two classes. The block expects raw scores, as std.head gives them, and the right answers as whole numbers. Every position counts equally; there is no way yet to leave positions out, such as padding.",
+      "formula": "loss = mean over positions of ( log Σ_j exp(z_j) − z_right )",
+      "inputs": [
+        { "name": "prediction", "dtype": "f32", "shape": "[batch, seq, vocab]", "text": "The scores of the first output of the graph, one per possible answer. This is the usual shape; any number of leading axes is taken, as long as the target has the shape of the scores without their last axis." },
+        { "name": "target", "dtype": "i64", "shape": "[batch, seq]", "text": "The batch field target: the id of the right answer at every position, from 0 to vocab − 1." }
+      ],
+      "outputs": [
+        { "name": "loss", "dtype": "f32", "shape": "[]", "text": "One number, which the training makes small." }
+      ],
+      "params": [],
+      "mistakes": [
+        "A target id that is not smaller than the number of scores of the head. The step fails and names the loss.",
+        "Putting a softmax before it. It takes raw scores and computes the shares itself.",
+        "Targets of another shape than the scores without their last axis; the run is refused before it starts."
+      ]
+    },
+    {
+      "id": "std.cross_entropy_formula",
+      "kind": "loss",
+      "title": "Cross entropy of one position (teaching formula)",
+      "beginner": "The cross entropy written as a short formula, to see how a loss is built: it works for a step with a single position, and there it gives the same number as the built-in \"Cross entropy\".",
+      "advanced": "An example of the formula language, which shows how the cross entropy is made of exp, log and sum. sum folds a whole tensor into one number, not the scores of one position alone. The formula is therefore only the cross entropy when the step holds a single position (the functions log_softmax and pick of the formula language work for any number of them), and the block refuses every step of more positions, and a graph whose scores have a fixed axis of several positions before the run starts. The right answer comes as the id of the token, or as a row of 0 and 1 with a single 1; anything else is refused. The formula takes the mean m of the scores out before the exponential and adds it back after the logarithm. That leaves the value as it is, but the sum is then at least 1, and only a score more than about 88 above the mean makes the exponential overflow; such a step is refused. The built-in block takes out the largest score and has no such limit. For regular training use std.cross_entropy. A test of the crate easylabs-std checks that both agree for one position within 2e-5 for scores up to 8 in size, and within a few roundings of the largest score for larger ones.",
+      "formula": "loss = m + log(Σ exp(pred − m)) − Σ target·pred,  m = mean(pred)",
+      "inputs": [
+        { "name": "prediction", "dtype": "f32", "shape": "[1, 1, vocab]", "text": "The scores of the model for the one position of the step. Every axis before the last has to be 1; more positions are refused." },
+        { "name": "target", "dtype": "i64", "shape": "[1, 1]", "text": "The id of the right token. A row of f32 in the shape of the scores, 1 at the right token and 0 at every other one, is taken as well." }
+      ],
+      "outputs": [
+        { "name": "loss", "dtype": "f32", "shape": "[]", "text": "One number, which the training makes small." }
+      ],
+      "params": [],
+      "mistakes": [
+        "Using it with batches of more than one position, such as those of the templates: the step is refused. Use std.cross_entropy there.",
+        "A target row that is not 0 everywhere but 1 at a single token, for example the shares 0.5 and 0.5: it is refused.",
+        "A score more than about 88 above the mean of the scores of its position: the exponential overflows, and the step is refused."
+      ]
+    },
+    {
+      "id": "std.embedding",
+      "kind": "layer",
+      "title": "Embedding",
+      "beginner": "Turns every token id into a list of numbers the model can compute with; the lists are learned.",
+      "advanced": "A trainable table with one row of width numbers per token of the vocabulary; every id is replaced by its row. The rows start as small random numbers (normal, spread 1/√width), so that a row has a length of about 1. Its output is where the token ids end and floating point numbers begin.",
+      "formula": "out[..., :] = weight[id, :]   (weight: [vocab, width])",
+      "inputs": [
+        { "name": "x", "dtype": "i64", "shape": "[batch, seq]", "text": "Token ids, usually from std.input_ids." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[batch, seq, width]", "text": "One row of width numbers per token." }
+      ],
+      "params": [
+        { "name": "vocab", "text": "The number of rows of the table: how many different tokens there are.", "typical": "The vocabulary of the input, the same number as in std.input_ids: 29 for the letter templates, 16 in tiny-transformer, 8 in signal-classifier, 66 in moe-experts, 256 for bytes. In a language model std.head has the same number, because it answers with the next token; a classifier answers with its classes instead (2 in signal-classifier, 3 in moe-experts).", "typical_values": [29, 256] },
+        { "name": "width", "text": "How many numbers describe one token. Every following layer works with this width.", "typical": "16 to 64 for the templates; larger widths give more room and cost memory and time.", "typical_values": [16, 32, 64] }
+      ],
+      "mistakes": [
+        "A vocab smaller than the data needs: an id without a row stops the step.",
+        "Feeding it floating point numbers. It needs token ids; the graph check refuses anything else.",
+        "Changing the width here without changing the layers behind it that were sized for the old width, such as a std.add with another branch."
+      ]
+    },
+    {
+      "id": "std.ffn",
+      "kind": "layer",
+      "title": "Feed-forward",
+      "beginner": "Lets every position think on its own: it widens the features, bends them with GELU and narrows them back to the old width.",
+      "advanced": "The feed-forward part of a transformer block, applied to every position separately: a linear layer to width·ratio features, GELU, and a linear layer back to the width of the input, each with a bias. Because the output has the shape of the input, it can be added back with std.add. Most of the trainable numbers of a transformer sit here: about 2·ratio·width².",
+      "formula": "out = gelu(x·W_expand + b_expand)·W_project + b_project   (hidden width = width·ratio)",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., width]", "text": "Features, usually after a normalization." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., width]", "text": "Features of the same shape as the input." }
+      ],
+      "params": [
+        { "name": "ratio", "text": "How many times wider the layer is inside than outside.", "typical": "4, the default and the usual choice in transformers; 2 for very small models.", "typical_values": [2, 4] }
+      ],
+      "mistakes": [
+        "Forgetting the residual std.add after it, so that the block replaces the features instead of adding to them.",
+        "Choosing a large ratio in a small model: the memory grows with it, the gain often does not."
+      ]
+    },
+    {
+      "id": "std.gelu",
+      "kind": "layer",
+      "title": "GELU",
+      "beginner": "A smooth bend applied to every number: positive values pass almost unchanged (1 becomes about 0.84, 3 about 2.996), negative ones are damped towards zero.",
+      "advanced": "The Gaussian error linear unit, a smooth relative of ReLU: every value is multiplied by the probability that a standard normal value lies below it. Without such a bend between them, two linear layers are no more than one. It has no trainable numbers and keeps the shape.",
+      "formula": "out = x·Φ(x) = x·½·(1 + erf(x/√2))",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[*]", "text": "Floating point numbers of any shape." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[*]", "text": "The bent values, in the shape of x." }
+      ],
+      "params": [],
+      "mistakes": [
+        "Leaving it out between two std.linear and wondering why the deeper model is no better.",
+        "Applying it to token ids. It needs floating point numbers; put a std.embedding before it."
+      ]
+    },
+    {
+      "id": "std.grouped_attention",
+      "kind": "layer",
+      "title": "Grouped attention",
+      "beginner": "Lets every position look at itself and the positions before it, as the attention of Llama-style models does: several query heads share one head of keys and values, and the rotary position embedding tells how far apart two tokens are.",
+      "advanced": "Causal self-attention with grouped keys and values. A learned matrix [width, width] makes the queries, split into heads of width/heads features; two matrices [width, kv_heads·width/heads] make the keys and values, split into kv_heads heads. Query head h reads key and value head h / (heads/kv_heads), so consecutive query heads share one, in the order published models use. Unless rope is false, queries and keys are turned by the rotary position embedding of std.rope with the base theta. Each query scores every earlier key by their product divided by the square root of the head width; later positions are hidden, a softmax turns the scores into shares, and the shares mix the values. A fourth matrix [width, width] mixes the heads back. With bias, a learned value is added to the queries, keys and values. With kv_heads = heads and rope = false this is std.attention. Fewer key and value heads need less memory for keys and values.",
+      "formula": "per head h: A = softmax(rot(q_h)·rot(k_g)ᵀ/√d + M), out_h = A·v_g, g = h / (heads/kv_heads);  out = concat(out_h)·W_out   (d = width/heads, rot = rotary position embedding unless rope = false, M = 0 up to the diagonal, −∞ above the diagonal)",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[batch, seq, width]", "text": "Features, one row per position, usually after a normalization. The width has to be divisible by heads, and with the rotation the head width width/heads has to be even." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[batch, seq, width]", "text": "Features of the same shape; each position is a mix of itself and the positions before it." }
+      ],
+      "params": [
+        { "name": "heads", "text": "Into how many query heads the features are split; each looks at the sequence on its own.", "typical": "A number that divides the width: 9 in SmolLM2-135M (width 576, heads of 64 features), 2 to 8 in small models.", "typical_values": [2, 4, 8] },
+        { "name": "kv_heads", "text": "How many heads of keys and values there are. Each serves heads/kv_heads query heads; fewer of them need less memory.", "typical": "A number that divides heads: 3 in SmolLM2-135M; as many as heads for ordinary attention, 1 for a single shared head.", "typical_values": [1, 2, 4] },
+        { "name": "rope", "text": "Whether queries and keys are turned by the rotary position embedding.", "typical": "true, the default, as in Llama-style models; false only where the positions come in elsewhere, such as through std.position.", "typical_values": [true, false] },
+        { "name": "theta", "text": "The base of the angles of the rotation: the larger it is, the slower the slow pairs turn.", "typical": "10000, the default and the value of the paper that introduced the rotation. Published models state it as rope_theta: 100000 in SmolLM2-135M.", "typical_values": [10000.0, 100000.0] },
+        { "name": "bias", "text": "Whether a learned value is added to the queries, keys and values.", "typical": "false, the default, as in Llama-style models; some other models, such as Qwen2, use true.", "typical_values": [false, true] }
+      ],
+      "mistakes": [
+        "A kv_heads that does not divide heads, for example 3 heads of keys and values for 4 query heads. The block refuses it.",
+        "An odd head width width/heads while the rotation is on: the rotation turns features in pairs, so the graph check refuses it at this block.",
+        "Putting std.position or std.rope in front of it as well: the rotation is already inside, so the positions would count twice."
+      ]
+    },
+    {
+      "id": "std.head",
+      "kind": "layer",
+      "title": "Output head",
+      "beginner": "Turns the features of every position into one score for every possible answer: every token that could come next, or every class.",
+      "advanced": "A linear layer with bias from the width of the model to vocab scores (logits). The scores are raw: std.cross_entropy turns them into shares itself. For a language model vocab is the size of the vocabulary; for a classifier it is the number of classes, which can differ from the vocabulary of the input.",
+      "formula": "out = x·W + b   (W: [width, vocab])",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., width]", "text": "Features, usually after a last normalization." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., vocab]", "text": "One raw score per possible answer and position." }
+      ],
+      "params": [
+        { "name": "vocab", "text": "How many scores every position gets: the number of tokens or classes the model can answer with.", "typical": "The vocabulary of the data for a language model (29 for the letter templates, 16 in tiny-transformer, 256 for bytes), the number of classes for a classifier (2 in signal-classifier, 3 in moe-experts).", "typical_values": [2, 29, 256] }
+      ],
+      "mistakes": [
+        "A vocab that differs from the answers in the data: a target id at or above vocab stops the step.",
+        "Adding a softmax after it. The cross entropy expects raw scores."
+      ]
+    },
+    {
+      "id": "std.input_ids",
+      "kind": "layer",
+      "title": "Token input",
+      "beginner": "Where the data enters the model, as one whole number per token.",
+      "advanced": "Reads the batch field ids and hands it on unchanged. It is the only way token ids enter a graph; the input is not wired, it comes from the data. It checks, when the graph is checked, that the ids are whole numbers and that a fixed sequence length is not above context, and at every step that every id lies between 0 and vocab − 1 and that no sequence is longer than context.",
+      "formula": "out = ids   (0 ≤ id < vocab, seq ≤ context)",
+      "inputs": [
+        { "name": "ids", "dtype": "i64", "shape": "[batch, seq]", "text": "The batch field ids: the token ids, one sequence per row. This is the usual shape; any shape whose last axis is the sequence is taken, a single sequence [seq] as well." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "i64", "shape": "[batch, seq]", "text": "The token ids, unchanged." }
+      ],
+      "params": [
+        { "name": "vocab", "text": "How many different tokens there are; every id has to be smaller.", "typical": "The vocabulary of the data: 29 for the letter templates, 16 in tiny-transformer, 8 in signal-classifier, 66 in moe-experts, 256 for bytes.", "typical_values": [8, 29, 256] },
+        { "name": "context", "text": "The longest sequence of tokens the model reads at once.", "typical": "The length of the examples or more: 3, 16 or 32 in the templates, 128 or more for longer texts. std.position needs at least the same.", "typical_values": [3, 16, 32, 128] }
+      ],
+      "mistakes": [
+        "Connecting its output straight to std.linear or a norm. It gives whole numbers; put a std.embedding in between.",
+        "A vocab that does not match the data: an id at or above it stops the step and names the block.",
+        "Data with longer sequences than context."
+      ]
+    },
+    {
+      "id": "std.layernorm",
+      "kind": "layer",
+      "title": "Layer norm",
+      "beginner": "Brings the features of every position to mean 0 and a spread of about 1, then scales and shifts them with learned values; this keeps training steady. A row of equal values becomes 0.",
+      "advanced": "Normalizes over the last axis: subtracts the mean, divides by the square root of the variance (the mean of the squared deviations) plus epsilon, and applies a learned gain (start 1) and bias (start 0) per feature. The spread before gain and bias is √(var/(var + ε)): about 1 when the variance is well above epsilon, 0 for a row of equal values such as [2, 2]. It never changes the shape. In a transformer it stands before attention and before the feed-forward part, and once more before the head.",
+      "formula": "out = (x − mean(x)) / √(var(x) + ε) · gain + bias   (over the last axis)",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., width]", "text": "Features, one row per position." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., width]", "text": "The normalized features." }
+      ],
+      "params": [
+        { "name": "epsilon", "text": "A small number added to the variance, so that a row of equal values does not divide by zero.", "typical": "1e-5, the default. It has to be a small positive number.", "typical_values": [1e-5, 1e-6] }
+      ],
+      "mistakes": [
+        "Expecting it to change the width. To change the width, use std.linear.",
+        "Normalizing token ids: it needs floating point numbers, after a std.embedding."
+      ]
+    },
+    {
+      "id": "std.linear",
+      "kind": "layer",
+      "title": "Linear",
+      "beginner": "Mixes the features of every position into new ones with a learned matrix.",
+      "advanced": "A matrix product over the last axis plus, unless it is switched off, a learned bias. The matrix has the shape [n, width], where n is the width of the input, which the block takes from the incoming connection. Its values start uniformly between ±1/√n, the bias at 0. All axes before the last are kept, so every position is treated the same way and on its own.",
+      "formula": "out = x·W + b   (W: [n, width], b only with bias = true)",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., n]", "text": "Features, one row per position." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., width]", "text": "The mixed features, width of them per position." }
+      ],
+      "params": [
+        { "name": "width", "text": "How many features the layer gives out per position.", "typical": "16 to 128 in small models; a hidden layer is often twice to four times as wide as the embedding.", "typical_values": [16, 32, 64, 128] },
+        { "name": "bias", "text": "Whether a learned value is added to every output feature.", "typical": "true, the default; false where a model is meant to do without, as before a norm in many transformers. A norm does not take out every shift: std.layernorm removes one that all features share, but not [1, −1], and std.rmsnorm not even a shared one.", "typical_values": [true, false] }
+      ],
+      "mistakes": [
+        "Two std.linear in a row without std.gelu between them: together they are no more than one.",
+        "Feeding it token ids. It needs floating point numbers; put a std.embedding before it.",
+        "Changing the width of a layer whose output is added to another branch with std.add: the two widths then differ."
+      ]
+    },
+    {
+      "id": "std.moe_router",
+      "kind": "layer",
+      "title": "Expert router",
+      "beginner": "Decides for every position which experts work on it and how much each one counts: it scores the experts, keeps the best of them and turns their scores into weights that add up to 1.",
+      "advanced": "The gate of a mixture of experts. A learned matrix W [width, experts] turns the features x of every position into one score per expert, z = x·W, without bias. The router keeps the top_k largest scores; of equal scores the expert with the lower number comes first, on the processor as on the graphics card. The kept scores go through a softmax, so their weights are positive and add up to 1; every other expert gets exactly 0. With renormalize switched off, a kept expert gets its share of the softmax over all experts instead, and the weights of a position add up to at most 1. top_k = experts is the soft mixture in which every expert counts. The router only computes weights: feed each expert's output together with these weights into a std.moe_scale, one per expert, and add the results with std.add. Every expert is still computed at every position; the weights decide what counts, not what is computed. How it learns: which experts are kept is a choice, and no gradient flows through it. With renormalize only the scores of the kept experts get a gradient. With top_k = 1 and renormalize the one weight is always exactly 1, so the router gets no gradient at all and never learns; switch renormalize off for top_k = 1, as the Switch Transformer does. A position whose features or scores are not finite gets NaN as every weight; no other position notices. A kept weight is 0 only if its score lies more than about 87 to 103 below the best one, too little for a 32-bit number. Not included: a loss that balances the load of the experts, noise on the scores and a capacity limit per expert.",
+      "formula": "z = x·W;  K = the top_k largest z (equal scores: lower number first);  w_i = exp(z_i) / Σ_{j∈K} exp(z_j) for i ∈ K, w_i = 0 otherwise;  renormalize = false: Σ over all j   (W: [width, experts])",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., width]", "text": "Features, one row per position, usually the same features the experts read." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., experts]", "text": "One weight per expert and position: 0 for an expert that is not kept." }
+      ],
+      "params": [
+        { "name": "experts", "text": "How many experts the router chooses among. The graph needs one std.moe_scale per expert.", "typical": "2 to 8 in small experiments; published models use from 8 up to a few hundred.", "typical_values": [2, 4, 8] },
+        { "name": "top_k", "text": "How many experts each position uses, from 1 up to the number of experts. As many as there are experts gives the soft mixture.", "typical": "2, as in many published models; 1 together with renormalize switched off; the number of experts for a soft mixture.", "typical_values": [1, 2, 4] },
+        { "name": "renormalize", "text": "Whether the weights of the kept experts are scaled to add up to 1.", "typical": "true, the default; false for top_k = 1, or the router does not learn.", "typical_values": [true, false] }
+      ],
+      "mistakes": [
+        "Using top_k = 1 with renormalize switched on: every kept weight is exactly 1, the router gets no gradient and never learns which expert to choose.",
+        "Giving the router another number of experts than the graph has blocks \"Expert weight\" (std.moe_scale): an expert without such a block is never used, and a block that asks for an expert the router does not have is refused when the graph is checked.",
+        "Expecting a small top_k to save computing time: every expert is still computed; the weights only decide what counts."
+      ]
+    },
+    {
+      "id": "std.moe_scale",
+      "kind": "layer",
+      "title": "Expert weight",
+      "beginner": "Multiplies the output of one expert by the weight the router gave it, position by position. Join the weighted outputs of all experts with \"Add\" blocks.",
+      "advanced": "Takes the weight of one expert, the entry expert (counted from 1) of the last axis of the router's weights [..., experts], and multiplies the expert's output x [..., width] by it at every position. Both inputs need the same axes before the last; the number of experts has to be a fixed length, and expert at most that number. An expert whose weight is exactly 0 adds exactly nothing, whatever it gives, even infinity or NaN: its output then gets no gradient, and the weight gets the expert's output as its gradient where that is finite. Otherwise the derivative with respect to the expert's output is the weight, and the derivative with respect to the weight is the expert's output. The block has no trainable numbers. It takes any weights, also negative ones, and does not check that they come from a router.",
+      "formula": "out = weights[..., expert − 1] · x",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., width]", "text": "The output of one expert, one row per position." },
+        { "name": "weights", "dtype": "f32", "shape": "[..., experts]", "text": "The weights of std.moe_router, with the same axes before the last." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., width]", "text": "The expert's output times its weight, of the same shape." }
+      ],
+      "params": [
+        { "name": "expert", "text": "Which expert this is, counted from 1: which weight of the router it takes.", "typical": "1 for the first expert, up to the number of experts of the router.", "typical_values": [1, 2, 3] }
+      ],
+      "mistakes": [
+        "Counting the experts from 0: the first expert is 1, and 0 is refused.",
+        "Giving two blocks the same expert: one weight is then used twice and another not at all, and nothing refuses it.",
+        "Wiring the weights of another router: if it has as many experts, the shapes fit and nothing refuses it."
+      ]
+    },
+    {
+      "id": "std.position",
+      "kind": "layer",
+      "title": "Position",
+      "beginner": "Adds a learned list of numbers for every position, so that the model knows the order of the tokens.",
+      "advanced": "A trainable table of context rows, each as wide as the input; row i is added to the features at position i. The rows start as small random numbers (normal, spread 1/√width). The block takes the width from its input and needs at least two axes, the second to last being the positions. A sequence longer than context is refused.",
+      "formula": "out[..., i, :] = x[..., i, :] + weight[i, :]   (weight: [context, width])",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[batch, seq, width]", "text": "Features, one row per position, usually from std.embedding." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[batch, seq, width]", "text": "The features with the position added." }
+      ],
+      "params": [
+        { "name": "context", "text": "How many positions the table has: the longest sequence the block can serve.", "typical": "The same as context of std.input_ids: 3, 16 or 32 in the templates.", "typical_values": [3, 16, 32, 128] }
+      ],
+      "mistakes": [
+        "A context smaller than the sequences of the data, which stops the step at this block.",
+        "Leaving it out in a model with std.attention: within one layer a position then sees the tokens before it without their order; only the causal mask, which shows every position another prefix, tells something of it."
+      ]
+    },
+    {
+      "id": "std.rmsnorm",
+      "kind": "layer",
+      "title": "RMS norm",
+      "beginner": "Divides the features of every position by their typical size and scales them with learned values; a lighter relative of layer norm.",
+      "advanced": "Root mean square normalization over the last axis: divides by the square root of the mean of the squares plus epsilon and applies a learned gain per feature (start 1). Unlike std.layernorm it does not subtract the mean and has no bias, which saves a little work; many recent language models use it. It never changes the shape.",
+      "formula": "out = x / √(mean(x²) + ε) · gain   (over the last axis)",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., width]", "text": "Features, one row per position." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., width]", "text": "The normalized features." }
+      ],
+      "params": [
+        { "name": "epsilon", "text": "A small number added to the mean of the squares, so that a row of zeros does not divide by zero.", "typical": "1e-5, the default. It has to be a small positive number.", "typical_values": [1e-5, 1e-6] }
+      ],
+      "mistakes": [
+        "Expecting it to center the values: it only rescales them.",
+        "Swapping it for std.layernorm and changing other things in the same run: change one thing at a time to see what it does."
+      ]
+    },
+    {
+      "id": "std.rope",
+      "kind": "layer",
+      "title": "Rotary position",
+      "beginner": "Turns pairs of numbers of every position by an angle that grows with the position, so that attention can tell how far apart two tokens are.",
+      "advanced": "The rotary position embedding (RoPE). The features are split into heads of d = width/heads numbers; in each head the numbers i and i + d/2 form a pair (the order of published Llama-style models, not neighbouring numbers). At position p, pair i is turned by the angle p·theta^(−2i/d). The product of a turned query and a turned key then depends only on how far apart their positions are, not on where they stand. The angles are fixed, nothing is learned; they are computed in main memory, so that every device gets the same ones. std.grouped_attention applies the same rotation to its queries and keys itself; this block shows it on its own.",
+      "formula": "(a, b) → (a·cos φ − b·sin φ, a·sin φ + b·cos φ),  φ = p·theta^(−2i/d)   (pair (i, i + d/2) of a head of d = width/heads features, p = position)",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[batch, seq, width]", "text": "Features, one row per position. The width has to be divisible by heads, and the head width has to be even." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[batch, seq, width]", "text": "The features turned by an angle that grows with the position." }
+      ],
+      "params": [
+        { "name": "heads", "text": "Into how many parts the features are split; each part is turned on its own.", "typical": "As many as the attention that reads the result has heads.", "typical_values": [1, 2, 4] },
+        { "name": "theta", "text": "The base of the angles: the larger it is, the slower the slow pairs turn.", "typical": "10000, the default and the value of the paper that introduced the rotation. Published models state it as rope_theta: 100000 in SmolLM2-135M.", "typical_values": [10000.0, 100000.0] }
+      ],
+      "mistakes": [
+        "An odd head width width/heads: the numbers are turned in pairs, so the graph check refuses it at this block.",
+        "Putting it in front of std.grouped_attention, which turns queries and keys itself: the positions would count twice.",
+        "A heads that differs from the heads of the attention behind it: the pairs then lie across the heads of that attention."
+      ]
+    },
+    {
+      "id": "std.sgd",
+      "kind": "optimizer",
+      "title": "SGD",
+      "beginner": "The plainest rule: move every trainable number a small step in the direction that lowers the loss.",
+      "advanced": "Stochastic gradient descent: subtracts the gradient times the learning rate of the schedule. With momentum it keeps a velocity per trainable tensor that carries part of the earlier steps into the next one, which smooths noisy gradients; the velocity is part of every checkpoint. Weight decay adds weight_decay times the value to the gradient, for weight matrices and embedding tables only.",
+      "formula": "d = g + λ·w;  with momentum: v ← μ·v + d, d = v;  w ← w − lr·d   (μ = momentum, λ = weight_decay)",
+      "inputs": [
+        { "name": "parameter", "dtype": "f32", "shape": "[*]", "text": "A trainable tensor of the model, of any shape, together with its gradient, which the engine hands over at every step." }
+      ],
+      "outputs": [
+        { "name": "parameter", "dtype": "f32", "shape": "[*]", "text": "The changed tensor, in the same shape. A step that leaves a value that is not finite is refused and not applied." }
+      ],
+      "params": [
+        { "name": "momentum", "text": "How much of the previous step is carried into the next one. 0 switches it off.", "typical": "0, the default, for the first runs; 0.9 is the usual value with momentum. It must be below 1.", "typical_values": [0.0, 0.9] },
+        { "name": "weight_decay", "text": "How strongly every step pulls weight matrices and embedding tables towards zero.", "typical": "0, the default; small values such as 0.0001 against overfitting. It must be below 1.", "typical_values": [0.0, 0.0001] }
+      ],
+      "mistakes": [
+        "Taking over a learning rate that worked for std.adamw: SGD usually needs a much larger one, 0.1 to 1 for the small templates.",
+        "Raising momentum and learning rate together: momentum already makes the steps larger, and the loss may start to jump."
+      ]
+    },
+    {
+      "id": "std.swiglu",
+      "kind": "layer",
+      "title": "Gated feed-forward",
+      "beginner": "Lets every position work on its own features, as in Llama-style models: widens them twice, lets one widening open or close the other, and narrows the result again.",
+      "advanced": "The SwiGLU feed-forward part of Llama-style models, applied to every position separately. Two learned matrices [width, hidden] widen the features into gate and up; the gate passes through SiLU (z·sigmoid(z)) and multiplies up number by number, so it decides how much of each feature passes; a third matrix [hidden, width] narrows the result back to the width of the input. There is no bias. hidden can be any number, as in published models; it is not a multiple of the width. Compared to std.ffn it has a third matrix and a gate. Because the output has the shape of the input, it can be added back with std.add.",
+      "formula": "out = (silu(x·W_gate) ⊙ (x·W_up))·W_down,  silu(z) = z·sigmoid(z)   (W_gate, W_up: [width, hidden], W_down: [hidden, width])",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., width]", "text": "Features, one row per position, usually after a normalization." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., width]", "text": "Features of the same width." }
+      ],
+      "params": [
+        { "name": "hidden", "text": "How many features the layer has inside. Published models state it as intermediate_size.", "typical": "About 2.7 times the width: 1536 for the width 576 of SmolLM2-135M; 16 to 64 in small experiments.", "typical_values": [16, 64, 1536] }
+      ],
+      "mistakes": [
+        "Forgetting the residual std.add after it, so that the block replaces the features instead of adding to them.",
+        "Loading published weights with gate and up swapped: both have the same shape, so nothing refuses it, but the model computes something else."
+      ]
+    },
+    {
+      "id": "std.tied_embedding",
+      "kind": "layer",
+      "title": "Shared embedding",
+      "beginner": "Turns every token into a list of numbers, like the embedding, and hands its table on to an output head that uses the same numbers to score the next token.",
+      "advanced": "A trainable table with one row of width numbers per token of the vocabulary, as in std.embedding; every id is replaced by its row. The rows start as small random numbers (normal, deviation 1/√width). The second output, table, hands on the whole table [vocab, width] through a wire to std.tied_head. The model holds the table once, and the gradients of both uses add up in it. Most small published language models share their table this way, which saves vocab·width parameters.",
+      "formula": "out[..., :] = weight[id, :],  table = weight   (weight: [vocab, width])",
+      "inputs": [
+        { "name": "x", "dtype": "i64", "shape": "[batch, seq]", "text": "Token ids, usually from std.input_ids." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[batch, seq, width]", "text": "One row of width numbers per token." },
+        { "name": "table", "dtype": "f32", "shape": "[vocab, width]", "text": "The whole table, for an output head that shares it." }
+      ],
+      "params": [
+        { "name": "vocab", "text": "The number of rows of the table: how many different tokens there are.", "typical": "The vocabulary of the data, the same number as in std.input_ids: 29 for the letter templates, 256 for bytes, 49152 in SmolLM2-135M.", "typical_values": [29, 256] },
+        { "name": "width", "text": "How many numbers describe one token. Every following layer works with this width, and the shared head reads rows of it.", "typical": "16 to 64 for small models, 576 in SmolLM2-135M.", "typical_values": [16, 32, 64] }
+      ],
+      "mistakes": [
+        "Wiring the output table nowhere: the embedding then works as std.embedding, and the head of the model needs a table of its own.",
+        "A vocab smaller than the data need: an id without a row stops the step."
+      ]
+    },
+    {
+      "id": "std.tied_head",
+      "kind": "layer",
+      "title": "Shared output head",
+      "beginner": "Scores every token that could come next with the table of a shared embedding, without numbers of its own.",
+      "advanced": "Multiplies the features of every position by the transposed table of std.tied_embedding: the score of a token is the product of the features with the row of that token. The head has no parameters and no bias; it learns through the table, in which the gradients of the embedding and of the head add up. The scores are raw: std.cross_entropy makes shares of them itself.",
+      "formula": "out = x·tableᵀ   (table: [vocab, width] from std.tied_embedding)",
+      "inputs": [
+        { "name": "x", "dtype": "f32", "shape": "[..., width]", "text": "Features, usually after a last normalization." },
+        { "name": "table", "dtype": "f32", "shape": "[vocab, width]", "text": "The table of a shared embedding: one row per token." }
+      ],
+      "outputs": [
+        { "name": "out", "dtype": "f32", "shape": "[..., vocab]", "text": "One raw score per token of the vocabulary, for every position." }
+      ],
+      "params": [],
+      "mistakes": [
+        "A table whose rows have another width than the features: the graph check refuses it at this block.",
+        "Adding a softmax after it. The cross entropy expects raw scores.",
+        "Using it for a classifier: it can only score the tokens of the shared table; a classifier needs std.head."
+      ]
+    }
+  ]
+}

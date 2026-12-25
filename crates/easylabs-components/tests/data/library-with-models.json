@@ -1,0 +1,216 @@
+{
+  "schema_version": 1,
+  "revision": 1,
+  "entries": [
+    {
+      "id": "models.smollm2-135m",
+      "name": "SmolLM2-135M",
+      "kind": "model",
+      "publisher": "Hugging Face (HuggingFaceTB)",
+      "source": {
+        "kind": "hugging_face_model",
+        "repository": "HuggingFaceTB/SmolLM2-135M",
+        "revision": "93efa2f097d58c2a74874c7e644dbc9b0cee75a2",
+        "allowed_hosts": ["huggingface.co", "*.huggingface.co", "*.hf.co"]
+      },
+      "files": [
+        { "path": "model.safetensors", "bytes": 269060552, "sha256": "80521b40281d6ce74e35c9282c22539e75aa0ac8578892b2a59955ef78d55da1" },
+        { "path": "config.json", "bytes": 704, "sha256": "unverified" },
+        { "path": "generation_config.json", "bytes": 111, "sha256": "unverified" },
+        { "path": "tokenizer.json", "bytes": 2104556, "sha256": "unverified" },
+        { "path": "tokenizer_config.json", "bytes": 3658, "sha256": "unverified" },
+        { "path": "special_tokens_map.json", "bytes": 831, "sha256": "unverified" },
+        { "path": "vocab.json", "bytes": 800662, "sha256": "unverified" },
+        { "path": "merges.txt", "bytes": 466391, "sha256": "unverified" }
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "obligations": ["attribution", "include_license", "state_changes"]
+      },
+      "total_bytes": 272437465,
+      "summary": {
+        "en": "The base SmolLM2 model with 135 million parameters (Llama architecture), not tuned for chat: for learning how fine-tuning changes a model.",
+        "de": "Das Grundmodell SmolLM2 mit 135 Millionen Parametern (Llama-Bauart), nicht auf Chat abgestimmt: zum Lernen, wie Nachtraining ein Modell verändert."
+      },
+      "notes": []
+    },
+    {
+      "id": "models.smollm2-135m-instruct",
+      "name": "SmolLM2-135M-Instruct",
+      "kind": "model",
+      "publisher": "Hugging Face (HuggingFaceTB)",
+      "source": {
+        "kind": "hugging_face_model",
+        "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+        "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+        "allowed_hosts": ["huggingface.co", "*.huggingface.co", "*.hf.co"]
+      },
+      "files": [
+        { "path": "model.safetensors", "bytes": 269060552, "sha256": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c" },
+        { "path": "config.json", "bytes": 861, "sha256": "unverified" },
+        { "path": "generation_config.json", "bytes": 132, "sha256": "unverified" },
+        { "path": "tokenizer.json", "bytes": 2104556, "sha256": "unverified" },
+        { "path": "tokenizer_config.json", "bytes": 3764, "sha256": "unverified" },
+        { "path": "special_tokens_map.json", "bytes": 655, "sha256": "unverified" },
+        { "path": "vocab.json", "bytes": 800662, "sha256": "unverified" },
+        { "path": "merges.txt", "bytes": 466391, "sha256": "unverified" }
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "obligations": ["attribution", "include_license", "state_changes"]
+      },
+      "total_bytes": 272437573,
+      "summary": {
+        "en": "A very small open English language model (Llama architecture) tuned to follow instructions, for trying out and fine-tuning on modest computers.",
+        "de": "Ein sehr kleines offenes englisches Sprachmodell (Llama-Bauart), auf Anweisungen abgestimmt, zum Ausprobieren und Nachtrainieren auf einfachen Rechnern."
+      },
+      "notes": []
+    },
+    {
+      "id": "models.smollm2-360m-instruct",
+      "name": "SmolLM2-360M-Instruct",
+      "kind": "model",
+      "publisher": "Hugging Face (HuggingFaceTB)",
+      "source": {
+        "kind": "hugging_face_model",
+        "repository": "HuggingFaceTB/SmolLM2-360M-Instruct",
+        "revision": "a10cc1512eabd3dde888204e902eca88bddb4951",
+        "allowed_hosts": ["huggingface.co", "*.huggingface.co", "*.hf.co"]
+      },
+      "files": [
+        { "path": "model.safetensors", "bytes": 723674912, "sha256": "e6bffe7435d7ddc10fd3b9a9efd429dafbacb1cb17015fb5562664e7532bf86e" },
+        { "path": "config.json", "bytes": 846, "sha256": "unverified" },
+        { "path": "generation_config.json", "bytes": 132, "sha256": "unverified" },
+        { "path": "tokenizer.json", "bytes": 2104556, "sha256": "unverified" },
+        { "path": "tokenizer_config.json", "bytes": 3764, "sha256": "unverified" },
+        { "path": "special_tokens_map.json", "bytes": 655, "sha256": "unverified" },
+        { "path": "vocab.json", "bytes": 800662, "sha256": "unverified" },
+        { "path": "merges.txt", "bytes": 466391, "sha256": "unverified" }
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "obligations": ["attribution", "include_license", "state_changes"]
+      },
+      "total_bytes": 727051918,
+      "summary": {
+        "en": "A compact open English language model (Llama architecture) that follows instructions better than the 135M models and still runs on ordinary laptops.",
+        "de": "Ein kompaktes offenes englisches Sprachmodell (Llama-Bauart), das Anweisungen besser folgt als die 135M-Modelle und trotzdem auf gewöhnlichen Laptops läuft."
+      },
+      "notes": []
+    },
+    {
+      "id": "models.qwen2.5-0.5b-instruct",
+      "name": "Qwen2.5-0.5B-Instruct",
+      "kind": "model",
+      "publisher": "Qwen (Alibaba Cloud)",
+      "source": {
+        "kind": "hugging_face_model",
+        "repository": "Qwen/Qwen2.5-0.5B-Instruct",
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+        "allowed_hosts": ["huggingface.co", "*.huggingface.co", "*.hf.co"]
+      },
+      "files": [
+        { "path": "model.safetensors", "bytes": 988097824, "sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe" },
+        { "path": "config.json", "bytes": 659, "sha256": "unverified" },
+        { "path": "generation_config.json", "bytes": 242, "sha256": "unverified" },
+        { "path": "tokenizer.json", "bytes": 7031645, "sha256": "unverified" },
+        { "path": "tokenizer_config.json", "bytes": 7305, "sha256": "unverified" },
+        { "path": "vocab.json", "bytes": 2776833, "sha256": "unverified" },
+        { "path": "merges.txt", "bytes": 1671839, "sha256": "unverified" },
+        { "path": "LICENSE", "bytes": 11343, "sha256": "unverified" }
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct/raw/7ae557604adf67be50417f59c2c2f167def9a775/LICENSE",
+        "obligations": ["attribution", "include_license", "state_changes"]
+      },
+      "total_bytes": 999597690,
+      "summary": {
+        "en": "A small multilingual open language model that also writes German, tuned to follow instructions.",
+        "de": "Ein kleines mehrsprachiges offenes Sprachmodell, das auch Deutsch schreibt, auf Anweisungen abgestimmt."
+      },
+      "notes": ["needs_loader_support"]
+    },
+    {
+      "id": "data.tinystories-valid",
+      "name": "TinyStories (small)",
+      "kind": "dataset",
+      "publisher": "Ronen Eldan (Microsoft Research)",
+      "source": {
+        "kind": "hugging_face_dataset",
+        "repository": "roneneldan/TinyStories",
+        "revision": "f54c09fd23315a6f9c86f9dc80f725de7d8f9c64",
+        "allowed_hosts": ["huggingface.co", "*.huggingface.co", "*.hf.co"]
+      },
+      "files": [
+        { "path": "TinyStories-valid.txt", "bytes": 19447282, "sha256": "94e431816c4cce81ff71e4408ff8d3bda9a42e8d2663986697c3954288cb38b4" }
+      ],
+      "license": {
+        "spdx": "CDLA-Sharing-1.0",
+        "url": "https://cdla.dev/sharing-1-0/",
+        "obligations": ["attribution", "share_alike"]
+      },
+      "total_bytes": 19447282,
+      "summary": {
+        "en": "Short, simple English stories as plain text, for first experiments in training a small language model.",
+        "de": "Kurze, einfache englische Geschichten als reiner Text, für erste Versuche, ein kleines Sprachmodell zu trainieren."
+      },
+      "notes": ["synthetic_content", "validation_part"]
+    },
+    {
+      "id": "data.dolly-15k",
+      "name": "databricks-dolly-15k",
+      "kind": "dataset",
+      "publisher": "Databricks, Inc.",
+      "source": {
+        "kind": "hugging_face_dataset",
+        "repository": "databricks/databricks-dolly-15k",
+        "revision": "bdd27f4d94b9c1f951818a7da7fd7aeea5dbff1a",
+        "allowed_hosts": ["huggingface.co", "*.huggingface.co", "*.hf.co"]
+      },
+      "files": [
+        { "path": "databricks-dolly-15k.jsonl", "bytes": 13085339, "sha256": "2df9083338b4abd6bceb5635764dab5d833b393b55759dffb0959b6fcbf794ec" }
+      ],
+      "license": {
+        "spdx": "CC-BY-SA-3.0",
+        "url": "https://creativecommons.org/licenses/by-sa/3.0/legalcode",
+        "obligations": ["attribution", "share_alike"]
+      },
+      "total_bytes": 13085339,
+      "summary": {
+        "en": "About 15,000 instruction and answer pairs written by people, in English, as JSON lines: for learning instruction tuning.",
+        "de": "Rund 15 000 von Menschen geschriebene Paare aus Anweisung und Antwort, auf Englisch, als JSON-Zeilen: zum Lernen von Instruction-Tuning."
+      },
+      "notes": []
+    },
+    {
+      "id": "data.oasst1-ready",
+      "name": "OpenAssistant Conversations (oasst1, ready messages)",
+      "kind": "dataset",
+      "publisher": "OpenAssistant (LAION)",
+      "source": {
+        "kind": "hugging_face_dataset",
+        "repository": "OpenAssistant/oasst1",
+        "revision": "fdf72ae0827c1cda404aff25b6603abec9e3399b",
+        "allowed_hosts": ["huggingface.co", "*.huggingface.co", "*.hf.co"]
+      },
+      "files": [
+        { "path": "2023-04-12_oasst_ready.messages.jsonl.gz", "bytes": 34196309, "sha256": "286a6e9a5a413b3272ae9c0b5a20d327983dea1c24342ae28cb244a6da65185c" }
+      ],
+      "license": {
+        "spdx": "Apache-2.0",
+        "url": "https://www.apache.org/licenses/LICENSE-2.0",
+        "obligations": ["attribution", "include_license", "state_changes"]
+      },
+      "total_bytes": 34196309,
+      "summary": {
+        "en": "Chat conversations written and rated by volunteers in 35 languages, German among them, as gzip-packed JSON lines.",
+        "de": "Chat-Gespräche, von Freiwilligen in 35 Sprachen geschrieben und bewertet, darunter Deutsch, als mit gzip gepackte JSON-Zeilen."
+      },
+      "notes": ["user_generated_content", "gzip_compressed"]
+    }
+  ]
+}

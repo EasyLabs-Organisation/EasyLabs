@@ -1,0 +1,3 @@
+# Git never changes the line endings of a file here: sample files are checked byte for byte
+# against their checksums, and a checkout has to be the same on every system.
+* -text

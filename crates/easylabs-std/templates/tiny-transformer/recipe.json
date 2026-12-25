@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "graph": "graphs/main.json",
+  "data": "data/patterns.json",
+  "loss": { "id": "std.cross_entropy" },
+  "optimizer": { "id": "std.adamw" },
+  "schedule": { "id": "std.cosine", "params": { "lr": 0.01, "warmup": 10 } },
+  "steps": 400,
+  "batch": 16,
+  "seed": 17,
+  "device": "cpu",
+  "checkpoint_every": 100
+}

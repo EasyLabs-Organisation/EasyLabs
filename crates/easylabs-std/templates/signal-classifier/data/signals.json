@@ -1,0 +1,39 @@
+{
+  "classes": [
+    {
+      "de": "nein",
+      "en": "no"
+    },
+    {
+      "de": "ja",
+      "en": "yes"
+    }
+  ],
+  "format": "json_lines",
+  "name": "signals",
+  "schema_version": 1,
+  "splits": [
+    {
+      "bytes": 21760,
+      "file": "data/train.jsonl",
+      "name": "train",
+      "sha256": "978ae0fdedb7835817f7c051d8d4ac888914e9256da6340ae1c4db94edc9fbc6"
+    },
+    {
+      "bytes": 5440,
+      "file": "data/validation.jsonl",
+      "name": "validation",
+      "sha256": "18071c15464a0d4b484c3c4fe1e39b94f40ef069ee974975e728031272eb8749"
+    }
+  ],
+  "vocabulary": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "!"
+  ]
+}

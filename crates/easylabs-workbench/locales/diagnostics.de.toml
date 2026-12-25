@@ -1,0 +1,301 @@
+# German texts of the diagnosis and of the presentation of errors (workbench).
+#
+# The sections follow the layout of the files of easylabs-i18n; `diagnostic_texts()` reads
+# both.
+# Explanations of errors from `easylabs-ir`, `easylabs-api` and `easylabs-caps` live in
+# easylabs-i18n; the codes of this crate (EL-WB), of the graph editor (EL-GRAPH) and of the
+# components (EL-COMP) are explained here.
+
+# What an error without its own explanation, or without the values its explanation needs,
+# says.
+[diag.general]
+what = "Etwas ist schiefgegangen (Code {code})."
+why = "EasyLabs hat einen Fehler gemeldet bekommen und kann ihn hier nicht genauer erklären. Die technischen Einzelheiten sagen, was das Programm gemeldet hat."
+fix = "Versuche die Aktion noch einmal. Wenn sie wieder scheitert, kopiere die technischen Einzelheiten und melde sie zusammen mit dem, was du gerade getan hast."
+
+# Labels of the actions an error offers.
+[diag.fix]
+focus_node = "Zum Baustein „{node}“ im Graphen springen"
+focus_port = "Zu „{port}“ am Baustein „{node}“ springen"
+use_cpu = "Auf den Prozessor (CPU) umstellen und neu starten"
+lower_learning_rate = "Lernrate auf {percent} % senken und neu starten"
+resume_run = "Lauf „{run}“ ab dem letzten Checkpoint fortsetzen"
+show_block = "Baustein „{block}“ in der Bibliothek zeigen"
+create_variant = "Eine Variante des Bausteins „{block}“ anlegen, um ihn zu ändern"
+open_file = "Datei „{file}“ öffnen"
+
+[diag.fix.open_settings]
+language = "Einstellungen öffnen: Sprache"
+appearance = "Einstellungen öffnen: Darstellung"
+arrangement = "Einstellungen öffnen: Anordnung"
+components = "Bibliothek öffnen"
+about = "Einstellungen öffnen: Über"
+
+# Where an error sits.
+[diag.place]
+node = "Baustein „{node}“"
+param = "Parameter „{param}“ des Bausteins „{node}“"
+input = "Eingang „{port}“ des Bausteins „{node}“"
+output = "Ausgang „{port}“ des Bausteins „{node}“"
+graph_output = "Modellausgabe {position}"
+graph = "Der Graph als Ganzes"
+recipe = "Rezept, Feld „{field}“"
+recipe_whole = "Das Rezept"
+file = "Eine Datei des Projekts"
+dataset = "Die Daten"
+job = "Der Lauf"
+general = "EasyLabs selbst, kein Teil des Projekts"
+settings = "Die Einstellungen"
+components = "Die Komponenten"
+
+# The summary line above a list of problems.
+[diag.summary]
+clean = "Keine Probleme gefunden."
+blocked = "Das Training ist gesperrt, bis die Probleme behoben sind."
+
+[plural.diag_problems]
+one = "{count} Problem"
+other = "{count} Probleme"
+
+# ----- Errors of the graph editor ------------------------------------------------------
+
+[error.EL-GRAPH-001]
+what = "Im Graphen gibt es keinen Baustein „{node}“."
+why = "Der Baustein wurde entfernt oder umbenannt, nachdem die Aktion vorbereitet war."
+fix = "Sieh dir den Graphen noch einmal an und wiederhole die Aktion mit einem Baustein, der darin steht."
+
+[error.EL-GRAPH-002]
+what = "Einen Baustein namens „{node}“ gibt es im Graphen schon."
+why = "Jeder Baustein im Graphen braucht einen eigenen Namen, weil Verbindungen ihn über seinen Namen finden."
+fix = "Wähle einen anderen Namen für den Baustein."
+
+[error.EL-GRAPH-003]
+what = "„{name}“ lässt sich nicht als Name für einen Baustein verwenden."
+why = "Namen beginnen mit einem Buchstaben von A bis Z oder mit „_“ und enthalten danach nur Buchstaben von A bis Z, Ziffern, „_“, „-“ und „.“. Umlaute, Leerzeichen und andere Zeichen sind nicht erlaubt, und der Name darf weder leer noch zu lang sein."
+fix = "Wähle einen anderen Namen, zum Beispiel „hidden_1“."
+
+[error.EL-GRAPH-004]
+what = "Der Graph hat schon die größte erlaubte Zahl von Bausteinen: {maximum}."
+why = "Das Sicherheitsprofil des Projekts begrenzt, wie groß ein Graph werden darf, damit ein Versehen nicht den ganzen Speicher des Rechners belegt."
+fix = "Entferne im Graphen einen Baustein, den du nicht mehr brauchst, oder schreibe den Teil, den du hinzufügen willst, als einen einzigen eigenen Baustein."
+
+[error.EL-GRAPH-005]
+what = "Die Änderung passt nicht mehr zum Graphen."
+why = "Der Graph hat sich zwischen dem Vorbereiten der Aktion und ihrem Anwenden geändert."
+fix = "Sieh dir den Graphen noch einmal an und wiederhole die Aktion."
+
+[error.EL-GRAPH-006]
+what = "Eine Position oder ein Wert ist keine gewöhnliche Zahl."
+why = "Unendliche Werte und „keine Zahl“ lassen sich weder speichern noch zeichnen."
+fix = "Gib eine endliche Zahl ein."
+
+[error.EL-GRAPH-007]
+what = "Der Graph hat schon die größte erlaubte Zahl von Ausgängen: {maximum}."
+why = "Das Sicherheitsprofil des Projekts begrenzt, wie viele Ausgänge ein Graph haben darf."
+fix = "Entferne einen Ausgang, den du nicht mehr brauchst, und füge dann den neuen hinzu."
+
+# ----- Answers of the workbench ----------------------------------------------------------
+
+[error.EL-WB-001]
+what = "Eine Hintergrundaufgabe wurde unerwartet beendet."
+why = "Das Programm ist bei der Arbeit auf einen eigenen Fehler gestoßen. Hat die Aufgabe gerade eine Datei geschrieben, kann diese unvollständig sein."
+fix = "Sieh dir die Datei an, an der die Aufgabe gearbeitet hat, und versuche die Aktion dann noch einmal. Wenn sie wieder stoppt, kopiere die technischen Einzelheiten und melde sie."
+
+[error.EL-WB-004]
+what = "Die Einstellungsdatei lässt sich nicht lesen."
+why = "Die Datei ist da, aber das System hat EasyLabs nicht lesen lassen, oder ein anderes Programm hat sie gerade in Benutzung."
+fix = "Schließe andere Programme, die die Datei benutzen könnten, und starte EasyLabs neu. Bis dahin gelten die Standardeinstellungen, und die Datei bleibt, wie sie ist."
+
+[error.EL-WB-005]
+what = "Die Einstellungsdatei ist beschädigt."
+why = "Sie ist keine vollständige Einstellungsdatei. Das kann passieren, wenn der Rechner beim Schreiben der Datei ausgeht oder jemand sie von Hand bearbeitet hat."
+fix = "Du kannst mit den Standardeinstellungen weiterarbeiten. Die beschädigte Datei bleibt liegen, bis du eine Einstellung änderst; dann wird sie unter einem neuen Namen beiseitegelegt, und nichts geht verloren."
+
+[error.EL-WB-006]
+what = "Die Einstellungsdatei hat eine unerwartete Form."
+why = "Sie enthält eine Einstellung, die diese Version nicht kennt, oder einen Wert der falschen Art. Vielleicht wurde sie von Hand bearbeitet oder von einem anderen Programm geschrieben."
+fix = "Du kannst mit den Standardeinstellungen weiterarbeiten. Die Datei bleibt liegen, bis du eine Einstellung änderst; dann wird sie unter einem neuen Namen beiseitegelegt."
+
+[error.EL-WB-007]
+what = "Eine Einstellung hat einen Wert, der nicht erlaubt ist."
+why = "Der Wert liegt außerhalb dessen, was die Einstellung annimmt, zum Beispiel eine Größe, die zu klein oder zu groß ist."
+fix = "Ändere die Einstellung auf einen Wert im erlaubten Bereich oder setze den Abschnitt auf seine Standardwerte zurück."
+
+[error.EL-WB-008]
+what = "Die Einstellungsdatei wurde von einer neueren Version von EasyLabs geschrieben."
+why = "Diese Version kann nicht wissen, was die neuere gespeichert hat. Sie rät nicht und benutzt die Datei deshalb nicht."
+fix = "Aktualisiere EasyLabs oder arbeite mit den Standardeinstellungen weiter. Die Datei bleibt liegen. Änderst du eine Einstellung, wird sie dabei unter einem neuen Namen beiseitegelegt."
+
+[error.EL-WB-009]
+what = "In der Einstellungsdatei steht nicht, von welcher Version sie stammt."
+why = "Ohne diese Angabe kann EasyLabs nicht wissen, wie die Datei richtig zu lesen ist."
+fix = "Du kannst mit den Standardeinstellungen weiterarbeiten. Änderst du eine Einstellung, wird die Datei unter einem neuen Namen beiseitegelegt."
+
+[error.EL-WB-010]
+what = "Die Einstellungen konnten nicht gespeichert werden."
+why = "Das System hat EasyLabs die Datei nicht schreiben lassen, zum Beispiel weil der Datenträger voll oder der Ordner geschützt ist. Die alte Datei wurde nicht verändert."
+fix = "Schaffe Platz oder prüfe den Ordner. EasyLabs versucht es wieder, sobald du eine Einstellung änderst."
+
+[error.EL-WB-011]
+what = "Die Einstellungen lassen sich nicht speichern, weil an der Stelle der Datei ein Ordner steht."
+why = "EasyLabs ersetzt nie einen Ordner, damit nichts aus Versehen verloren geht."
+fix = "Benenne den Ordner um oder verschiebe ihn. EasyLabs versucht es wieder, sobald du eine Einstellung änderst."
+
+[error.EL-WB-012]
+what = "Die alte Einstellungsdatei konnte nicht beiseitegelegt werden."
+why = "EasyLabs hebt eine beschädigte Einstellungsdatei unter neuem Namen auf, bevor es speichert, aber das System hat es nicht erlaubt. Deshalb wurde nichts gespeichert."
+fix = "Verschiebe die alte Datei oder benenne sie selbst um. EasyLabs versucht es wieder, sobald du eine Einstellung änderst."
+
+[error.EL-WB-013]
+what = "Die Einstellungen einer älteren Version ließen sich nicht auf den neuesten Stand bringen."
+why = "Der Schritt, der alte Einstellungen umwandelt, hat etwas gefunden, das er nicht erwartet."
+fix = "Du kannst mit den Standardeinstellungen weiterarbeiten. Die alte Datei bleibt liegen."
+
+# ----- Answers the gateway gives itself ----------------------------------------------------
+
+[error.EL-WB-101]
+what = "EasyLabs hat nicht gefunden, was du verlangt hast."
+why = "Das Projekt, der Graph, der Lauf oder der Baustein wurde vielleicht verschoben, umbenannt oder gelöscht, seit die Liste angezeigt wurde."
+fix = "Lade die Liste neu und wähle noch einmal. Die technischen Einzelheiten nennen, was gefehlt hat."
+
+[error.EL-WB-102]
+what = "Etwas mit diesem Namen gibt es schon."
+why = "EasyLabs ersetzt nie stillschweigend etwas, damit nichts aus Versehen verloren geht."
+fix = "Wähle einen anderen Namen oder einen anderen Ordner."
+
+[error.EL-WB-103]
+what = "Dieser Lauf braucht deine Bestätigung."
+why = "Das Projekt benutzt das freie Sicherheitsprofil. Darin hält nichts einen Lauf davon ab, viel Speicher oder Zeit zu brauchen, deshalb bestätigst du jeden Lauf."
+fix = "Bestätige den Lauf, wenn du gefragt wirst, oder stelle das Projekt auf ein sichereres Profil um."
+
+[error.EL-WB-104]
+what = "Nur eine Variante lässt sich verwerfen, und dieser Baustein ist keine."
+why = "Bausteine, die mit EasyLabs kommen, werden nie gelöscht. Eine Variante ist eine Kopie, die du selbst angelegt hast."
+fix = "Wähle eine deiner eigenen Varianten."
+
+[error.EL-WB-105]
+what = "Dieser Lauf lässt sich nicht fortsetzen."
+why = "Ein Lauf lässt sich nur fortsetzen, wenn er vor seinem letzten Schritt stehen geblieben ist und ein Checkpoint existiert. Dieser ist fertig, läuft noch oder hat keinen Checkpoint."
+fix = "Starte stattdessen einen neuen Lauf. Ist der Lauf fertig, kannst du das Modell ausprobieren."
+
+[error.EL-WB-106]
+what = "Die Arbeit wurde abgebrochen."
+why = "Du hast darum gebeten, sie zu stoppen."
+fix = "Es ist nichts falsch. Starte sie wieder, wann du willst."
+
+[error.EL-WB-107]
+what = "Das gibt es noch nicht."
+why = "Der Teil von EasyLabs, der das tut, ist in dieser Version noch nicht fertig."
+fix = "Du hast nichts falsch gemacht. In einer späteren Version funktioniert es."
+
+# ----- Components -----------------------------------------------------------------------
+
+[error.EL-COMP-101]
+what = "Die Quelle der Komponenten hat diese Datei nicht."
+why = "Die Liste nennt eine Datei, die die Quelle nicht hat, oder der Quellordner ist unvollständig."
+fix = "Suche nach Updates und versuche es noch einmal. Scheitert es weiter, melde die technischen Einzelheiten."
+
+[error.EL-COMP-102]
+what = "Das Lesen aus der Quelle der Komponenten ist gescheitert."
+why = "Die Quelle ließ sich nicht bis zum Ende lesen, zum Beispiel weil ein Laufwerk entfernt wurde oder die Verbindung abriss."
+fix = "Prüfe, ob die Quelle erreichbar ist, und versuche es noch einmal. Es wurde nichts installiert."
+
+[error.EL-COMP-103]
+what = "Die Quelle hat die Anfrage abgelehnt."
+why = "Ein Name in der Anfrage ist nicht sicher, deshalb folgt die Quelle ihr nicht."
+fix = "Suche nach Updates und versuche es noch einmal. Scheitert es weiter, melde die technischen Einzelheiten."
+
+[error.EL-COMP-201]
+what = "Die Quelle bietet eine ältere Liste der Komponenten an als die, die in Benutzung ist."
+why = "EasyLabs geht nie zu einer älteren Liste zurück, damit eine entfernte Komponente nicht unbemerkt wiederkommt."
+fix = "Du musst nichts tun. Suche später noch einmal."
+
+[error.EL-COMP-202]
+what = "Die Quelle bietet eine andere Liste mit derselben Nummer an."
+why = "Zwei Listen mit derselben Nummer müssten gleich sein. Eine von beiden ist falsch, deshalb traut EasyLabs keiner."
+fix = "Behalte die Liste, die in Benutzung ist, und melde die technischen Einzelheiten."
+
+[error.EL-COMP-203]
+what = "Die neue Liste der Komponenten konnte nicht gespeichert werden."
+why = "Das System hat EasyLabs die Datei nicht schreiben lassen, zum Beispiel weil der Datenträger voll ist. Die Liste in Benutzung bleibt, wie sie war."
+fix = "Schaffe Platz oder prüfe den Ordner und suche dann noch einmal nach Aktualisierungen."
+
+[error.EL-COMP-301]
+what = "Diese Komponente steht nicht in der Liste."
+why = "Die Liste in Benutzung nennt sie nicht. Sie gehört vielleicht zu einer neueren Liste."
+fix = "Suche nach Aktualisierungen und versuche es dann noch einmal."
+
+[error.EL-COMP-302]
+what = "Diese Komponente ist angekündigt, aber noch nicht veröffentlicht."
+why = "Die Liste zeigt, was geplant ist. Die Dateien gibt es noch nicht."
+fix = "Du musst nichts tun. Suche später nach Aktualisierungen."
+
+[error.EL-COMP-303]
+what = "Diese Komponente passt nicht zu diesem Rechner."
+why = "Sie braucht Hardware oder ein System, das dieser Rechner nicht hat. Die technischen Einzelheiten nennen, was nicht passt."
+fix = "Wähle eine Komponente, die als passend für diesen Rechner gekennzeichnet ist."
+
+[error.EL-COMP-304]
+what = "Zuerst müssen andere Komponenten installiert werden."
+why = "Diese Komponente baut auf anderen auf. Die technischen Einzelheiten nennen sie."
+fix = "Installiere die Komponenten, die sie braucht, und versuche es dann noch einmal."
+
+[error.EL-COMP-305]
+what = "Diese Komponente wird gerade installiert oder entfernt."
+why = "Zwei Aktionen gleichzeitig an derselben Komponente würden sie halb fertig zurücklassen."
+fix = "Warte, bis die laufende Aktion fertig ist, und versuche es dann noch einmal."
+
+[error.EL-COMP-306]
+what = "Die Größe einer Datei passt nicht zur Liste."
+why = "Die Quelle nennt eine andere Größe als die Liste, die Datei ist also vielleicht die falsche oder beschädigt. Es wurde nichts installiert."
+fix = "Suche nach Aktualisierungen und versuche es noch einmal. Scheitert es weiter, melde die technischen Einzelheiten."
+
+[error.EL-COMP-307]
+what = "Die Quelle hat mehr Daten geliefert als erwartet."
+why = "Eine Datei ist größer, als die Liste sagt, sie ist also vielleicht die falsche. Das Laden wurde sofort gestoppt, und es wurde nichts installiert."
+fix = "Suche nach Aktualisierungen und versuche es noch einmal. Scheitert es weiter, melde die technischen Einzelheiten."
+
+[error.EL-COMP-308]
+what = "Das Laden ist zu früh zu Ende gegangen."
+why = "Es kamen weniger Daten an, als die Liste nennt, zum Beispiel weil die Verbindung abriss. Es wurde nichts installiert."
+fix = "Prüfe deine Verbindung und versuche es noch einmal."
+
+[error.EL-COMP-309]
+what = "Eine Datei hat nicht die erwartete Prüfsumme."
+why = "Die Prüfsumme ist ein Fingerabdruck der Datei. Weicht sie ab, wurde die Datei unterwegs beschädigt oder ist nicht die, die die Liste nennt. EasyLabs installiert sie nicht."
+fix = "Versuche es noch einmal. Scheitert es weiter, melde die technischen Einzelheiten."
+
+[error.EL-COMP-310]
+what = "Die Installation wurde abgebrochen."
+why = "Du hast darum gebeten, sie zu stoppen. Nichts davon wurde behalten, und der vorherige Stand ist unverändert."
+fix = "Es ist nichts falsch. Installiere die Komponente wieder, wann du willst."
+
+[error.EL-COMP-311]
+what = "Bei der Installation ist ein Schritt auf dem Datenträger gescheitert."
+why = "Das System hat EasyLabs eine Datei nicht schreiben oder verschieben lassen, zum Beispiel weil der Datenträger voll oder der Ordner geschützt ist. Der vorherige Stand ist unverändert."
+fix = "Schaffe Platz oder prüfe den Ordner und versuche es dann noch einmal."
+
+[error.EL-COMP-401]
+what = "Der Name der Komponente ist nicht gültig."
+why = "Er wäre kein sicherer Ordnername, deshalb fasst EasyLabs dafür nichts an."
+fix = "Wähle die Komponente aus der Liste."
+
+[error.EL-COMP-402]
+what = "Diese Komponente ist nicht installiert."
+why = "Es gibt nichts zu entfernen."
+fix = "Du musst nichts tun."
+
+[error.EL-COMP-403]
+what = "Andere installierte Komponenten brauchen diese."
+why = "Würde sie entfernt, gingen jene kaputt. Die technischen Einzelheiten nennen sie."
+fix = "Entferne zuerst jene Komponenten und dann diese."
+
+[error.EL-COMP-404]
+what = "Diese Komponente wird gerade installiert oder entfernt."
+why = "Zwei Aktionen gleichzeitig an derselben Komponente würden sie halb fertig zurücklassen."
+fix = "Warte, bis die laufende Aktion fertig ist, und versuche es dann noch einmal."
+
+[error.EL-COMP-405]
+what = "Beim Entfernen der Komponente ist ein Schritt auf dem Datenträger gescheitert."
+why = "Das System hat EasyLabs eine Datei nicht löschen lassen, zum Beispiel weil ein anderes Programm sie benutzt."
+fix = "Schließe Programme, die die Komponente benutzen könnten, und versuche es dann noch einmal."

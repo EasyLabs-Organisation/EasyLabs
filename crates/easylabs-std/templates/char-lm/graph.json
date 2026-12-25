@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "name": "char-lm",
+  "nodes": [
+    { "id": "ids", "block": "std.input_ids", "params": { "vocab": 29, "context": 32 } },
+    {
+      "id": "emb",
+      "block": "std.embedding",
+      "inputs": { "x": { "node": "ids", "port": "out" } },
+      "params": { "vocab": 29, "width": 48 }
+    },
+    {
+      "id": "pos",
+      "block": "std.position",
+      "inputs": { "x": { "node": "emb", "port": "out" } },
+      "params": { "context": 32 }
+    },
+    { "id": "b1_norm1", "block": "std.rmsnorm", "inputs": { "x": { "node": "pos", "port": "out" } } },
+    {
+      "id": "b1_attn",
+      "block": "std.attention",
+      "inputs": { "x": { "node": "b1_norm1", "port": "out" } },
+      "params": { "heads": 4 }
+    },
+    {
+      "id": "b1_res1",
+      "block": "std.add",
+      "inputs": { "a": { "node": "pos", "port": "out" }, "b": { "node": "b1_attn", "port": "out" } }
+    },
+    { "id": "b1_norm2", "block": "std.rmsnorm", "inputs": { "x": { "node": "b1_res1", "port": "out" } } },
+    {
+      "id": "b1_ffn",
+      "block": "std.ffn",
+      "inputs": { "x": { "node": "b1_norm2", "port": "out" } },
+      "params": { "ratio": 4 }
+    },
+    {
+      "id": "b1_res2",
+      "block": "std.add",
+      "inputs": { "a": { "node": "b1_res1", "port": "out" }, "b": { "node": "b1_ffn", "port": "out" } }
+    },
+    { "id": "b2_norm1", "block": "std.rmsnorm", "inputs": { "x": { "node": "b1_res2", "port": "out" } } },
+    {
+      "id": "b2_attn",
+      "block": "std.attention",
+      "inputs": { "x": { "node": "b2_norm1", "port": "out" } },
+      "params": { "heads": 4 }
+    },
+    {
+      "id": "b2_res1",
+      "block": "std.add",
+      "inputs": { "a": { "node": "b1_res2", "port": "out" }, "b": { "node": "b2_attn", "port": "out" } }
+    },
+    { "id": "b2_norm2", "block": "std.rmsnorm", "inputs": { "x": { "node": "b2_res1", "port": "out" } } },
+    {
+      "id": "b2_ffn",
+      "block": "std.ffn",
+      "inputs": { "x": { "node": "b2_norm2", "port": "out" } },
+      "params": { "ratio": 4 }
+    },
+    {
+      "id": "b2_res2",
+      "block": "std.add",
+      "inputs": { "a": { "node": "b2_res1", "port": "out" }, "b": { "node": "b2_ffn", "port": "out" } }
+    },
+    { "id": "norm", "block": "std.rmsnorm", "inputs": { "x": { "node": "b2_res2", "port": "out" } } },
+    {
+      "id": "out",
+      "block": "std.head",
+      "inputs": { "x": { "node": "norm", "port": "out" } },
+      "params": { "vocab": 29 }
+    }
+  ],
+  "outputs": [ { "node": "out", "port": "out" } ]
+}

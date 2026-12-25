@@ -1,0 +1,1 @@
+{"compute":{"cpu_logical_budget":5,"gpu_percent_requested":0,"npu_percent_requested":0,"ram_mib_budget":768,"schema":"kb-compute-profile-v1","vram_mib_requested":0},"english":true,"expert":false,"scale_percent":90,"schema":"kb-native-preferences-v1","theme":"light"}

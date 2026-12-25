@@ -1,0 +1,83 @@
+# Takes the pictures of the window for the README and the pages in docs/. Somebody starts it by
+# hand: Actions > pictures > Run workflow, or
+#   gh workflow run pictures.yml
+#   gh workflow run pictures.yml -f names="train compare"
+# Nothing is written to the repository. The pictures are kept with the run for five days: look at
+# every one of them, then put them into docs/images. Which ones there are, and how they are made:
+# crates/easylabs-gui/examples/readme_pictures.rs.
+name: pictures
+run-name: pictures ${{ inputs.names }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      names:
+        description: Only these, for example "train compare"; empty for all
+        type: string
+        default: ""
+      quiet:
+        description: Leave the run green when something fails, so that GitHub sends no mail
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Started again, it ends the one before it.
+concurrency:
+  group: pictures-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: pwsh
+
+env:
+  # As in ci.yml, whose compiled dependencies are used here as well.
+  CARGO_TERM_COLOR: never
+  CARGO_PROFILE_DEV_DEBUG: "0"
+  CARGO_PROFILE_DEV_STRIP: symbols
+  CARGO_INCREMENTAL: "0"
+
+jobs:
+  pictures:
+    name: pictures of the window
+    continue-on-error: ${{ inputs.quiet }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare the computer
+        run: ./.github/scripts/prepare.ps1 -Drawing
+      - name: Look for the compiled dependencies
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            target/debug/deps
+            target/debug/build
+            target/debug/.fingerprint
+          key: linux-window-${{ env.DEPENDENCIES_KEY }}
+          restore-keys: linux-window-${{ env.DEPENDENCIES_KEY }}
+      # The window starts it as a process of its own.
+      - name: Build the worker
+        run: cargo build --locked --offline -p easylabs-worker
+      - name: Build the window
+        run: cargo build --locked --offline -p easylabs-gui --example readme_pictures
+      - name: Take the pictures
+        env:
+          NAMES: ${{ inputs.names }}
+        run: |
+          $names = @($env:NAMES -split '\s+' | Where-Object { $_ })
+          cargo run --locked --offline -p easylabs-gui --example readme_pictures -- @names
+      - name: Keep the pictures
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pictures
+          path: |
+            docs/images/*.png
+            !docs/images/social-preview.png
+          retention-days: 5
+          if-no-files-found: ignore

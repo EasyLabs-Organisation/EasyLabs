@@ -1,0 +1,301 @@
+# English texts of the diagnosis and of the presentation of errors (workbench).
+#
+# The sections follow the layout of the files of easylabs-i18n; `diagnostic_texts()` reads
+# both.
+# Explanations of errors from `easylabs-ir`, `easylabs-api` and `easylabs-caps` live in
+# easylabs-i18n; the codes of this crate (EL-WB), of the graph editor (EL-GRAPH) and of the
+# components (EL-COMP) are explained here.
+
+# What an error without its own explanation, or without the values its explanation needs,
+# says.
+[diag.general]
+what = "Something went wrong (code {code})."
+why = "EasyLabs received an error and cannot explain it in more detail here. The technical details tell what the program reported."
+fix = "Try the action again. If it fails again, copy the technical details and report them together with what you were doing."
+
+# Labels of the actions an error offers.
+[diag.fix]
+focus_node = "Go to the block “{node}” in the graph"
+focus_port = "Go to “{port}” of the block “{node}”"
+use_cpu = "Switch to the processor (CPU) and start again"
+lower_learning_rate = "Lower the learning rate to {percent} % and start again"
+resume_run = "Resume the run “{run}” from its last checkpoint"
+show_block = "Show the block “{block}” in the library"
+create_variant = "Create a variant of the block “{block}” to change it"
+open_file = "Open the file “{file}”"
+
+[diag.fix.open_settings]
+language = "Open the settings: Language"
+appearance = "Open the settings: Appearance"
+arrangement = "Open the settings: Arrangement"
+components = "Open the library"
+about = "Open the settings: About"
+
+# Where an error sits.
+[diag.place]
+node = "Block “{node}”"
+param = "Parameter “{param}” of the block “{node}”"
+input = "Input “{port}” of the block “{node}”"
+output = "Output “{port}” of the block “{node}”"
+graph_output = "Model output {position}"
+graph = "The graph as a whole"
+recipe = "Recipe, field “{field}”"
+recipe_whole = "The recipe"
+file = "A file of the project"
+dataset = "The data"
+job = "The run"
+general = "EasyLabs itself, not a part of the project"
+settings = "The settings"
+components = "The components"
+
+# The summary line above a list of problems.
+[diag.summary]
+clean = "No problems found."
+blocked = "Training is locked until the problems are solved."
+
+[plural.diag_problems]
+one = "{count} problem"
+other = "{count} problems"
+
+# ----- Errors of the graph editor ------------------------------------------------------
+
+[error.EL-GRAPH-001]
+what = "There is no block “{node}” in the graph."
+why = "The block was removed or renamed after the action was prepared."
+fix = "Look at the graph again and repeat the action with a block that is in it."
+
+[error.EL-GRAPH-002]
+what = "The graph already has a block called “{node}”."
+why = "Every block in the graph needs a name of its own, because connections refer to blocks by name."
+fix = "Choose another name for the block."
+
+[error.EL-GRAPH-003]
+what = "“{name}” cannot be used as the name of a block."
+why = "Names start with a letter from A to Z or with “_”, and then contain only letters from A to Z, digits, “_”, “-” and “.”. Umlauts, spaces and other characters are not allowed, and the name must be neither empty nor too long."
+fix = "Choose another name, for example “hidden_1”."
+
+[error.EL-GRAPH-004]
+what = "The graph already has the largest number of blocks allowed: {maximum}."
+why = "The safety profile of the project limits how big a graph can get, so that a mistake cannot use up all the memory of the computer."
+fix = "Remove a block you no longer need from the graph, or write the part you want to add as one block of your own."
+
+[error.EL-GRAPH-005]
+what = "The change no longer fits the graph."
+why = "The graph changed between the moment the action was prepared and the moment it was applied."
+fix = "Look at the graph again and repeat the action."
+
+[error.EL-GRAPH-006]
+what = "A position or a value is not an ordinary number."
+why = "Infinite values and “not a number” cannot be saved or drawn."
+fix = "Enter a finite number."
+
+[error.EL-GRAPH-007]
+what = "The graph already has the largest number of outputs allowed: {maximum}."
+why = "The safety profile of the project limits how many outputs a graph may have."
+fix = "Remove an output you no longer need, then add the new one."
+
+# ----- Answers of the workbench ----------------------------------------------------------
+
+[error.EL-WB-001]
+what = "A background task stopped unexpectedly."
+why = "The program ran into a mistake of its own while it worked. If the task was writing a file at that moment, the file may be incomplete."
+fix = "Check the file the task worked on, if any, then try the action again. If it stops again, copy the technical details and report them."
+
+[error.EL-WB-004]
+what = "The settings file cannot be read."
+why = "The file exists, but the system did not let EasyLabs read it, or it was in use by another program."
+fix = "Close other programs that may use the file and start EasyLabs again. Until then, EasyLabs uses the standard settings and keeps the file as it is."
+
+[error.EL-WB-005]
+what = "The settings file is damaged."
+why = "It is not a complete settings file. This can happen when a computer shuts down while the file is written, or when someone edits it by hand."
+fix = "You can keep working with the standard settings. The damaged file stays where it is until you change a setting; then it is set aside under a new name, and nothing is lost."
+
+[error.EL-WB-006]
+what = "The settings file has an unexpected form."
+why = "It holds a setting this version does not know, or a value of the wrong kind. It may have been edited by hand or written by another program."
+fix = "You can keep working with the standard settings. The file stays where it is until you change a setting; then it is set aside under a new name."
+
+[error.EL-WB-007]
+what = "A setting has a value that is not allowed."
+why = "The value lies outside the range the setting accepts, for example a size that is too small or too large."
+fix = "Change the setting to a value in the allowed range, or reset the section to its standard values."
+
+[error.EL-WB-008]
+what = "The settings file was written by a newer version of EasyLabs."
+why = "This version cannot know what the newer one saved, so it does not guess and does not use the file."
+fix = "Update EasyLabs, or keep working with the standard settings. The file stays where it is and is set aside under a new name when you change a setting."
+
+[error.EL-WB-009]
+what = "The settings file does not say which version wrote it."
+why = "Without that, EasyLabs cannot tell how to read it correctly."
+fix = "You can keep working with the standard settings. The file is set aside under a new name when you change a setting."
+
+[error.EL-WB-010]
+what = "The settings could not be saved."
+why = "The system did not let EasyLabs write the file, for example because the disk is full or the folder is protected. The old file was not changed."
+fix = "Free some space or check the folder. EasyLabs tries again as soon as you change a setting."
+
+[error.EL-WB-011]
+what = "The settings cannot be saved because a folder stands where the file belongs."
+why = "EasyLabs never replaces a folder, so that nothing is lost by accident."
+fix = "Rename or move that folder. EasyLabs tries again as soon as you change a setting."
+
+[error.EL-WB-012]
+what = "The old settings file could not be set aside."
+why = "EasyLabs keeps a damaged settings file under a new name before it saves, but the system did not allow that. So nothing was saved."
+fix = "Move or rename the old file yourself. EasyLabs tries again as soon as you change a setting."
+
+[error.EL-WB-013]
+what = "The settings of an older version could not be brought up to date."
+why = "The step that converts old settings found something it does not expect."
+fix = "You can keep working with the standard settings. The old file stays where it is."
+
+# ----- Answers the gateway gives itself ----------------------------------------------------
+
+[error.EL-WB-101]
+what = "EasyLabs could not find what you asked for."
+why = "The project, graph, run or block may have been moved, renamed or deleted since the list was shown."
+fix = "Reload the list and choose again. The technical details name what was missing."
+
+[error.EL-WB-102]
+what = "Something with this name already exists."
+why = "EasyLabs never replaces something silently, so that nothing is lost by accident."
+fix = "Choose another name or another folder."
+
+[error.EL-WB-103]
+what = "This run needs your confirmation."
+why = "The project uses the free safety profile. In it, nothing stops a run from using a lot of memory or time, so you confirm every run."
+fix = "Confirm the run when asked, or switch the project to a safer profile."
+
+[error.EL-WB-104]
+what = "Only a variant can be discarded, and this block is not one."
+why = "Blocks that come with EasyLabs are never deleted. A variant is a copy you made yourself."
+fix = "Choose one of your own variants."
+
+[error.EL-WB-105]
+what = "This run cannot be resumed."
+why = "A run can only be resumed if it stopped before its last step and a checkpoint exists. This one has finished, is still running, or has no checkpoint."
+fix = "Start a new run instead. If the run has finished, you can try the model out."
+
+[error.EL-WB-106]
+what = "The work was cancelled."
+why = "You asked to stop it."
+fix = "Nothing is wrong. Start it again whenever you like."
+
+[error.EL-WB-107]
+what = "This is not available yet."
+why = "The part of EasyLabs that does this is not finished in this version."
+fix = "Nothing you did caused this. It will work in a later version."
+
+# ----- Components -----------------------------------------------------------------------
+
+[error.EL-COMP-101]
+what = "The source of the components does not have this file."
+why = "The list names a file that the source does not hold, or the source folder is incomplete."
+fix = "Check for updates and try again. If it still fails, report the technical details."
+
+[error.EL-COMP-102]
+what = "Reading from the source of the components failed."
+why = "The source could not be read to the end, for example because a drive was removed or the connection broke."
+fix = "Check that the source is reachable and try again. Nothing was installed."
+
+[error.EL-COMP-103]
+what = "The source refused the request."
+why = "A name in the request is not safe, so the source does not follow it."
+fix = "Check for updates and try again. If it still fails, report the technical details."
+
+[error.EL-COMP-201]
+what = "The source offers an older list of components than the one in use."
+why = "EasyLabs never goes back to an older list, so that a removed component cannot return unnoticed."
+fix = "Nothing to do. Check again later."
+
+[error.EL-COMP-202]
+what = "The source offers a different list with the same revision number."
+why = "Two lists with the same number should be identical. One of them is wrong, so EasyLabs trusts neither."
+fix = "Keep the list in use and report the technical details."
+
+[error.EL-COMP-203]
+what = "The new list of components could not be stored."
+why = "The system did not let EasyLabs write the file, for example because the disk is full. The list in use stays as it was."
+fix = "Free some space or check the folder, then check for updates again."
+
+[error.EL-COMP-301]
+what = "This component is not in the list."
+why = "The list in use does not name it. It may belong to a newer list."
+fix = "Check for updates, then try again."
+
+[error.EL-COMP-302]
+what = "This component is announced, but not published yet."
+why = "The list shows what is planned. The files are not available yet."
+fix = "Nothing to do. Check for updates later."
+
+[error.EL-COMP-303]
+what = "This component does not fit this computer."
+why = "It needs hardware or a system that this computer does not have. The technical details name what does not fit."
+fix = "Choose a component marked as suitable for this computer."
+
+[error.EL-COMP-304]
+what = "Other components must be installed first."
+why = "This component builds on others. The technical details name them."
+fix = "Install the components it needs, then try again."
+
+[error.EL-COMP-305]
+what = "This component is being installed or removed right now."
+why = "Two actions on the same component at once would leave it half done."
+fix = "Wait until the running action has finished, then try again."
+
+[error.EL-COMP-306]
+what = "The size of a file does not match the list."
+why = "The source announces another size than the list names, so the file may be the wrong one or damaged. Nothing was installed."
+fix = "Check for updates and try again. If it still fails, report the technical details."
+
+[error.EL-COMP-307]
+what = "The source delivered more data than expected."
+why = "A file is larger than the list says, so it may be the wrong one. Loading was stopped at once and nothing was installed."
+fix = "Check for updates and try again. If it still fails, report the technical details."
+
+[error.EL-COMP-308]
+what = "The download ended too early."
+why = "Less data arrived than the list names, for example because the connection broke. Nothing was installed."
+fix = "Check your connection and try again."
+
+[error.EL-COMP-309]
+what = "A file does not have the expected checksum."
+why = "The checksum is a fingerprint of the file. If it differs, the file was damaged on the way or is not the one the list names. EasyLabs does not install it."
+fix = "Try again. If it still fails, report the technical details."
+
+[error.EL-COMP-310]
+what = "The installation was cancelled."
+why = "You asked to stop it. Nothing of it was kept, and the previous state is unchanged."
+fix = "Nothing is wrong. Install the component again whenever you like."
+
+[error.EL-COMP-311]
+what = "A step on the disk failed during the installation."
+why = "The system did not let EasyLabs write or move a file, for example because the disk is full or the folder is protected. The previous state is unchanged."
+fix = "Free some space or check the folder, then try again."
+
+[error.EL-COMP-401]
+what = "The name of the component is not valid."
+why = "It would not be a safe folder name, so EasyLabs does not touch anything for it."
+fix = "Choose the component from the list."
+
+[error.EL-COMP-402]
+what = "This component is not installed."
+why = "There is nothing to remove."
+fix = "Nothing to do."
+
+[error.EL-COMP-403]
+what = "Other installed components need this one."
+why = "Removing it would break them. The technical details name them."
+fix = "Remove those components first, then this one."
+
+[error.EL-COMP-404]
+what = "This component is being installed or removed right now."
+why = "Two actions on the same component at once would leave it half done."
+fix = "Wait until the running action has finished, then try again."
+
+[error.EL-COMP-405]
+what = "A step on the disk failed while removing the component."
+why = "The system did not let EasyLabs delete a file, for example because another program is using it."
+fix = "Close programs that may use the component, then try again."

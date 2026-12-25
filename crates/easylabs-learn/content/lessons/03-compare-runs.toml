@@ -1,0 +1,178 @@
+# Lesson 3: change exactly one setting, train again, and compare the two runs.
+
+schema_version = 1
+id = "compare-runs"
+requires = ["first-model"]
+
+[title]
+en = "Change a setting and compare two runs"
+de = "Eine Einstellung ändern und zwei Läufe vergleichen"
+
+[goal]
+en = "Change exactly one setting, train again, and compare the two runs side by side."
+de = "Genau eine Einstellung ändern, noch einmal trainieren und die beiden Läufe nebeneinander vergleichen."
+
+[needs]
+en = "The project from Lesson 1, with exactly one finished run: your baseline. The tasks below count the finished runs of the project. If it already has more runs, for example from Lesson 4, start a new project from the same template and run its recipe once before you begin."
+de = "Das Projekt aus Lektion 1 mit genau einem fertigen Lauf: deiner Ausgangsbasis. Die Aufgaben unten zählen die fertigen Läufe des Projekts. Hat es schon mehr Läufe, etwa aus Lektion 4, starte ein neues Projekt aus derselben Vorlage und lass sein Rezept einmal laufen, bevor du anfängst."
+
+[[outcomes]]
+en = "change a setting of the recipe and start a second run"
+de = "eine Einstellung des Rezepts ändern und einen zweiten Lauf starten"
+
+[[outcomes]]
+en = "put two runs next to each other and see what differs in their settings and in their loss"
+de = "zwei Läufe nebeneinanderlegen und sehen, worin sie sich in den Einstellungen und im Verlust unterscheiden"
+
+[[outcomes]]
+en = "tell a real effect from plain luck by using a different seed"
+de = "mit einem anderen Startwert einen echten Effekt von bloßem Zufall unterscheiden"
+
+[[outcomes]]
+en = "explain why you change only one thing at a time"
+de = "erklären, warum man immer nur eine Sache auf einmal ändert"
+
+[[steps]]
+id = "recipe"
+kind = "explain"
+place = "train"
+
+[steps.text]
+en = "Open the area **Train**. On the left stands the recipe of your project: the form with the settings of a run. Below *How the model learns* stands the number of steps. What people seldom change is folded away under *More settings*. Open that line, and in it the line *Advanced: learning rate, loss and more*: there stand the seed and the learning rate, the batch size, the optimizer and the learning-rate schedule. Note the learning rate."
+de = "Öffne den Bereich **Trainieren**. Links steht das Rezept deines Projekts: das Formular mit den Einstellungen eines Laufs. Unter *Wie das Modell lernt* steht die Zahl der Schritte. Was man selten ändert, ist unter *Mehr Einstellungen* eingeklappt. Klappe die Zeile auf und darin die Zeile *Erweitert: Lernrate, Verlust und mehr*: Dort stehen Startwert und Lernrate, Batchgröße, Optimierer und Lernratenplan. Notiere die Lernrate."
+
+[[steps]]
+id = "ten-times"
+kind = "task"
+place = "train"
+
+[steps.text]
+en = "Change the learning rate to ten times its value, and change nothing else. (If the run breaks off after some steps with a loss that is not finite, try three times or a tenth of the original value instead. If it breaks off at the very first step, the learning rate is not the cause, because the first loss is measured before any parameter changes.) In particular, leave the seed as it is. Start the run and let it finish."
+de = "Ändere die Lernrate auf das Zehnfache und ändere sonst nichts. (Bricht der Lauf nach einigen Schritten mit einem nicht endlichen Verlust ab, probiere stattdessen das Dreifache oder ein Zehntel des ursprünglichen Werts. Bricht er schon im allerersten Schritt ab, ist die Lernrate nicht die Ursache, denn der erste Verlust wird gemessen, bevor sich irgendein Parameter ändert.) Lass vor allem den Startwert, wie er ist. Starte den Lauf und lass ihn zu Ende laufen."
+
+[steps.condition]
+kind = "runs_finished"
+at_least = 2
+
+[[steps]]
+id = "compare"
+kind = "explain"
+place = "compare"
+
+[steps.text]
+en = "Open the area **Compare**. Your newest runs are already ticked in the *Run table*; make sure that these are exactly your baseline run and the new run. You see their loss curves drawn on top of each other, and the result. It says *Not decided yet*: a single pair of runs is not enough for a verdict. The next steps show why. Under *What is different?* stands a list of what differs between the two in their settings and of which block sources were added, removed or changed. Check the list: the only difference in the settings should be the learning rate."
+de = "Öffne den Bereich **Vergleichen**. In der *Lauftabelle* sind deine neuesten Läufe schon angehakt; achte darauf, dass es genau dein Basislauf und der neue Lauf sind. Du siehst ihre Verlustkurven übereinandergelegt und das Ergebnis. Es lautet *Noch nicht entschieden*: Ein einzelnes Laufpaar reicht nicht für ein Urteil. Die nächsten Schritte zeigen, warum. Unter *Was ist anders?* steht eine Liste dessen, worin sich die beiden in ihren Einstellungen unterscheiden und welche Bausteinquellen dazukamen, wegfielen oder sich änderten. Prüfe die Liste: Der einzige Unterschied in den Einstellungen sollte die Lernrate sein."
+
+[[steps]]
+id = "curves"
+kind = "explain"
+place = "compare"
+
+[steps.text]
+en = "Look at the curves. Which run reaches a lower loss? Which one falls faster at the start? Does either of the two jump or climb?"
+de = "Sieh dir die Kurven an. Welcher Lauf erreicht den niedrigeren Verlust? Welcher fällt am Anfang schneller? Springt oder steigt eine von beiden?"
+
+[[steps]]
+id = "new-seed"
+kind = "task"
+place = "train"
+
+[steps.text]
+en = "Change the learning rate back to its original value, change the seed, which stands right above it, to a new number, and start a third run. Let it finish."
+de = "Stelle die Lernrate wieder auf ihren ursprünglichen Wert, ändere den Startwert, der gleich darüber steht, auf eine neue Zahl und starte einen dritten Lauf. Lass ihn zu Ende laufen."
+
+[steps.condition]
+kind = "runs_finished"
+at_least = 3
+
+[[steps]]
+id = "noise"
+kind = "explain"
+place = "compare"
+
+[steps.text]
+en = "Open **Compare** again and leave only the baseline and the third run ticked. Look at how much the two runs with the same learning rate differ from each other just because the seed differs. The result says it in numbers: between which values the last loss lies when only chance is at work."
+de = "Öffne **Vergleichen** noch einmal und lass nur den Basislauf und den dritten Lauf angehakt. Sieh dir an, wie stark sich die beiden Läufe mit derselben Lernrate voneinander unterscheiden, nur weil der Startwert ein anderer ist. Das Ergebnis nennt es in Zahlen: zwischen welchen Werten der letzte Verlust liegt, wenn nur der Zufall mitspielt."
+
+[[steps]]
+id = "what-happened"
+kind = "explain"
+
+[steps.text]
+en = """
+Every run keeps its own copy of the recipe, so two runs can be compared even after you have changed the project. The area **Compare** reads these copies and shows what is different.
+
+You changed only one thing at a time because the comparison is only worth something if you know where a difference comes from. If you change the learning rate and the number of steps together, you cannot say which of the two is responsible for the result.
+
+Why did you keep the seed when you changed the learning rate? The seed decides the random choices of a run: the starting values of the weights and the order of the batches. With the same seed, the second run starts from the same initial weights as the baseline and sees the same batches, so random choices no longer explain a difference between the curves. What is left is the effect of the learning rate. (A run repeats exactly, down to the last bit, only if nothing at all is changed: the same recipe, data, seed and program version, on the CPU. On other devices tiny differences in the order of the additions can remain, so very small differences between curves do not have to mean anything.)
+
+The run with a new seed showed you the other side. With a new seed, even the same recipe gives a slightly different curve, because the random choices differ. That difference is one example of the *noise* of your experiment; another pair of seeds can differ more or less. A difference between two runs means something when it is clearly larger than this noise. If the third curve lies as far from the baseline as the run with the changed learning rate did, you cannot conclude much from one pair of runs. Run each variant with several seeds to be more certain. The switch *Repeat with 3 seeds* in the recipe, under *More settings*, does that for you: EasyLabs then makes one run after another."""
+de = """
+Jeder Lauf behält seine eigene Kopie des Rezepts. Zwei Läufe lassen sich deshalb vergleichen, auch nachdem du das Projekt geändert hast. Der Bereich **Vergleichen** liest diese Kopien und zeigt, was anders ist.
+
+Du hast immer nur eine Sache geändert, weil ein Vergleich nur dann etwas wert ist, wenn du weißt, woher ein Unterschied kommt. Änderst du Lernrate und Zahl der Schritte zugleich, kannst du nicht sagen, welche von beiden am Ergebnis schuld ist.
+
+Warum hast du den Startwert behalten, als du die Lernrate geändert hast? Der Startwert bestimmt die Zufallsentscheidungen eines Laufs: die Anfangswerte der Gewichte und die Reihenfolge der Batches. Mit demselben Startwert beginnt der zweite Lauf mit denselben Anfangsgewichten wie der Basislauf und sieht dieselben Batches; Zufallsentscheidungen kommen deshalb nicht mehr als Ursache für einen Unterschied zwischen den Kurven infrage. Was bleibt, ist die Wirkung der Lernrate. (Bis auf das letzte Bit wiederholt sich ein Lauf nur, wenn gar nichts geändert wird: dasselbe Rezept, dieselben Daten, derselbe Startwert und dieselbe Programmversion, auf der CPU. Auf anderen Geräten können winzige Abweichungen in der Reihenfolge der Additionen bleiben, deshalb muss ein ganz kleiner Unterschied zwischen Kurven nichts bedeuten.)
+
+Der Lauf mit neuem Startwert hat dir die andere Seite gezeigt. Mit einem neuen Startwert ergibt selbst dasselbe Rezept eine etwas andere Kurve, weil die Zufallsentscheidungen anders ausfallen. Dieser Unterschied ist ein Beispiel für das *Rauschen* deines Experiments; ein anderes Paar von Startwerten kann sich stärker oder schwächer unterscheiden. Ein Unterschied zwischen zwei Läufen bedeutet erst dann etwas, wenn er deutlich größer ist als dieses Rauschen. Liegt die dritte Kurve so weit vom Basislauf entfernt wie der Lauf mit der geänderten Lernrate, kannst du aus einem einzigen Laufpaar kaum etwas schließen. Lass jede Variante mit mehreren Startwerten laufen, um sicherer zu sein. Der Schalter *Mit 3 Startwerten wiederholen* im Rezept unter *Mehr Einstellungen* nimmt dir das ab: EasyLabs macht dann einen Lauf nach dem anderen."""
+
+[[steps]]
+id = "words"
+kind = "terms"
+terms = ["recipe", "run", "seed", "learning-rate", "determinism"]
+
+[[steps]]
+id = "check"
+kind = "question"
+correct_answers = 1
+
+[steps.text]
+en = "When you changed the learning rate, you kept the seed. Why the seed?"
+de = "Als du die Lernrate geändert hast, hast du den Startwert behalten. Warum den Startwert?"
+
+[[steps.answers]]
+correct = true
+
+[steps.answers.text]
+en = "So that both runs start from the same weights and see the same batches, and random choices are removed as a cause of the difference."
+de = "Damit beide Läufe mit denselben Gewichten beginnen und dieselben Batches sehen und Zufallsentscheidungen als Ursache für den Unterschied wegfallen."
+
+[steps.answers.reason]
+en = "The seed fixes the random choices of a run. Keeping it removes them as a cause of a difference. (Runs repeat exactly, bit for bit, only on the CPU with the same version of the program.)"
+de = "Der Startwert legt die Zufallsentscheidungen eines Laufs fest. Wenn du ihn behältst, scheiden sie als Ursache eines Unterschieds aus. (Bis auf das letzte Bit wiederholen sich Läufe nur auf der CPU mit derselben Programmversion.)"
+
+[[steps.answers]]
+correct = false
+
+[steps.answers.text]
+en = "Because a new seed makes a run slower."
+de = "Weil ein neuer Startwert einen Lauf langsamer macht."
+
+[steps.answers.reason]
+en = "The seed decides random choices such as the starting weights and the order of the batches, not the speed."
+de = "Der Startwert bestimmt Zufallsentscheidungen wie die Anfangsgewichte und die Reihenfolge der Batches, nicht die Geschwindigkeit."
+
+[[steps.answers]]
+correct = false
+
+[steps.answers.text]
+en = "Because EasyLabs does not allow two changes at once."
+de = "Weil EasyLabs nicht zwei Änderungen auf einmal erlaubt."
+
+[steps.answers.reason]
+en = "You may change as many settings as you like. You change one at a time so that you know where a difference comes from."
+de = "Du darfst so viele Einstellungen ändern, wie du willst. Du änderst eine nach der anderen, damit du weißt, woher ein Unterschied kommt."
+
+[[steps]]
+id = "try-it-yourself"
+kind = "explain"
+
+[steps.text]
+en = """
+1. Set the seed back to its original value and the learning rate to a tenth of the original value (if you already used a tenth in the task with ten times the rate, take three times the original value instead), start a run, and add it to the comparison. Which of the three rates gives the lowest loss at the end of your run? Which one gives the steadiest curve?
+2. Compare your answer from Lesson 2 (would twice as many steps help?) with a real run: set the learning rate and the seed back to their original values, double the number of steps, and leave everything else as it is. The area **Compare** gives no verdict for runs of different lengths, and does not tick them together by itself. So tick them yourself and look at the two curves, at the steps both runs have. If the recipe uses the cosine schedule, doubling the steps also stretches its fall: the learning rate stays the same during the warm-up and at the first step after it, and from then on it is higher at every step than before. Were you right?
+3. Think about which of these changes are fair to compare with a single run each, and which are not: a different optimizer, a different seed, a different number of steps. What would you have to keep the same in each case?"""
+de = """
+1. Stelle den Startwert wieder auf seinen ursprünglichen Wert und die Lernrate auf ein Zehntel des ursprünglichen Werts (hast du in der Aufgabe mit dem Zehnfachen schon ein Zehntel benutzt, nimm stattdessen das Dreifache), starte einen Lauf und nimm ihn in den Vergleich auf. Welche der drei Raten ergibt am Ende deines Laufs den niedrigsten Verlust? Welche die ruhigste Kurve?
+2. Vergleiche deine Antwort aus Lektion 2 (würden doppelt so viele Schritte helfen?) mit einem echten Lauf: Stelle Lernrate und Startwert wieder auf ihre ursprünglichen Werte, verdopple die Zahl der Schritte und lass alles andere, wie es ist. Für Läufe verschiedener Länge gibt der Bereich **Vergleichen** kein Urteil ab, und von selbst hakt er sie nicht zusammen an. Hake sie deshalb selbst an und sieh dir die beiden Kurven an, und zwar an den Schritten, die beide Läufe haben. Benutzt das Rezept den Kosinusplan, dehnt das Verdoppeln auch seinen Abfall: Die Lernrate bleibt während der Aufwärmphase und beim ersten Schritt danach gleich, und von da an ist sie bei jedem Schritt höher als vorher. Hattest du recht?
+3. Überlege, welche dieser Änderungen sich mit je einem einzelnen Lauf fair vergleichen lassen und welche nicht: ein anderer Optimierer, ein anderer Startwert, eine andere Zahl von Schritten. Was müsstest du in jedem Fall gleich halten?"""

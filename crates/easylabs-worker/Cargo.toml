@@ -1,0 +1,38 @@
+[package]
+name = "easylabs-worker"
+description = "The worker process of EasyLabs: reads one order, computes with the engine and reports events."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "easylabs-worker"
+path = "src/main.rs"
+
+# Starts itself as the worker of a core, so it has its own `main`.
+[[test]]
+name = "device_probe"
+path = "tests/device_probe.rs"
+harness = false
+
+[dependencies]
+easylabs-api = { workspace = true }
+easylabs-blocks = { workspace = true }
+easylabs-caps = { workspace = true }
+easylabs-core = { workspace = true }
+easylabs-data = { workspace = true }
+easylabs-decode = { workspace = true }
+easylabs-engine = { workspace = true }
+easylabs-formula = { workspace = true }
+easylabs-ir = { workspace = true }
+easylabs-std = { workspace = true }
+easylabs-weights = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+
+[dev-dependencies]
+easylabs-ir = { workspace = true, features = ["faults"] }
+
+[lints]
+workspace = true

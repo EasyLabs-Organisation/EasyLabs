@@ -1,0 +1,20 @@
+[package]
+name = "easylabs-data"
+description = "Datasets of EasyLabs: import, check, describe, split and read them for training."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+easylabs-ir = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+easylabs-ir = { workspace = true, features = ["faults"] }
+
+[lints]
+workspace = true

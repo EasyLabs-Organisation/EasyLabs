@@ -1,0 +1,1408 @@
+# EasyLabs texts of the window frame: English.
+#
+# The header, the rail, the status bar, the command palette, the quick view settings and
+# the dialogs of the window. The same entries stand in shell.de.toml (German). The rules
+# are those of the text files of easylabs-i18n:
+# - The key of a text is the section and the name: [shell] ready is "shell.ready".
+# - A name in braces, like {area}, is a placeholder the program fills in. Keep every
+#   placeholder, with the same name, in a translation.
+# - Both files must have the same entries; the program refuses them otherwise.
+
+[shell]
+areas = "Areas"
+header = "Header"
+status_bar = "Status bar"
+project = "Project {name}"
+# The button in the header while no project is open.
+choose_project = "Choose a project"
+# The button in the header that opens the palette.
+commands = "Search"
+view = "View"
+ready = "Ready"
+training_runs = "Training is running"
+# How far the training is: on the button in the header, and where that is narrow.
+training_percent = "Training {percent} %"
+percent = "{percent} %"
+# Told with the status bar to a screen reader, and under the pointer while nothing goes on.
+offline = "Offline: nothing is downloaded without your click."
+# Instead of the line above, while the person has switched on asking for updates at start.
+offline_asks = "Asks for updates at start. Otherwise nothing is downloaded without your click."
+profile = "Limits: {profile}"
+# Shown as the profile of a folder that is open for reading only: nothing runs in it.
+read_only = "Read only"
+version = "Version {version}"
+running = "Running tasks"
+cancelling = "Cancelling…"
+command_line = "Command line"
+copy = "Copy"
+copied = "Copied to the clipboard."
+not_built = "“{action}” is not built yet. It arrives with its area."
+area_shortcut = "{area} ({key})"
+dismiss = "Dismiss"
+run_badge = "Run in progress"
+command_for = "Written for {shell}; not for cmd.exe."
+# Below a command that starts a run, and with the words that it was copied, while the graph or
+# the recipe has unsaved changes.
+command_saved_only = "Something in this window is not saved. The command computes the saved files."
+shell_powershell = "PowerShell"
+shell_posix = "a POSIX shell (sh, bash, zsh)"
+
+# What the language is called, in its own words.
+[language]
+en = "English"
+de = "Deutsch"
+
+# The panes of the areas.
+[pane]
+graph = "Graph"
+inspector = "Inspector"
+source = "Source"
+outline = "Outline"
+block_search = "Blocks"
+loss_chart = "Loss curve"
+job_list = "Runs"
+recipe_form = "Recipe"
+run_table = "Run table"
+run_curves = "Curves"
+run_diff = "Result"
+dataset_list = "Datasets"
+dataset_detail = "Dataset"
+block_list = "Library"
+block_detail = "Details"
+templates = "Learn and begin"
+recent = "Recent projects"
+move_hint = "Drag here to move the pane."
+
+# An area that is not built yet says so.
+[placeholder]
+title = "{pane}: not built yet"
+hint = "This part of EasyLabs is still being built. Nothing here works yet."
+
+# Areas that need a project, while none is open.
+[needs_project]
+title = "{area} needs a project"
+hint = "A project is a folder with your model, your data and everything your model has learned. EasyLabs creates it for you."
+open_recent = "Open “{name}”"
+open = "Open project…"
+create = "New project from a template…"
+
+# The quick settings of the view and the settings window.
+[view]
+title = "View"
+# What fewer people change, folded away.
+more = "More options"
+preset = "Preset"
+preset_hint = "Sets several values at once. Each one can be changed afterwards."
+calm = "Calm"
+balanced = "Balanced"
+dense = "Dense"
+own = "Own settings: they match none of the presets."
+theme = "Theme"
+dark = "Dark"
+light = "Light"
+high_contrast = "High contrast"
+density = "Density"
+compact = "Compact"
+comfortable = "Comfortable"
+spacious = "Spacious"
+size = "Size"
+size_value = "{percent} %"
+language = "Language"
+navigation = "Areas are chosen"
+top_bar = "In the header"
+rail = "In a bar on the left"
+arrangement = "Layout"
+simple = "Simple"
+expert = "Free (expert)"
+arrangement_hint = "Simple keeps the panes in place. Free lets you move, split and group them; each area keeps its arrangement."
+saved = "Saved arrangements"
+save_as = "Save arrangement as"
+layout_name = "Name of the arrangement"
+save = "Save"
+use_saved = "Use “{name}”"
+reset = "Back to the standard arrangement"
+
+# Entries of the command palette that change a setting.
+[setting]
+preset_calm = "Preset: Calm"
+preset_balanced = "Preset: Balanced"
+preset_dense = "Preset: Dense"
+theme_dark = "Theme: Dark"
+theme_light = "Theme: Light"
+theme_high_contrast = "Theme: High contrast"
+density_compact = "Density: Compact"
+density_comfortable = "Density: Comfortable"
+density_spacious = "Density: Spacious"
+size_75 = "Size: 75 %"
+size_100 = "Size: 100 %"
+size_125 = "Size: 125 %"
+size_150 = "Size: 150 %"
+size_200 = "Size: 200 %"
+language_en = "Language: English"
+language_de = "Language: Deutsch"
+navigation_top_bar = "Areas in the header"
+navigation_rail = "Areas in a bar on the left"
+arrangement_simple = "Layout: simple"
+arrangement_expert = "Layout: free (expert)"
+
+# The command palette.
+[palette]
+title = "Search"
+# In the empty field.
+ask = "What do you want to do?"
+search = "Search actions, settings and blocks"
+nothing = "Nothing fits “{query}”."
+# Below the few lines that stand there before anything is typed.
+type_to_find = "Type to find everything: actions, settings and blocks."
+setting = "Setting"
+# Further words by which the search finds every setting; nobody sees them.
+setting_words = "setting view option"
+
+# The first start. The page Start behind this dialog greets; the dialog does not greet too.
+[first_start]
+title = "Before you start"
+intro = "One click on “Start EasyLabs” is enough. You can change everything later in the settings."
+taken_over = "Your settings from the earlier application are filled in already."
+ignored = "Not taken over: {what}. EasyLabs sets these limits per project."
+# The recommended layout, by the name it has in the menu “View”.
+simple = "Simple (recommended)"
+projects = "Your projects"
+projects_change = "Change…"
+updates_name = "Updates"
+updates = "EasyLabs then asks GitHub briefly at every start. No program is downloaded."
+menu_name = "Menu"
+refused = "Settings of the earlier application were found but not used (code {code})."
+start = "Start EasyLabs"
+
+# The settings of the earlier application that are not taken over, in words.
+[first_start.field]
+compute = "the limits for computing"
+
+# Closing with unsaved changes.
+[unsaved]
+title = "Save your changes?"
+text = "Without saving they are lost."
+save = "Save and close"
+discard = "Close without saving"
+cancel = "Keep working"
+asked_again = "Something else changed while you were being asked. Nothing was done; look at them and answer again."
+
+# The confirmation a run in the free profile needs, for every start and resume.
+# A project from elsewhere may only be read until the person approves it: the card above
+# every area, and the question its button opens.
+[approve]
+card_title = "This project is open for reading only."
+card_hint = "You can look at everything in it. To change it or to train with it, approve it for this computer."
+card_button = "Approve…"
+title = "Do you trust this project?"
+about = "“{name}” is new on this computer. If you approve it, EasyLabs may save changes in this folder and executes the blocks and scripts of the project here: right away to check them, and later in runs. Approve it only if you know where it comes from and trust it."
+folder = "Folder"
+profile = "Limits"
+profile_hint = "The profile says how much of this computer a run may use."
+profile_only = "The profile “{profile}” will hold; the project asks for no other."
+profile_fold = "Limits: {profile}"
+wish = "The project asks for the profile “{profile}”. It never gets more than you choose here."
+here_only = "The approval holds on this computer only. It is kept in your settings, not in the project."
+decline = "Only look at it"
+confirm = "Approve"
+working = "The project is being approved…"
+failed_title = "The project was not approved"
+failed_what = "EasyLabs could not write down your approval. The project stays open for reading only."
+failed_fix = "Try it again. If it fails again, the technical details say why."
+done = "The project “{name}” is approved. Limits: {profile}."
+# The same question later, to change the limits. The entry in the menu of the project is called
+# like this button; its text is change_limits in actions.en.toml.
+change_button = "Change limits…"
+change_hint = "Choose how much of this computer a run of this project may use."
+change_blocked = "A run goes on. You can change the limits once it has ended."
+change_title = "Change the limits?"
+change_about = "The project “{name}” is approved on this computer. The profile “{profile}” holds."
+change_decline = "Change nothing"
+change_confirm = "Change"
+change_working = "The limits are being changed…"
+change_failed_title = "The limits were not changed"
+change_failed_what = "EasyLabs could not write down your choice. The profile that held before still holds."
+ask_for_more = "For experts: to allow the project more, write safety_profile = \"standard\" in the file easylabs.toml of the project and open the project again."
+
+# What helps when a run is refused because of a limit of the profile.
+[limit_way]
+change = "The profile “{profile}” allows more here. Click the name of the project at the top, then “{button}”, and choose it."
+smaller_value = "No profile you can choose for this project allows more. Enter a smaller value."
+smaller_graph = "No profile you can choose for this project allows more. Make the graph smaller, for example with fewer blocks."
+smaller_node = "No profile you can choose for this project allows more. Make the block smaller, with fewer inputs or shorter texts."
+smaller_model = "No profile you can choose for this project allows more. Make the model smaller, for example with fewer or narrower layers."
+
+[free_profile]
+title = "Allow the profile “Free” for this run?"
+text = "It may then use far more of this computer than usual. Allow it only if you trust the project and its blocks. EasyLabs asks again for every run."
+confirm = "Allow for this run"
+decline = "Do not allow"
+about_start = "This run: a new run of the recipe “{recipe}” in the project “{project}”."
+about_resume = "This run: the run {run} of the recipe “{recipe}” in the project “{project}” goes on."
+group_title = "Allow the profile “Free” for this group of runs?"
+group_text = "The runs may then use far more of this computer than usual. Allow it only if you trust the project and its blocks. Your answer counts for every run of this group, even while you are away. If the group stops or you close the window, EasyLabs asks again."
+group_confirm = "Allow for this group"
+about_group = "This group: new runs of the recipe “{recipe}” in the project “{project}”, one for each seed. Runs your answer counts for: at most {count}."
+about_group_resume = "This group: “{group}” of the recipe “{recipe}” in the project “{project}” goes on. Runs your answer counts for: at most {count}."
+more = "Questions waiting after this one: {count}"
+
+# The simple way to name a folder or a file while there is no file dialog yet.
+[prompt]
+path = "Path"
+open = "Open"
+cancel = "Cancel"
+
+# Background tasks of the window.
+[task]
+open_project = "Opening the project"
+approve_project = "Approving the project"
+load_blocks = "Reading the blocks of the project"
+watch_blocks = "Looking for changed blocks"
+watch_agents = "Looking for proposals of agents"
+agents_read = "Reading the proposals of agents"
+agents_access = "Writing down what agents may see"
+agents_accept = "Accepting a proposal"
+agents_reject = "Rejecting a proposal"
+agents_undo = "Undoing a change that was broken off"
+compare_variant = "Comparing a variant with its original"
+load_commands = "Reading the commands of the command line"
+save_settings = "Saving the settings"
+choose_folder = "Choose a project folder"
+load_learning = "Reading the lessons and your progress"
+save_learning = "Saving your learning progress"
+load_own_lessons = "Reading your own lessons"
+choose_lessons_folder = "Choosing the folder of your own lessons"
+set_aside = "Putting a damaged file aside"
+check_recent = "Looking for the recent project folders"
+load_templates = "Reading the templates"
+create_project = "Creating a project"
+choose_place = "Choosing a folder for projects"
+count_runs = "Counting the finished runs"
+check_updates = "Checking for updates"
+update = "Updating EasyLabs"
+arrive = "Taking the place of the earlier version"
+open_download_page = "Opening the download page in the browser"
+read_licences = "Reading the license file"
+design_load = "Reading the graph"
+design_save = "Saving the graph"
+design_check = "Checking the graph"
+design_arrange = "Arranging the graph"
+new_block = "Making the block"
+design_variant = "Making a variant of the block"
+design_discard = "Discarding the variant"
+design_editor = "Opening the file in an editor"
+design_free = "Clearing away an old arrangement"
+try_out_runs = "Reading the runs to try out"
+try_out_model = "Reading what a model takes as an input"
+try_out_start = "Starting an answer"
+look_at_old_project = "Looking through an old project"
+check_new_folder = "Checking the new folder"
+take_over_project = "Taking over an old project"
+
+# A failure of the core without an explanation of its own.
+[failure]
+what = "EasyLabs could not do this."
+fix = "Try again. If it fails again, the technical details say what went wrong."
+
+# Messages of the window.
+[notice]
+settings_damaged = "Your settings file could not be read ({code}). EasyLabs uses the defaults; the file stays as it is until you change a setting."
+settings_not_saved = "The settings could not be saved ({code}). {fix}"
+settings_overridden = "Another EasyLabs window had changed some of the same settings; the change made here was kept."
+open_failed = "The project could not be opened ({code}): {what} {fix}"
+not_saved_not_closed = "Not all changes could be saved, so nothing was closed. Save them again or close without saving."
+not_saved_graph_stays = "The graph could not be saved, so it stays open. Save it again or discard the changes."
+fonts = "The bundled fonts could not be loaded ({code}); EasyLabs uses its built-in fonts."
+blocks_not_taken = "The changed blocks could not be taken over ({code}): {what} The area Library shows them and lets you try again."
+blocks_failed = "The blocks of the project could not be read ({code}): {what} {fix}"
+dialog_not_opened = "The window for choosing did not open. Try it again. If it still does not open, start EasyLabs again."
+tasks_refused = "Work not started because too much other work is waiting: {count}. Wait until some of it has ended, then try again (EL-WB-030). Saving is not held up."
+answer_first = "Answer {question} first; it is in front now. Nothing else was opened or closed."
+left_behind = "A temporary file could not be removed: {file} ({reason}). What was saved is complete; you can delete the file."
+leaving_after_save = "Waiting until the saving under way has ended; then EasyLabs goes on."
+open_failed_short = "The project could not be opened ({code})."
+menu_entry = "EasyLabs could not change its entry in the menu ({code}): {what} {fix}"
+
+# The names of the questions that can be open, for the sentence `answer_first`.
+[waiting]
+unsaved_close_window = "the question about unsaved changes before closing the window"
+unsaved_close_project = "the question about unsaved changes before closing the project"
+unsaved_open_project = "the question about unsaved changes before opening a project"
+unsaved_show_graph = "the question about unsaved changes before another graph takes the place"
+free_profile = "the question whether a run may use the profile “Free”"
+path = "the question for a path"
+approve = "the question whether this project is approved"
+first_start = "the question of the first start"
+runs_close_window = "the question about the runs that go on before closing the window"
+run_leave_project = "the question about the run that goes on before the project closes"
+loads_close_window = "the question whether the window may close while the library downloads something"
+take_over_closes_window = "the question whether the window may close while an old project is taken over"
+new_project = "the question what the new project is to be called"
+new_block = "the question what the new block is to be"
+remove_runs = "the question whether runs are deleted"
+
+# The question before closing the window while the library installs or loads something.
+[loads_close]
+title = "Close the window and stop the download?"
+with_share = "{what} ({percent} %)"
+more = "Others that go on: {count}"
+note = "If you close the window, this is broken off. What is only half downloaded does not count as installed. You can start it again later."
+keep = "Keep the window open"
+stop = "Stop and close"
+
+# Deleting runs: the button and the entry, the question before it, and what is said afterwards.
+[remove_runs]
+hint = "Deletes its model and its curve. EasyLabs asks first."
+# In the menu of Compare, for all runs that are ticked.
+chosen = "Delete the selected runs…"
+task_look = "Looking for what still needs a run"
+task_remove = "Deleting runs"
+# {run} is the day and the time: "of 23 Dec, 01:51".
+title = "Delete the run {run}?"
+title_many = "Delete {count} runs?"
+text = "Its model and its curve are lost for good, which frees {size}. Data, graph and recipe stay."
+text_many = "Their models and curves are lost for good, which frees {size}. Data, graphs and recipes stay."
+# What follows from it, each only where it is so.
+needed = "Cannot be continued afterwards: {names}"
+recipes = "Recipes that need another starting point afterwards: {names}"
+built_on = "Runs that build on this: {names}. They stay, but EasyLabs then no longer knows which data they learned from first."
+seeds = "It belongs to a repetition with several seeds. It is missing there afterwards."
+seeds_many = "At least one belongs to a repetition with several seeds. It is missing there afterwards."
+machines = "Files may still lie on {names}. EasyLabs does not delete them there."
+keep = "Keep"
+delete = "Delete"
+running = "Deleting…"
+# In the status bar once they are gone. The sentences follow each other.
+gone = "Run {run} deleted."
+gone_many = "{count} runs deleted."
+freed = "{size} are free again."
+rest = "A rest is still open in another program. It goes the next time you open the project."
+kept = "The run {run} was not deleted"
+kept_many = "{count} runs were not deleted"
+others_stay = "The other selected runs are still there, too."
+
+# A run that is used, in place of the explanation for any work on a run.
+[remove_runs.in_use]
+what = "This run is in use right now, here or in another program."
+why = "It computes, or its model is being read, for example for an export. Until that is over it stays as it is."
+fix = "Pause it or wait until that is done. Then delete it again."
+
+# Why the button or the entry cannot be used.
+[remove_runs.blocked]
+read_only = "This project is open for reading only. To delete, click “Approve…” at the top of the window."
+choose_run = "Choose a run in the list first."
+running = "This run is computing right now. Pause it, then you can delete it."
+# The run of this window: the list shows no other one until it ends.
+running_here = "This run is computing right now. Pause it, then you can delete it. You delete other runs in “Compare” meanwhile."
+exporting = "This run is being exported right now. Wait until that is done."
+elsewhere = "This run may still be computing on another machine. Connect to it to pause it, or go on without the machine."
+tick = "Tick the runs you want to delete first."
+one_running = "One of the selected runs is computing right now. Pause it first, or take it out of the selection."
+one_elsewhere = "One of the selected runs may still be computing on another machine. Connect to it in “Train”, or take it out of the selection."
+
+# Background tasks of the area Library.
+[library_task]
+read = "Reading the components"
+catalog = "Downloading the catalog of components"
+install = "Installing {name}"
+preview = "Looking at the files of a component"
+remove = "Removing {name}"
+verify = "Checking the files of {name}"
+detect = "Detecting this computer"
+save = "Saving the settings of the library"
+open_link = "Opening an address in the browser"
+library = "Reading the library of models and datasets"
+load = "Downloading {name}"
+delete = "Deleting {name}"
+sources = "Asking the sources for newer versions"
+folder = "Showing the files in their folder"
+
+# The button that closes a window.
+[window_placeholder]
+close = "Close"
+
+# The window "About EasyLabs".
+[about]
+title = "About EasyLabs"
+tab_others = "Third-party licenses"
+close = "Close"
+what = "EasyLabs is an open laboratory for building, training and studying small AI models on your own computer. It brings no models with it, and of data only the small examples of its templates."
+own_licence = "EasyLabs is under the MIT License."
+copy_licence = "Copy license text"
+copy_report = "Copy details for a bug report"
+project_page = "Source and help"
+copy_project_page = "Copy address"
+text_label = "License text of {name}"
+search = "Search by name, version or license"
+count_all = "{count} entries"
+count_some = "{shown} of {count} entries"
+nothing = "Nothing matches “{query}”."
+reading = "Reading the license file"
+missing_title = "The license file is not beside the program"
+missing_text = "That is normal for a build from source. This is the short list built into the program: names, versions and licenses, without the license texts."
+missing_how = "To make the file, run this command in the main folder of the source (the one with the file Cargo.lock), then put the file beside the program:"
+copy_command = "Copy command"
+read_again = "Read the file again"
+refused_title = "The license file is not shown"
+refused_note = "Instead, this is the short list built into the program: names, versions and licenses, without the license texts."
+back = "Back to the list"
+licence = "License: {licence}"
+see_text = "see the text"
+source = "Source code"
+repository = "Repository"
+copy_source = "Copy source address"
+copy_repository = "Copy repository address"
+authors = "Authors: {names}"
+copyright = "Copyright: {names}"
+no_opening = "EasyLabs does not open these addresses. You can copy them."
+no_text = "The license text is in the file THIRD-PARTY-LICENSES.txt, which this list was not read from."
+from_file = "From the file {file}"
+standard = "Standard text of {licence}: the package itself contains no text of this license."
+from_notices = "From the notices of EasyLabs"
+taken_over = "Code and data taken over into EasyLabs"
+font = "Font {name}"
+
+[settings]
+title = "Settings"
+show_all = "Show all settings"
+show_fewer = "Show fewer settings"
+appearance = "Appearance"
+text_size = "Text size"
+text_size_hint = "Changes only the text. “Size” changes everything together."
+motion = "Movement"
+motion_on = "On"
+motion_off = "Off"
+motion_hint = "“Off” stops everything that moves on its own, such as fading and stripes that run."
+corners = "Corners"
+corners_square = "Square"
+corners_small = "Slightly round"
+corners_medium = "Round"
+corners_large = "Very round"
+reset_appearance = "Reset appearance"
+work = "Way of working"
+recent_limit = "Recent projects shown"
+recent_hint = "How many projects Start lists under “Recent projects”."
+projects = "Folder for new projects"
+projects_change = "Choose another folder…"
+projects_standard = "Default folder"
+projects_choose = "Where are new projects to go?"
+projects_hint = "Projects you already have stay where they are."
+reset_work = "Reset way of working"
+limits_hint = "They say how much of this computer a run may use. Every project has its own."
+limits_no_project = "Open a project first."
+keys = "Keys"
+keys_hint = "Every action can get another key. Tab, and outside the graph also Enter, Space and Escape, stay with the controls."
+key_none = "no key"
+key_change = "Change"
+key_change_named = "Change the key of {action}"
+key_default = "Default"
+key_default_named = "Default key for {action}"
+key_waiting = "Press the new key combination for {action}, or Escape to keep the old one."
+key_remove = "No key"
+key_cancel = "Cancel"
+reset_keys = "All keys back to their defaults"
+reset_all = "Reset all settings"
+reset_all_hint = "Appearance, way of working and keys go back to their defaults. The language, the folder for new projects, saved arrangements and the list of recent projects stay. “Undo” brings everything back."
+
+# The arrow keys in words, for fonts without arrows.
+[key_word]
+left = "Left"
+up = "Up"
+right = "Right"
+down = "Down"
+
+# How runs and moments are named: "Run of 23 Dec, 01:51", "19 Dec 2026, 15:30". A {month} is one of
+# the words or numbers below. run_in_sentence goes where a sentence says "Run" before the name itself.
+[name]
+run = "Run of {date}, {time}"
+run_in_sentence = "of {date}, {time}"
+day = "{day} {month}"
+date = "{day} {month} {year}"
+moment = "{date}, {time}"
+month_1 = "Jan"
+month_2 = "Feb"
+month_3 = "Mar"
+month_4 = "Apr"
+month_5 = "May"
+month_6 = "Jun"
+month_7 = "Jul"
+month_8 = "Aug"
+month_9 = "Sep"
+month_10 = "Oct"
+month_11 = "Nov"
+month_12 = "Dec"
+
+# The format of the text files asks for this general explanation of an error code.
+[error_unknown]
+what = "Something went wrong (code {code})."
+why = "EasyLabs has no explanation for this code yet."
+fix = "Look at the technical details below, and report the code if it happens again."
+
+# The area Start: the overview, the lessons, the glossary, the recent projects, the
+# templates. Text from outside EasyLabs (own lessons, folder names) is filled in as it is.
+[start]
+first_title = "Welcome to EasyLabs"
+first_text = "Here you build, train and study AI models, on your own computer and without the internet."
+back_title = "Welcome back"
+back_text = "Go on where you stopped, or begin something new."
+# What the person began: the projects opened last and the lesson not finished. The button of the
+# newest project says the same.
+go_on = "Go on"
+# What assistive technology calls that button, and the line of each other project.
+go_on_project = "Go on with “{name}”"
+go_on_lesson = "Go on with the lesson “{title}”"
+open_now = "This project is open."
+back_to_overview = "Back to Start"
+
+[templates]
+title = "New project from a template"
+hint = "Each template is a small model, ready to train, with examples to learn from."
+first_title = "Your first model"
+first_hint = "A small model learns to continue a short text. That takes about a minute, and all of it stays on your computer."
+train_now = "Train it now"
+# What the project of that button is called; nobody is asked for a name.
+first_name = "My first model"
+more_title = "Or pick a template yourself"
+# What the group of the tiles is called; only assistive technology says it.
+list = "Templates"
+own_text = "Also learns from any text of your own."
+own_examples = "Learns only from the examples it brings."
+about = "More about this template"
+coming_title = "Templates come with the computing core"
+coming_hint = "EasyLabs makes projects from templates once its computing core is connected. Until then you can open a project folder or start with a lesson."
+loading = "Reading the templates"
+failed_title = "The templates could not be read"
+failed_what = "EasyLabs could not read the templates."
+failed_fix = "Try again. If it fails again, the technical details say what went wrong."
+retry = "Try again"
+empty_title = "No templates"
+empty_hint = "This EasyLabs holds no templates. Open a project folder instead."
+# What assistive technology calls the tile of a template.
+create = "Create a project from “{title}”…"
+creating = "Creating the project “{name}”"
+create_failed_title = "The project could not be created"
+create_failed_what = "EasyLabs could not make the project “{name}” in this folder: {folder}"
+other_place = "Another name or place…"
+created = "Project “{name}” created and opened."
+level = "Level: {level}"
+beginner = "for beginners"
+intermediate = "some experience needed"
+advanced = "for experts"
+
+# The question before a project is made: its name, and where it goes.
+[naming]
+title = "New project from “{title}”"
+name = "Name of the project"
+empty = "Give the project a name."
+folder = "Folder: {folder}"
+taken = "There is a folder of this name already. The project is then called “{free}”."
+elsewhere = "Another folder…"
+choose = "Where is the new project to live?"
+make = "Create"
+cancel = "Cancel"
+
+# A folder chosen for projects.
+[place]
+in_a_project = "{folder} belongs to a project already. Choose another folder."
+
+[lessons]
+hint = "Short lessons lead you through EasyLabs, step by step. Once the first one is done, the others open."
+title = "Lessons"
+summary = "{done} of {total} done"
+loading = "Reading the lessons"
+recommended = "Recommended next"
+own = "Own lesson"
+open = "Open “{title}”"
+continue = "Continue “{title}”"
+# The same on the button beside the title; assistive technology reads the whole sentence.
+open_short = "Open"
+continue_short = "Continue"
+level = "Level {level}"
+new = "Not started"
+begun = "Begun: {done} of {total} steps done"
+done = "Done"
+done_open = "Done; a newer version brought {open} new steps"
+locked = "Locked: first finish {lessons}"
+# A lesson named in a sentence.
+quoted = "“{title}”"
+all_done = "You finished every lesson that is open to you."
+glossary = "Open the glossary"
+failed_title = "The lessons could not be read"
+failed_what = "The lessons that come with EasyLabs did not load."
+failed_fix = "This is a fault of the program. Please report it with the technical details."
+numbered = "Lesson {number}: {title}"
+
+# The progress of the lessons, kept in the EasyLabs folder.
+[progress]
+damaged_title = "Your learning progress could not be read"
+damaged_what = "A file of your progress is damaged or comes from a newer EasyLabs. EasyLabs does not write over it; what you do now is not saved yet."
+damaged_fix = "Put the file aside to start your progress afresh. It is kept beside its old place under a new name, so nothing is lost."
+set_aside = "Put the file aside and start afresh"
+set_aside_done = "The damaged file now lies at {file}."
+not_saved_title = "Your learning progress could not be saved"
+not_saved_what = "EasyLabs could not write a file of your progress."
+not_saved_fix = "Check that the EasyLabs folder can be written to. EasyLabs tries again with your next step."
+
+[lesson]
+not_found = "This lesson is no longer there."
+own_note = "This lesson comes from your own folder. EasyLabs shows its texts as they are written; characters that would be invisible are written out."
+locked = "This lesson is locked: first finish {lessons}."
+goal = "Goal"
+about = "About this lesson"
+needs = "You need"
+outcomes = "Afterwards you can"
+step_of = "Step {number} of {total}"
+previous = "Back"
+next = "Next"
+# The way on past a task or a question that stays open.
+skip = "Skip"
+finish = "Finish the lesson"
+# At the end of a lesson: back to what was skipped, or on to the lesson that comes next.
+open_step = "Go to the open step"
+next_lesson = "Next lesson"
+place = "Where: {place}"
+paper = "On paper"
+terms_intro = "Words of this step"
+term_open = "Open “{term}” in the glossary"
+go_to = "Go to {place}"
+open_try_out = "Open “Try it”"
+run_command = "Do it now: {action}"
+# Instead of it where the task asks for a project: the question for its name comes over the lesson.
+make_model = "Make the model…"
+check = "Check again"
+by_hand = "Tick off by hand"
+by_hand_unchecked = "Tick off by hand, without a check"
+cannot_check = "EasyLabs cannot check this automatically yet. Tick it off by hand once you have done it."
+needs_project = "EasyLabs checks this once a project is open. You can also tick it off by hand."
+checking = "Checking…"
+count_failed = "EasyLabs could not count the runs of this project. Choose “Check again” to try once more, or tick it off by hand."
+met = "Done: EasyLabs checked it."
+not_met = "Not done yet."
+runs_needed = "Not done yet: {found} of {needed} runs finished."
+done_by_hand = "Ticked off by hand, not checked by EasyLabs."
+not_since = "Not done yet. Only what you do after opening this step counts."
+preview = "This version of EasyLabs does not have these places yet: {places}. Steps there are a preview: you can read them, but not do them here."
+place_missing = "Preview: this version of EasyLabs does not have {place} yet. You can read this step, but not do it here."
+place_missing_task = "EasyLabs cannot check this task: {place} is not in this version yet. Tick it off by hand to go on; it then counts as ticked off by you, not as checked by EasyLabs."
+question = "Question"
+choose_several = "Choose {count} answers."
+check_answer = "Check the answer"
+right = "Right"
+wrong = "Wrong"
+chosen = "your choice"
+# Below the answer chosen, before its reason.
+passed = "That is right."
+failed_answer = "Not yet. Choose another answer."
+# Where more than one answer is right, before the reason for every answer.
+failed_several = "Not quite. Read the reasons and try again."
+why_others = "Why the others are not right"
+# The same for a screen reader, which can still find it when the lesson is left.
+passed_announced = "Your answer is right."
+failed_announced = "Your answer is not right yet."
+answered = "Answered."
+finished = "You finished this lesson."
+start_over = "Start the lesson over"
+take_project = "Take this project"
+open_project = "Your open project “{project}” fits this lesson. Take it, or make a new one."
+open_project_runs = "Your open project “{project}” already has a finished run. Take it for this lesson, or start another."
+
+[glossary]
+title = "Glossary"
+search = "Search the glossary"
+search_hint = "A word, for example loss"
+found = "Entries: {count}"
+nothing = "Nothing fits “{query}”."
+nothing_hint = "Try another word or a shorter part of it. Case and the spelling of umlauts do not matter."
+choose = "Choose an entry to read it."
+group = "Group: {group}"
+related = "Related words"
+related_entry = "Related word: {term}"
+back_to_lesson = "Back to the lesson “{title}”"
+
+[own_lessons]
+title = "Own lessons"
+none = "No folder chosen. Own lessons are lesson files you write yourself; EasyLabs reads them from a folder you choose."
+folder = "Folder: {folder}"
+choose = "Choose a folder…"
+choose_title = "Choose the folder of your own lessons"
+reload = "Read again"
+remove = "Stop using this folder"
+loading = "Reading your own lessons…"
+loaded = "Own lessons read: {count}"
+refused_title = "{file} was not read"
+refused_what = "This lesson file has a fault, so it is left out. The other lessons are not affected."
+refused_fix = "Correct the file and choose “Read again”."
+folder_failed_title = "The folder of own lessons could not be read"
+folder_failed_what = "EasyLabs could not read the folder {folder}. The lessons that come with EasyLabs are still there."
+folder_failed_fix = "Check that the folder is there and holds no more lesson files than allowed, then choose “Read again”."
+setting_failed_title = "The chosen folder of own lessons could not be read"
+setting_failed_what = "The file in the EasyLabs folder that names the folder of your own lessons cannot be used."
+setting_failed_fix = "Choose the folder again; that writes the file anew."
+
+[recent]
+open_folder = "Open project…"
+take_over = "Take over old project…"
+empty_title = "No recent projects"
+empty_hint = "Projects you open or create appear here."
+others = "More projects"
+# What assistive technology calls the line of a project and the cross beside it.
+open = "Open {name}"
+remove = "Remove {name} from the list"
+missing = "Not found: the folder is no longer there."
+checking = "Looking for the folder…"
+removed = "{name} was removed from the list."
+failed_title = "The project could not be opened"
+other_folder = "Choose another folder…"
+dismiss = "Close this message"
+
+# The area Design: the graph of the model.
+[design]
+loading = "Reading the graph"
+loading_graph = "Reading the graph {path}"
+retry = "Try again"
+dismiss = "Dismiss"
+group_title = "Group"
+
+[design.failure]
+load = "The graph {path} could not be read"
+save = "The graph could not be saved"
+check = "The graph could not be checked"
+arrange = "The graph could not be arranged"
+variant = "The variant could not be made"
+variant_discard = "The variant could not be discarded"
+places = "The graph is saved, but not where its blocks stand"
+editor = "The file could not be opened in an editor"
+
+[design.announce]
+opened = "Graph {name} opened."
+save_failed = "Saving failed. Your changes are still here."
+save_lost = "Whether the graph was saved is not known. Your changes are still here; save them again."
+saved = "Graph saved."
+saved_kept = "Graph saved. The earlier file with the places of the blocks is kept as {file}."
+places_not_saved = "The graph is saved, but not where its blocks stand. Save it again."
+changed_outside = "The graph was not saved: another program changed its file. Choose what to do."
+check_clean = "Model checked: no problems."
+check_no_output = "Checked. The model still needs an output."
+check_problems = "Model checked, problems: {count}."
+output_connected = "“{block}” is now the output of the model."
+small_model = "A small model with six blocks is in the graph."
+arranged = "The graph was arranged."
+variant_made = "Variant {block} made."
+variant_discarded = "Variant {block} discarded."
+inserted = "Block {block} inserted."
+inserted_connected = "Block {block} inserted and connected to “{source}”."
+grouped = "The blocks were grouped."
+
+[design.status]
+unsaved = "Unsaved changes"
+saving = "Saving…"
+checking = "Checking…"
+clean = "No problems"
+clean_count = "No problems · {count} parameters"
+clean_millions = "No problems · {count} M parameters"
+no_output = "No output yet"
+problems = "Problems: {count}"
+unchecked = "Not checked yet"
+
+[design.toolbar]
+undo = "Undo"
+redo = "Redo"
+fit = "Show the whole graph"
+# The tools in this menu have the titles of their actions, action_title.arrange and so on, so that
+# the search finds them by the name they have here.
+more = "More tools"
+zoom_now = "{name} (now {percent} %)"
+flow_hint = "The direction the data flows in. Changing it arranges the graph again."
+arranging = "Arranging…"
+arrange_hint = "Places every block so that wires cross as little as possible. You can undo it."
+group_hint = "Puts the chosen blocks in a named group."
+next_problem = "Next problem"
+check = "Check"
+check_now = "Check now ({key})"
+show_problem = "Show the problem"
+add_block = "Add a block"
+connect_output = "Connect the output"
+needs_block = "The model needs a block first."
+train = "Start training"
+save = "Save"
+saving = "Saving…"
+saved = "Saved"
+
+# The menu of a right click on the canvas.
+[design.menu]
+name = "What would you like to do?"
+insert_after = "Add a block after it…"
+insert_between = "Add a block in between…"
+add_here = "Add a block here…"
+disconnect = "Disconnect"
+select_all = "Select all"
+show_all = "Show the whole graph"
+
+[design.empty]
+title = "Your graph is still empty"
+hint = "A model is a chain of blocks: data goes in, an answer comes out."
+small = "Put in a small model"
+small_hint = "Six blocks, already connected. You can change everything."
+search = "Search blocks"
+template = "New project from a template…"
+
+[design.tip]
+input = "Tip: press {key} to search for a block, and start with the input."
+layer = "Next: click another block on the left. EasyLabs connects it by itself."
+output = "Almost done: click “Connect the output” above."
+
+[design.find]
+hint = "Name or kind of block"
+label = "Search in the graph"
+none = "No block in the graph matches."
+count = "Matches: {count}"
+close = "Close"
+next = "Next match"
+
+[design.check_step]
+input = "An input for your data"
+layer = "At least one block that works on it"
+output = "An output at the end"
+
+[design.no_graph]
+title = "This project has no graph yet"
+hint = "Start with an empty graph and add blocks step by step, or make a new project from a template."
+start = "Start an empty graph"
+template = "New project from a template…"
+
+[design.files]
+list = "Graphs of the project"
+new = "New graph…"
+save_as = "Save under another name…"
+reload = "Discard my changes and load the changed graph"
+replace = "Replace the file with my graph"
+changed_title = "Another program changed the graph {name}"
+leave_title = "{name} has unsaved changes"
+leave_hint = "Another graph takes its place. Save the changes first?"
+leave_save = "Save and go on"
+leave_discard = "Discard the changes"
+stay = "Stay here"
+new_title = "A new graph"
+save_as_title = "Save the graph under another name"
+create = "Make the graph"
+save_here = "Save under this name"
+cancel = "Cancel"
+name = "Name of the graph"
+name_hint = "For example: wide_model"
+name_unusable = "Use letters without accents, digits, dots, hyphens and underscores, and begin with a letter or an underscore."
+name_taken = "The project has a graph of this name already."
+still_saving = "The graph is being saved. Try again in a moment."
+layout_title = "The places of the blocks could not be read"
+layout_fix = "The graph itself is complete; EasyLabs has arranged its blocks. When you save, the file is written anew and the earlier one is kept beside it."
+
+[design.unavailable]
+title = "Graphs cannot be opened yet"
+what = "Reading and saving graphs comes with the computing core of EasyLabs, which is not connected in this version."
+why = "Without it, EasyLabs cannot read the graph of the project or write your changes back."
+fix = "Until then, the lessons show step by step how a graph is built."
+lessons = "Go to the lessons"
+
+[design.tag]
+rust = "Built in"
+formula = "Formula"
+script = "Script"
+
+[design.blocks]
+filter_all = "All"
+group_data = "Input"
+group_process = "Process"
+group_steady = "Keep it steady"
+group_experts = "Experts"
+group_output = "Output"
+group_own = "Your blocks"
+search_hint = "Search blocks"
+search = "Search blocks"
+refused = "The block could not be added"
+none = "This project has no blocks yet."
+no_match = "No block matches your search."
+clear = "Clear the search"
+own = "See your own blocks"
+own_hint = "There you also make new ones, with “New block…”."
+insert = "Insert {block}"
+source = "Source: {source}"
+
+# What each built-in block is for, in a few words below its title.
+[design.block_line]
+input_ids = "Where the data comes in"
+embedding = "Tokens become numbers"
+tied_embedding = "Serves the output, too"
+position = "Keeps track of the order"
+rope = "Order by rotation"
+linear = "Mixes numbers anew"
+gelu = "Bends each number a bit"
+attention = "Looks at earlier tokens"
+grouped_attention = "Needs less memory"
+ffn = "Works on each position"
+swiglu = "Lets only parts through"
+layernorm = "Keeps training steady"
+rmsnorm = "A lighter layer norm"
+add = "Joins two paths"
+moe_router = "Chooses experts"
+moe_scale = "How much one counts"
+head = "Turns it into the answer"
+tied_head = "Uses the shared table"
+
+[design.inspector]
+no_graph = "No graph is open."
+unknown_block = "Unknown block {block}"
+duplicate = "Duplicate"
+delete = "Delete"
+name = "Name"
+name_hint = "A name for this block"
+problems = "Problems"
+other_problems = "and {count} more"
+all_problems = "Show all {count} problems"
+variant_offer = "The variant {block} is ready. Use it at this place in the graph?"
+use_variant = "Use the variant"
+discard_variant = "Discard the variant"
+discard_question = "Really discard the variant {block}? Its files are deleted with everything you changed in it. Runs keep their own copies."
+discard_yes = "Discard it"
+discard_no = "Keep it"
+no_main = "This block has no settings."
+step_advanced = "More settings"
+source_native_note = "built in"
+source_formula_note = "formula"
+source_script_note = "script"
+step_source = "Source"
+variant_making = "Making a variant…"
+variant = "Make a variant"
+variant_hint = "Copies a block of your project that is written as a formula or a script; you can change the copy. A built-in block has no source to copy."
+inputs = "Gets data from"
+source_readonly = "Here you can only read the source. Make a variant to change a copy."
+source_native = "This block is built into the program and brings no source you could copy. Only blocks of your project that are written as a formula or a script can have a variant."
+no_inputs = "This block has no inputs."
+from_data = "from the data: {input}"
+not_connected = "not connected"
+input = "Input {input}"
+output = "Output {output}"
+details = "Details"
+shape_unknown = "not known yet"
+model = "Your model"
+blocks = "Blocks: {nodes}"
+parameters = "Parameters: {count}"
+first_steps = "Your first steps"
+rename = "Rename"
+less = "Decrease {name}"
+more = "Increase {name}"
+choose = "Click a block to change its settings."
+
+# What the usual settings of the built-in blocks are called. Their names in the files stand
+# small beside these.
+[design.param]
+width = "Width"
+vocab = "Vocabulary size"
+context = "Longest input"
+heads = "Heads"
+kv_heads = "Shared heads"
+hidden = "Inner width"
+ratio = "Factor for the inner width"
+bias = "Learn an offset"
+rope = "Order by rotation"
+theta = "Base of the rotation"
+experts = "Number of experts"
+top_k = "Experts per position"
+renormalize = "Weights add up to 1"
+expert = "Expert number"
+epsilon = "Guard against dividing by 0"
+
+# What a model lacks, in one sentence, and the button that fills it in.
+[design.fix]
+open_input = "“{block}” gets no data at the input “{input}” yet."
+connect = "Connect to “{source}”"
+missing_value = "“{block}” still needs a value for “{name}”."
+open_output = "The model output is not connected yet."
+use_value = "Use {value}"
+
+[design.source]
+choose = "Choose a block in the graph to see where it comes from."
+own = "This block belongs to your project. Change it in an editor; EasyLabs reads it again afterwards."
+readonly = "Blocks of EasyLabs cannot be changed. Make a variant to change a copy."
+open_editor = "Open in an editor"
+opening = "Opening the file in an editor."
+variant_where = "A variant is a copy in your project; this graph keeps using the original until you choose the variant."
+
+[design.outline]
+title = "Blocks in the graph"
+empty = "The graph has no blocks yet."
+problems = " · problems: {count}"
+inputs = "inputs: {count}"
+
+[design.view]
+flat = "2D"
+space = "3D"
+flat_name = "2D view: edit the graph"
+space_name = "3D view: look at the graph in space"
+hint = "The 3D view shows the same graph as boxes in the order of the data flow. It changes nothing; you edit in the 2D view."
+
+# What a person on Linux reads besides, when the window does not open.
+[last_message]
+linux_packages = "On Linux, the window needs these packages: on Ubuntu, Debian and Linux Mint mesa-vulkan-drivers, libegl1, libxkbcommon0 and libxkbcommon-x11-0, on Fedora mesa-vulkan-drivers, mesa-libEGL, libxkbcommon and libxkbcommon-x11. With the first of them the processor draws where the graphics card cannot."
+
+# The entry of EasyLabs in the menu of a Linux desktop. The settings and the first start offer it.
+[menu]
+section = "Menu of the system"
+at_first_start = "Add EasyLabs to the menu of the system"
+what = "Then you find EasyLabs among your other programs."
+files = "For that, EasyLabs puts two small files into your home folder. If you delete the folder of EasyLabs, the entry goes by itself."
+missing = "EasyLabs is not in the menu."
+here = "EasyLabs is in the menu."
+elsewhere = "The entry in the menu belongs to EasyLabs in another folder."
+make = "Add to the menu"
+take = "Have it start this EasyLabs"
+remove = "Remove from the menu"
+# What the entry itself says about EasyLabs.
+entry_kind = "Laboratory for AI models"
+entry_comment = "Build, train and study small AI models on your own computer"
+
+[menu.said]
+made = "EasyLabs is in the menu now."
+removed = "EasyLabs is not in the menu any more."
+
+[menu.task]
+read = "Looking for EasyLabs in the menu"
+change = "Changing the entry in the menu"
+
+# The check for a newer version of EasyLabs: the button in the menu "View", the setting and
+# the small window with the answer. The check only asks and tells; it never downloads a program.
+# Then the update with one click: a newer version, once the person wants it.
+[update]
+check = "Check for updates"
+check_hint = "Asks GitHub once whether there is a newer version. It is downloaded only after another click."
+check_now = "Check for updates now"
+title = "Updates"
+section = "Updates"
+at_start = "Check for updates when EasyLabs starts"
+at_start_hint = "At every start it asks GitHub once. No program is downloaded. When this is off, EasyLabs asks only after a click."
+checking = "Asking {host} for the newest version…"
+checking_hint = "EasyLabs only looks. No program is downloaded yet."
+cancel = "Cancel"
+cancelled = "The check for updates was cancelled. A request already under way ends by itself and its answer is not shown."
+close = "Close"
+retry = "Try again"
+up_to_date = "EasyLabs is up to date"
+up_to_date_text = "You have version {current}, the newest published version."
+newer = "Version {version} is available"
+newer_text = "You have version {current}."
+released = "Published on {date}"
+# The day a version was published: {year}, {month} and {day} as digits.
+date = "{year}-{month}-{day}"
+changes = "What changed"
+no_notes = "The release names no changes."
+notes_cut = "Shortened here. The download page shows the whole text."
+page = "Download page"
+open_page = "Open download page"
+page_hint = "This address opens in your browser."
+page_failed = "The page could not be opened ({code}). You can copy the address above into your browser."
+ahead = "This version is newer than the newest published one"
+ahead_text = "You have version {current}; the newest published version is {latest}."
+nothing = "No version is published yet"
+nothing_text = "The list of releases is still empty. You have version {current}."
+none_suitable = "No published version fits"
+none_suitable_text = "The list of releases has entries, but none of them is a version for you. You have version {current}."
+left_out = "Left out are drafts, pre-releases and names that are not versions."
+left_out_pre = "Left out are drafts and names that are not versions."
+none_newer = "No newer version found"
+none_newer_text = "You have version {current}. None of the entries EasyLabs looked at is newer."
+ahead_partial_text = "You have version {current}; the newest among the entries EasyLabs looked at is {latest}."
+range = "EasyLabs looked at the {count} most recent entries of the list of releases; older entries were not part of the answer."
+skipped = "Entries of the list that could not be read were left out: {count}."
+not_set_up = "Not set up yet"
+failed = "No answer about updates"
+# The button in the status bar, there only once a newer version is known.
+to = "Update to {version}"
+to_hint = "Shows what is new in this version. It is downloaded only after another click."
+# About a newer version that carries our signature: {size} is that of its package, {host} where
+# it is downloaded from.
+signed = "{version}, {size}, from {host}. Our signature is valid."
+now = "Update now"
+now_hint = "EasyLabs downloads {size}, closes and opens again with the new version. Your projects and settings stay as they are."
+loading = "Downloading version {version}…"
+testing = "Checking version {version}…"
+loading_hint = "When it is ready, EasyLabs closes and opens again with it."
+stopped = "The update was cancelled. Your EasyLabs stays as it is."
+ready = "Version {version} is ready"
+ready_text = "As soon as EasyLabs closes, the new version takes its place and opens."
+later = "Not now"
+not_taken = "EasyLabs does not take version {version}"
+did_not_happen = "The update failed. You still have {version}."
+done = "You now have EasyLabs {version}."
+
+# The window with the real core: settings of an earlier version, and closing while runs go on.
+[live]
+take_over_copied = "The approved project folders of an earlier version of the command line were taken over. The earlier file stays where it was."
+take_over_kept_both = "An earlier version of the command line kept other approved project folders. Both were left as they are; the current ones apply. Approve a project again if it is missing."
+take_over_refused = "The approved project folders of an earlier version of the command line were not taken over. Approve your projects again when you open them."
+close_title = "Runs are still going"
+close_body = "Still computing: {runs}. Closing stops each run and keeps its last state. You can continue it later."
+close_stop = "Stop runs and close"
+close_keep = "Keep EasyLabs open"
+closing = "Stopping the runs… EasyLabs closes when they have stopped."
+close_slow = "The runs did not stop in time. EasyLabs stays open; try closing again."
+task_stop_runs = "Stopping the runs"
+project_title = "Close the project while a run goes on?"
+project_title_other = "Open another project while a run goes on?"
+project_keep = "Keep the project open"
+project_stop = "Stop the run and close the project"
+project_stop_other = "Stop the run and open the other project"
+project_let_go = "Disconnect and close the project"
+project_let_go_other = "Disconnect and open the other project"
+
+# The window "Try it": an input for the model of a run, and its answer.
+[try_out]
+loading_runs = "Reading the runs of the project"
+loading_model = "Reading what this model takes as an input"
+ask = "Let the model answer"
+chosen = "{name} (chosen)"
+percent = "{number} %"
+percent_below = "below {number} %"
+
+[try_out.empty]
+no_project = "No project is open"
+no_project_hint = "Open a project with a trained model first; then you can give its model an input here."
+no_run = "There is no trained model yet"
+no_run_hint = "Start a run in the area Train. As soon as it has saved its state for the first time (checkpoint), you can try its model out here."
+no_checkpoint = "No run has saved its state yet"
+no_checkpoint_hint = "A run saves its state every few steps and at its end (checkpoint). Let one go on until then, then come back."
+go_to_train = "Go to Train"
+
+[try_out.problem]
+runs = "The runs could not be read"
+model = "This model cannot be tried out"
+refused = "The model was not asked"
+failed = "The answer broke off"
+general = "It failed with the code {code}."
+general_fix = "Try it again. If it fails again, the technical details say more."
+
+[try_out.model]
+now = "Model: {run} (change or compare)"
+run = "Run"
+checkpoint = "State of the training (checkpoint)"
+step = "After step {step}"
+last_step = "After step {step}, the last one"
+no_checkpoint = "This run has no checkpoint that can be tried out."
+first = "First model"
+second = "Second model"
+beside = "Compare with a second model, with the same input and the same seed"
+reload = "Refresh"
+
+[try_out.input]
+title = "Write something, the model answers"
+title_text = "Start a sentence, your model goes on"
+label = "Input"
+text = "Any text will do. Words from your data work best."
+characters = "The model knows only these characters: {known}"
+names = "Names with spaces between them. The model knows only these: {known}"
+numbers = "Whole numbers from 0 to {last}, with spaces or commas between them."
+numbers_why = "The dataset of this run does not say what its numbers stand for, so the input and the answer are numbers as well."
+classes = "This model does not write; it says which of these classes the input belongs to: {known}."
+length = "{count} of at most {most} tokens"
+too_long = "The input has {count} tokens; this model reads at most {most}. Shorten it."
+space = "[space]"
+more = "and {count} more"
+examples = "Examples the run was not trained on"
+next_example = "Insert an example"
+own = "Your own input"
+waiting = "The input follows as soon as the model is read."
+
+[try_out.settings]
+title = "How the answer is chosen"
+hint = "As they are set at first, the same input always gives the same answer. With a temperature above 0 the model draws, and the seed makes the draw repeatable."
+unused = "This model answers with classes. These settings change nothing about it."
+unusable = "One of the settings under “How the answer is chosen” cannot be used. Its field says why."
+defaults = "Back to the answer that repeats"
+
+[try_out.setting]
+length = "Length in tokens"
+length_help = "How many tokens the model writes."
+length_range = "Enter a whole number from 1 to {most}."
+temperature = "Temperature"
+temperature_help = "0 always takes the likeliest token; the higher, the more even the draw."
+temperature_range = "Enter a number of 0 or more, such as 0.7."
+top_k = "Draw only from this many of the likeliest (top-k)"
+top_k_help = "0 leaves all of them."
+top_k_range = "Enter a whole number of 0 or more."
+top_p = "Draw only from the likeliest up to this share (top-p)"
+top_p_help = "1 leaves all of them."
+top_p_range = "Enter a number above 0 and up to 1, such as 0.9."
+penalty = "Repetition penalty"
+penalty_help = "Above 1, a token already in view becomes less likely; 1 is off. In other programs the same number often acts more strongly."
+penalty_range = "Enter a number above 0, such as 1.2."
+seed = "Seed of the draw"
+seed_help = "The same seed draws the same answer again."
+seed_range = "Enter a whole number of 0 or more."
+
+[try_out.answer]
+title = "The answer"
+of = "{run}, step {step}"
+starting = "The input is checked and the model is loaded"
+progress = "{done} of {length} tokens"
+stopping = "The answer is being stopped"
+finished = "The answer is done."
+cut = "The answer has reached its set length."
+go_on = "Keep writing"
+stopped = "Stopped. What the model wrote before stays."
+earlier_blocks = "An earlier version of EasyLabs wrote this checkpoint, with revision {written} of the built-in blocks; this version computes with revision {current}. Some blocks compute differently now, so the answer may differ from the one the model gave then."
+unknown_blocks = "EasyLabs cannot tell with which revision of the built-in blocks this checkpoint was written. It may come from a newer version of EasyLabs. This version computes with revision {current}, so the answer may differ from the one the model gave then."
+right = "Right answer in the data"
+text = "What the model wrote"
+chances = "How likely the model found each token"
+previous = "Previous token"
+next = "Next token"
+position = "Token {position} of {count}"
+others = "The other classes, {count} of them, are less likely."
+nonsense = "Does it sound like nonsense? That is normal for small models trained briefly. More text to learn from or more steps can help."
+closer = "Look closer: probabilities and command"
+
+[try_out.command]
+title = "The same on the command line"
+copy = "Copy the command"
+none = "No command is shown for this input ({code}): it holds a character that cannot be put into a command line safely, such as a quotation mark or a line break."
+
+[try_out.announce]
+finished = "{run}: the answer is done."
+cut = "{run}: the answer has reached its set length."
+stopped = "{run}: the answer was stopped."
+refused = "{run} was not asked; the window says why."
+failed = "{run}: the answer broke off; the window says why."
+
+# The window "Agents" and the way to it. The title is named in messages of the core and of the
+# command line too: it stays "Agents" there and here.
+[agents]
+title = "Agents"
+what = "Agents are AI assistants in other programs. You can let them read a project and propose changes to it. A proposal changes nothing before you accept it."
+who_needs_it = "If you use none, there is nothing to do here."
+no_project = "Open a project first: you decide for each project what agents may see of it."
+open_window = "Agents of this project…"
+read_only = "This project came from elsewhere and is open for reading only. Agents see nothing of it before you approve it."
+approve = "Approve the project…"
+look_again = "Look again"
+reading = "Reading what agents proposed…"
+status_hint = "Shows what agents want to change in this project. A proposal changes nothing before you accept it."
+broken_off_hint = "A file of the project may hold part of the change. Opens the window “Agents”, where you can put the files back."
+# The proposals.
+proposals = "Proposals"
+none_waits = "No proposal waits for you."
+number = "Proposal {number}"
+more_wait = "The project holds more proposals than are listed here. Decide on these first."
+unusable = "This proposal cannot be carried out"
+calls_itself = "The name its program gives itself, not checked by EasyLabs:"
+no_name = "(no name given)"
+made = "Made"
+made_as_written = "Made, as its file says"
+file = "File"
+new_file = "There is no such file yet. Accepting makes it."
+says = "Words of the agent, not checked by EasyLabs:"
+changes = "What changes in the file"
+counts = "Lines removed: {removed}. Lines added: {added}."
+legend = "“-” marks a removed line, “+” an added one."
+show_more = "Show more lines"
+show_line = "Show the whole line"
+accept = "Accept"
+accept_hint = "Accepting writes the file as shown. EasyLabs keeps no copy of the file as it is now."
+reject = "Reject…"
+reject_question = "Reject this proposal? It is removed; the file it is for stays as it is."
+reject_yes = "Reject it"
+reject_no = "Keep it"
+undo = "Put the files back"
+not_undoable = "This change cannot be undone here"
+graph_kept = "The graph shown in “Design” has changes that are not saved, so it was not replaced there. When you save it, EasyLabs asks which of the two is to stay."
+recipe_kept = "The recipe file was changed, but you had already changed the form in “Train”, so the form keeps your values. When you save the recipe, EasyLabs asks which of the two is to stay."
+# What agents may see.
+access = "What agents may see"
+is_open = "Agents may read this project."
+is_closed = "Agents see nothing of this project."
+always = "With your permission they read the graphs, the recipes, the blocks and the figures of the runs, and propose changes. Over this connection they run nothing and change nothing themselves. An agent that may run commands on this computer is not bound by that."
+goes_on = "What an agent reads goes to its program, and often on to the company that runs its language model. EasyLabs neither sees that nor can stop it."
+besides = "Allow logs and data entries too"
+when_open = "Taking something back holds from the next request of an agent on. What you add is read by agents that connect from now on."
+let_in = "Let agents read this project"
+keep_out = "Close the project to agents"
+# Connecting the program of an agent.
+connect = "Connect the program of an agent"
+connect_how = "Enter this in the program of your agent as an MCP server. The program then starts EasyLabs itself, on this computer; no network connection is opened."
+copy_entry = "Copy the entry"
+no_program = "The program that agents talk to (easylabs, the command line) does not lie beside this window's program, so there is no entry to copy. Put both programs into one folder, then look again."
+# What agents asked for.
+calls = "What agents asked for"
+calls_hint = "The newest first. The name at the end is what each program calls itself."
+no_tool = "an unknown tool"
+answered = "answered"
+refused = "refused ({code})"
+
+# Why a proposal cannot be accepted now.
+[agents.blocked]
+changed_since = "The file was changed after the agent read it, so the proposal cannot be accepted: it would undo that change. Reject it and let the agent look at the file again."
+unsaved = "This graph is open in “Design” with changes that are not saved. Save or undo them first."
+
+# The kinds of content that are released one by one.
+[agents.release]
+logs = "The event logs of the runs"
+logs_hint = "Every line a run wrote, with the messages of failures. They can name files and settings of this computer."
+samples = "Entries of the datasets"
+samples_hint = "Rows and texts of your data. Leave this off for data that must not leave this computer."
+
+# What was done.
+[agents.done]
+open = "Agents may read this project now."
+closed = "Agents see nothing of this project any more."
+accepted = "The proposal was accepted: {file} was written."
+rejected = "The proposal was rejected and removed."
+undone = "The files were put back. The proposal waits for you again."
+
+# What failed, as a headline.
+[agents.failed]
+read = "The proposals could not be read"
+access = "What agents may see could not be changed"
+accept = "The proposal was not accepted"
+reject = "The proposal was not removed"
+undo = "The files could not be put back"
+
+[plural.agents_status]
+one = "{count} proposal of an agent"
+other = "{count} proposals of agents"
+
+[plural.agents_broken_off]
+one = "{count} change of an agent was broken off"
+other = "{count} changes of agents were broken off"
+
+[plural.agents_waiting]
+one = "{count} proposal waits for your decision."
+other = "{count} proposals wait for your decision."
+
+[plural.agents_same]
+one = "{count} line stays as it is"
+other = "{count} lines stay as they are"
+
+[plural.agents_cut]
+one = "{count} more character of this line is not shown"
+other = "{count} more characters of this line are not shown"
+
+[plural.agents_left]
+one = "{count} more line is not shown yet."
+other = "{count} more lines are not shown yet."
+
+[plural.agents_unseen]
+one = "Accepting is possible once you have seen every change: {count} line is not shown yet."
+other = "Accepting is possible once you have seen every change: {count} lines are not shown yet."
+
+[plural.agents_unseen_ends]
+one = "Accepting is possible once you have seen every change: {count} long line is not shown to its end."
+other = "Accepting is possible once you have seen every change: {count} long lines are not shown to their end."
+
+[plural.agents_older]
+one = "{count} older request is not listed."
+other = "{count} older requests are not listed."
+
+# The menu a Mac shows for the program.
+[mac_menu]
+about = "About EasyLabs"
+services = "Services"
+hide = "Hide EasyLabs"
+hide_others = "Hide Others"
+show_all = "Show All"
+quit = "Quit EasyLabs"

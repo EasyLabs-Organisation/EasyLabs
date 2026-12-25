@@ -1,0 +1,66 @@
+{
+  "compute": {
+    "device": "CPU",
+    "gpu_or_npu_used": false,
+    "job_worker_mutex": "per_process",
+    "ram_budget_mib": 32,
+    "ram_is_os_limit": false,
+    "requested": {
+      "cpu_logical_budget": 4,
+      "gpu_percent_requested": 0,
+      "npu_percent_requested": 0,
+      "ram_mib_budget": 256,
+      "schema": "kb-compute-profile-v1",
+      "vram_mib_requested": 0
+    },
+    "trainer_threads": 1
+  },
+  "evaluation": {
+    "after": {
+      "exact_answers": 2,
+      "nats_per_target": 0.06526158210657189,
+      "target_hits": 6,
+      "targets": 6
+    },
+    "before": {
+      "exact_answers": 0,
+      "nats_per_target": 5.4647995378293395,
+      "target_hits": 0,
+      "targets": 6
+    },
+    "changed_cases": [
+      {
+        "after": true,
+        "before": false,
+        "id": 1
+      },
+      {
+        "after": true,
+        "before": false,
+        "id": 2
+      }
+    ],
+    "eval_sha256": "f462e947de4237624c608b6ad88d0695df83cf20dee4642faeecf92da3df7f1f",
+    "examples": 2,
+    "pretraining_updates": 96,
+    "provenance": {
+      "baseline_weights_sha256": "c04fa85550aa7c81b1bfcedd2e7dfe90dbf560528489465cc0b309503344b99f",
+      "candidate_weights_sha256": "17e2f1b1c97d3edbc1bcf14496c07f6396f18f14d1a8a45417248b226fc7fb65",
+      "context_window": 4,
+      "engine": "kb-neural-text-v1",
+      "optimizer": "deterministic-sgd-cyclic",
+      "pre_lr_bits": 1034147594,
+      "seed": 17,
+      "sft_lr_bits": 1039516303,
+      "sft_sha256": "8bd22a22d26ffa93a8862e9c2a32a89b8d4d07a2fb2032f3e767c7ecfcccbbeb",
+      "tokenizer": "utf8-bytes+bos/sep/eos",
+      "train_sha256": "2c9c07653827edef008206648f429c7bc9bf2214986fba3608a61e4010634868",
+      "width": 12
+    },
+    "schema": "kb-neural-text-eval-v1",
+    "scope": "Pinned byte-LM fixture, teacher-forced loss plus greedy exact response including EOS. Exact-match split safeguards do not detect paraphrases or shared underlying sources.",
+    "sft_updates": 256
+  },
+  "schema": "kb-text-worker-report-v1",
+  "source_manifest_sha256": "7302cfb782030f15525811f24cc7834e352806b5b9d6c4a1a533c1f14486973f"
+}

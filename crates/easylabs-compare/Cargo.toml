@@ -1,0 +1,16 @@
+[package]
+name = "easylabs-compare"
+description = "The logic behind the Compare area of EasyLabs: run summaries, differences between recipes and graphs, and an honest comparison of runs."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+easylabs-ir = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[lints]
+workspace = true

@@ -1,0 +1,1520 @@
+# The EasyLabs glossary: every entry in English and German.
+#
+# Each entry has a term, one sentence in everyday language (summary), a few sentences with
+# more detail, related entries (see_also), and optionally the blocks and error codes it
+# explains, so that the window can answer "What is this?" for a block or a code.
+
+schema_version = 1
+
+[[groups]]
+id = "numbers-and-shapes"
+
+[groups.title]
+en = "Numbers and shapes"
+de = "Zahlen und Formen"
+
+[[groups]]
+id = "training"
+
+[groups.title]
+en = "Training"
+de = "Training"
+
+[[groups]]
+id = "parts-of-a-model"
+
+[groups.title]
+en = "Parts of a model"
+de = "Teile eines Modells"
+
+[[groups]]
+id = "language-and-scores"
+
+[groups.title]
+en = "Language and scores"
+de = "Sprache und Bewertungen"
+
+[[groups]]
+id = "data-and-checking"
+
+[groups.title]
+en = "Data and checking"
+de = "Daten und Prüfen"
+
+[[groups]]
+id = "using-a-model"
+
+[groups.title]
+en = "Using a model"
+de = "Ein Modell benutzen"
+
+[[groups]]
+id = "computers-and-files"
+
+[groups.title]
+en = "Computers and files"
+de = "Rechner und Dateien"
+
+[[groups]]
+id = "easylabs-concepts"
+
+[groups.title]
+en = "EasyLabs concepts"
+de = "Begriffe aus EasyLabs"
+
+[[entries]]
+id = "tensor"
+group = "numbers-and-shapes"
+see_also = ["shape", "data-type", "parameter"]
+
+[entries.term]
+en = "Tensor"
+de = "Tensor"
+
+[entries.summary]
+en = "A block of numbers that can have any number of directions."
+de = "Ein Block aus Zahlen, der beliebig viele Richtungen haben kann."
+
+[entries.detail]
+en = "A single number is a tensor with no directions (called axes), a list has one axis, a table has two, a stack of tables has three. Everything a model receives, computes and learns is held in tensors. Every tensor has a shape and a data type."
+de = "Eine einzelne Zahl ist ein Tensor ohne Richtung (Achse), eine Liste hat eine Achse, eine Tabelle zwei, ein Stapel von Tabellen drei. Alles, was ein Modell bekommt, berechnet und lernt, steckt in Tensoren. Jeder Tensor hat eine Form und einen Datentyp."
+
+[[entries]]
+id = "shape"
+group = "numbers-and-shapes"
+see_also = ["tensor", "batch", "graph", "linear-layer"]
+codes = ["EL-API-121", "EL-API-124", "EL-API-125", "EL-API-237"]
+
+[entries.term]
+en = "Shape"
+de = "Form"
+
+[entries.summary]
+en = "The list that says how long a tensor is along each of its axes."
+de = "Die Liste, die sagt, wie lang ein Tensor entlang jeder seiner Achsen ist."
+
+[entries.detail]
+en = "A table with 8 rows and 3 columns has the shape `[8, 3]`. In a language model, `[8, 16, 32]` could mean 8 examples, 16 positions in each, and 32 numbers per position. Most blocks only work when the shapes of their inputs fit, so a shape mismatch is a common first error when you connect blocks. Some lengths can be named instead of numbered, for example `batch` or `seq`; such a length is fixed only when a run starts."
+de = "Eine Tabelle mit 8 Zeilen und 3 Spalten hat die Form `[8, 3]`. In einem Sprachmodell kann `[8, 16, 32]` bedeuten: 8 Beispiele mit je 16 Positionen und 32 Zahlen pro Position. Die meisten Bausteine funktionieren nur, wenn die Formen ihrer Eingänge zusammenpassen. Deshalb ist eine nicht passende Form ein häufiger erster Fehler beim Verbinden von Bausteinen. Manche Längen haben einen Namen statt einer Zahl, zum Beispiel `batch` oder `seq`; eine solche Länge steht erst fest, wenn ein Lauf beginnt."
+
+[[entries]]
+id = "data-type"
+group = "numbers-and-shapes"
+see_also = ["tensor", "token", "embedding"]
+codes = ["EL-API-123"]
+
+[entries.term]
+en = "Data type"
+de = "Datentyp"
+
+[entries.summary]
+en = "The kind of number a tensor holds."
+de = "Die Art von Zahl, die ein Tensor enthält."
+
+[entries.detail]
+en = "Model values are usually decimal numbers (`f32`, a 32-bit floating-point number). Token ids are whole numbers (`i64`). Yes/no values have the type `bool`. A block that needs decimal numbers cannot take token ids directly; an embedding turns the ids into decimal vectors first."
+de = "Modellwerte sind meist Dezimalzahlen (`f32`, eine 32-Bit-Gleitkommazahl). Token-Nummern sind ganze Zahlen (`i64`). Ja/Nein-Werte haben den Typ `bool`. Ein Baustein, der Dezimalzahlen braucht, kann Token-Nummern nicht direkt annehmen; eine Einbettung macht aus den Nummern zuerst Dezimalvektoren."
+
+[[entries]]
+id = "parameter"
+group = "numbers-and-shapes"
+see_also = ["linear-layer", "embedding", "learning-rate", "block"]
+
+[entries.term]
+en = "Parameter"
+de = "Parameter"
+
+[entries.summary]
+en = "A number the model learns, or a setting you choose; the word has both meanings."
+de = "Eine Zahl, die das Modell lernt, oder eine Einstellung, die du wählst; das Wort hat beide Bedeutungen."
+
+[entries.detail]
+en = "In a model, the parameters are all the numbers that training changes: weights, biases and lookup tables. \"A model with 100,000 parameters\" counts them. In EasyLabs forms, the \"parameters\" of a block are settings you choose before training, such as a width or a learning rate. Strictly speaking those are called hyperparameters, because training does not change them."
+de = "In einem Modell sind die Parameter alle Zahlen, die das Training verändert: Gewichte, Biaswerte und Nachschlagetabellen. „Ein Modell mit 100.000 Parametern“ zählt sie. In den Formularen von EasyLabs sind die „Parameter“ eines Bausteins Einstellungen, die du vor dem Training wählst, etwa eine Breite oder eine Lernrate. Genau genommen heißen sie Hyperparameter, weil das Training sie nicht verändert."
+
+[[entries]]
+id = "batch"
+group = "training"
+see_also = ["step", "shape", "epoch"]
+
+[entries.term]
+en = "Batch"
+de = "Batch"
+
+[entries.summary]
+en = "A group of examples that are handled together in one step."
+de = "Eine Gruppe von Beispielen, die zusammen in einem Schritt verarbeitet werden."
+
+[entries.detail]
+en = "Instead of learning from one example at a time, the model looks at several at once and uses the average over them. A bigger batch gives a steadier estimate of the right direction and needs more memory; a smaller batch is noisier but cheaper. In a shape, the batch is usually the first axis."
+de = "Statt von einem Beispiel nach dem anderen zu lernen, schaut das Modell auf mehrere gleichzeitig und nimmt den Durchschnitt. Ein größerer Batch ergibt eine ruhigere Schätzung der richtigen Richtung und braucht mehr Speicher; ein kleinerer ist unruhiger, aber billiger. In einer Form ist der Batch in der Regel die erste Achse."
+
+[[entries]]
+id = "step"
+group = "training"
+see_also = ["batch", "loss", "gradient", "optimizer", "epoch"]
+
+[entries.term]
+en = "Step"
+de = "Schritt"
+
+[entries.summary]
+en = "One round of learning: look at a batch, measure the loss, change the parameters a little."
+de = "Eine Lernrunde: einen Batch ansehen, den Verlust messen, die Parameter ein wenig ändern."
+
+[entries.detail]
+en = "A step has four parts. The model computes its output for the batch (the forward pass), the loss measures the error, the gradients are computed, and the optimizer updates the parameters. EasyLabs states the length of a run in steps."
+de = "Ein Schritt hat vier Teile. Das Modell berechnet seine Ausgabe für den Batch (Vorwärtsdurchlauf), der Verlust misst den Fehler, die Gradienten werden berechnet, und der Optimierer ändert die Parameter. EasyLabs gibt die Länge eines Laufs in Schritten an."
+
+[[entries]]
+id = "epoch"
+group = "training"
+see_also = ["step", "batch", "dataset"]
+
+[entries.term]
+en = "Epoch"
+de = "Epoche"
+
+[entries.summary]
+en = "One complete pass through the training data."
+de = "Ein vollständiger Durchgang durch die Trainingsdaten."
+
+[entries.detail]
+en = "If the dataset has 1,000 examples and a batch holds 10, one epoch takes about 100 steps. A recipe states its length in steps, so the number of epochs is roughly the number of steps times the batch size, divided by the number of training examples."
+de = "Hat der Datensatz 1.000 Beispiele und ein Batch 10, dann dauert eine Epoche etwa 100 Schritte. Ein Rezept gibt seine Länge in Schritten an; die Zahl der Epochen ist also ungefähr die Zahl der Schritte mal die Batchgröße, geteilt durch die Zahl der Trainingsbeispiele."
+
+[[entries]]
+id = "loss"
+group = "training"
+see_also = ["cross-entropy", "loss-curve", "gradient", "formula"]
+
+[entries.term]
+en = "Loss"
+de = "Verlust"
+
+[entries.summary]
+en = "One number that says how wrong the model is; training tries to make it smaller."
+de = "Eine Zahl, die sagt, wie falsch das Modell liegt; das Training versucht, sie zu verkleinern."
+
+[entries.detail]
+en = "The loss is computed from the model's output and the correct answer for a batch. A lower loss means a better fit to that batch. Losses of different kinds, or on different data, cannot be compared with each other. In EasyLabs the loss is a block that you can swap, or write yourself as a formula."
+de = "Der Verlust wird aus der Ausgabe des Modells und der richtigen Antwort für einen Batch berechnet. Ein kleinerer Verlust heißt: besser an diesen Batch angepasst. Verluste verschiedener Art oder auf verschiedenen Daten lassen sich nicht miteinander vergleichen. In EasyLabs ist der Verlust ein Baustein, den du austauschen oder selbst als Formel schreiben kannst."
+
+[[entries]]
+id = "loss-curve"
+group = "training"
+see_also = ["loss", "learning-rate", "not-finite-value", "overfitting"]
+
+[entries.term]
+en = "Loss curve"
+de = "Verlustkurve"
+
+[entries.summary]
+en = "The line that shows the loss at every step."
+de = "Die Linie, die den Verlust bei jedem Schritt zeigt."
+
+[entries.detail]
+en = "In a run that goes well, the curve usually falls quickly at first and then flattens out. It is usually jagged, because every batch is different. The shape alone does not prove that the model works; read it together with the answers of the model and, where there is one, the validation loss. A curve that climbs, jumps, or stops because the loss is no longer a usable number points to a problem. A learning rate that is too large is one possible cause; invalid data and a mistake in an own formula are others."
+de = "Bei einem Lauf, der gut läuft, fällt die Kurve meist zuerst schnell und flacht dann ab. Sie ist meist gezackt, weil jeder Batch anders ist. Die Form allein beweist nicht, dass das Modell etwas taugt; lies sie zusammen mit den Antworten des Modells und, wo es ihn gibt, dem Validierungsverlust. Eine Kurve, die steigt, springt oder abbricht, weil der Verlust keine brauchbare Zahl mehr ist, weist auf ein Problem hin. Eine zu große Lernrate ist eine mögliche Ursache; ungültige Daten und ein Fehler in einer eigenen Formel sind andere."
+
+[[entries]]
+id = "gradient"
+group = "training"
+see_also = ["loss", "learning-rate", "optimizer", "acceptance-check"]
+codes = ["EL-API-306"]
+
+[entries.term]
+en = "Gradient"
+de = "Gradient"
+
+[entries.summary]
+en = "For every parameter, the direction in which the loss would grow fastest."
+de = "Für jeden Parameter die Richtung, in der der Verlust am schnellsten wachsen würde."
+
+[entries.detail]
+en = "The gradient tells you how strongly the loss changes if you nudge a parameter. Plain gradient descent moves each parameter a small step in the opposite direction. An example: for the loss w² at w = 1 the gradient is 2. With the learning rate 0.1, w moves to 1 − 0.1 × 2 = 0.8, and the loss falls from 1 to 0.64. With the learning rate 1, w jumps to −1 and the loss stays at 1: the step was too big. Optimizers with a memory, such as SGD with momentum or AdamW, combine the current gradient with earlier ones, so their step is not always opposite to the current gradient and can even go the other way for a while. EasyLabs derives gradients automatically from the operations a block uses, by running the calculation backwards (this is called backpropagation), so a block only has to describe the forward calculation."
+de = "Der Gradient sagt, wie stark sich der Verlust ändert, wenn du einen Parameter ein wenig verschiebst. Der einfache Gradientenabstieg bewegt jeden Parameter einen kleinen Schritt in die Gegenrichtung. Ein Beispiel: Für den Verlust w² bei w = 1 ist der Gradient 2. Mit der Lernrate 0,1 geht w auf 1 − 0,1 × 2 = 0,8, und der Verlust fällt von 1 auf 0,64. Mit der Lernrate 1 springt w auf −1, und der Verlust bleibt bei 1: Der Schritt war zu groß. Optimierer mit Gedächtnis, etwa SGD mit Momentum oder AdamW, verbinden den aktuellen Gradienten mit früheren; ihr Schritt zeigt deshalb nicht immer genau gegen den aktuellen Gradienten und kann eine Zeit lang sogar in die andere Richtung gehen. EasyLabs leitet Gradienten automatisch aus den Rechenoperationen eines Bausteins ab, indem es die Rechnung rückwärts durchläuft (das nennt man Backpropagation). Ein Baustein muss deshalb nur die Vorwärtsrechnung beschreiben."
+
+[[entries]]
+id = "learning-rate"
+group = "training"
+see_also = ["learning-rate-schedule", "optimizer", "loss-curve"]
+
+[entries.term]
+en = "Learning rate"
+de = "Lernrate"
+
+[entries.summary]
+en = "How big each learning step is."
+de = "Wie groß jeder Lernschritt ist."
+
+[entries.detail]
+en = "The optimizer scales its update by the learning rate. Too small, and learning is slow. Too large, and the loss jumps around, becomes not finite, or stays where it is because every step overshoots. Good values depend on the model, the optimizer and the data; a practical approach is to try a few values that differ by a factor of ten and compare the runs. In EasyLabs the learning rate at each step comes from the learning-rate schedule."
+de = "Der Optimierer skaliert seine Änderung mit der Lernrate. Ist sie zu klein, lernt das Modell langsam. Ist sie zu groß, springt der Verlust herum, wird nicht endlich oder bleibt, wo er ist, weil jeder Schritt über das Ziel hinausschießt. Gute Werte hängen von Modell, Optimierer und Daten ab; praktisch probiert man einige Werte, die sich um den Faktor zehn unterscheiden, und vergleicht die Läufe. In EasyLabs kommt die Lernrate jedes Schritts aus dem Lernratenplan."
+
+[[entries]]
+id = "optimizer"
+group = "training"
+see_also = ["sgd", "adamw", "learning-rate", "block"]
+
+[entries.term]
+en = "Optimizer"
+de = "Optimierer"
+
+[entries.summary]
+en = "The rule that changes the parameters, using the gradients."
+de = "Die Regel, die die Parameter mithilfe der Gradienten ändert."
+
+[entries.detail]
+en = "Plain SGD uses only the current gradient. Others, such as AdamW, remember earlier gradients and adapt the step for each parameter. In EasyLabs an optimizer is a block, so it can be exchanged or varied."
+de = "Das einfache SGD nutzt nur den aktuellen Gradienten. Andere, etwa AdamW, merken sich frühere Gradienten und passen den Schritt für jeden Parameter an. In EasyLabs ist ein Optimierer ein Baustein; er lässt sich also austauschen oder abwandeln."
+
+[[entries]]
+id = "sgd"
+group = "training"
+see_also = ["optimizer", "gradient", "adamw"]
+blocks = ["std.sgd"]
+
+[entries.term]
+en = "SGD"
+de = "SGD"
+
+[entries.summary]
+en = "The simplest optimizer: subtract the gradient, scaled by the learning rate."
+de = "Der einfachste Optimierer: den mit der Lernrate skalierten Gradienten abziehen."
+
+[entries.detail]
+en = "With its default settings, for every parameter: new value = old value − learning rate × gradient. Its options `momentum` and `weight_decay` add a memory of earlier steps and a pull towards zero. \"Stochastic\" means that each step uses a random batch instead of all the data. SGD is easy to understand and usually more sensitive to the learning rate than AdamW."
+de = "Mit seinen Voreinstellungen gilt für jeden Parameter: neuer Wert = alter Wert − Lernrate × Gradient. Seine Optionen `momentum` und `weight_decay` fügen ein Gedächtnis früherer Schritte und einen Zug gegen null hinzu. „Stochastisch“ heißt: Jeder Schritt benutzt einen zufälligen Batch statt aller Daten. SGD ist leicht zu verstehen und reagiert meist empfindlicher auf die Lernrate als AdamW."
+
+[[entries]]
+id = "adamw"
+group = "training"
+see_also = ["optimizer", "sgd", "learning-rate", "overfitting"]
+blocks = ["std.adamw"]
+
+[entries.term]
+en = "AdamW"
+de = "AdamW"
+
+[entries.summary]
+en = "An optimizer that adapts the step size for each parameter and pulls weights gently towards zero."
+de = "Ein Optimierer, der die Schrittgröße für jeden Parameter anpasst und Gewichte sanft gegen null zieht."
+
+[entries.detail]
+en = "It keeps running averages of each parameter's gradient and of the square of that gradient, and uses them to scale the update. The \"W\" means that weight decay is applied directly to the weights: at every step each weight shrinks by a tiny share, which keeps weights small. Values often used elsewhere are 0.9 and 0.999 for the two averages, 1e-8 for a small safety term and 0.01 for the weight decay; the page of the block lists what this version uses."
+de = "Er führt für jeden Parameter laufende Mittelwerte des Gradienten und des quadrierten Gradienten und skaliert damit die Änderung. Das „W“ bedeutet: Die Gewichtsabnahme (Weight Decay) wirkt direkt auf die Gewichte. Bei jedem Schritt schrumpft jedes Gewicht um einen winzigen Anteil, was die Gewichte klein hält. Anderswo üblich sind 0,9 und 0,999 für die beiden Mittelwerte, 1e-8 als kleiner Sicherheitswert und 0,01 für die Gewichtsabnahme; die Seite des Bausteins nennt, was diese Version verwendet."
+
+[[entries]]
+id = "learning-rate-schedule"
+group = "training"
+see_also = ["learning-rate", "step", "formula"]
+blocks = ["std.constant", "std.cosine"]
+
+[entries.term]
+en = "Learning-rate schedule"
+de = "Lernratenplan"
+
+[entries.summary]
+en = "A rule that sets the learning rate for every step."
+de = "Eine Regel, die die Lernrate für jeden Schritt festlegt."
+
+[entries.detail]
+en = "A constant schedule keeps one value for the whole run. A cosine schedule can begin with a warm-up, in which the rate rises in a straight line to the base rate; then it falls along half a cosine curve to a low final value, which it reaches at the last step. The warm-up has to end before the last step; otherwise the run stops at its first step with a message. Lowering the rate towards the end often helps the loss to settle further. In EasyLabs a schedule knows the current step and the total number of steps of the run."
+de = "Ein konstanter Plan behält einen Wert für den ganzen Lauf. Ein Kosinusplan kann mit einer Aufwärmphase beginnen, in der die Rate in einer geraden Linie bis zur Grundrate steigt; danach fällt sie entlang einer halben Kosinuskurve bis zu einem niedrigen Endwert, den sie im letzten Schritt erreicht. Die Aufwärmphase muss vor dem letzten Schritt enden; sonst hält der Lauf in seinem ersten Schritt mit einer Meldung an. Mit einer kleineren Rate gegen Ende sinkt der Verlust oft noch etwas weiter. In EasyLabs kennt ein Plan den aktuellen Schritt und die Gesamtzahl der Schritte des Laufs."
+
+[[entries]]
+id = "not-finite-value"
+group = "training"
+see_also = ["loss", "learning-rate", "acceptance-check"]
+codes = ["EL-API-304", "EL-API-404", "EL-IR-107", "EL-FORMULA-014", "EL-IR-233"]
+
+[entries.term]
+en = "Not-finite value"
+de = "Nicht endlicher Wert"
+
+[entries.summary]
+en = "A result that is not a usable number: infinity, or \"not a number\" (NaN)."
+de = "Ein Ergebnis, das keine brauchbare Zahl ist: unendlich oder „keine Zahl“ (NaN)."
+
+[entries.detail]
+en = "It appears when a calculation divides by zero, takes the logarithm of zero or of a negative number, takes the square root of a negative number, or lets values grow beyond what the number type can hold. Once the loss is not finite, a run cannot continue in a useful way. EasyLabs checks the loss at every step and stops with an error code instead of carrying on silently. Blocks and formulas are also checked for this before training. A learning rate that is too large is a common cause; invalid data and a formula that takes the logarithm of zero are others."
+de = "Er entsteht, wenn eine Rechnung durch null teilt, den Logarithmus von null oder einer negativen Zahl oder die Wurzel einer negativen Zahl bildet oder Werte über das hinauswachsen lässt, was der Zahlentyp fassen kann. Ist der Verlust nicht endlich, kann ein Lauf nicht sinnvoll weitergehen. EasyLabs prüft den Verlust bei jedem Schritt und hält mit einem Fehlercode an, statt stillschweigend weiterzumachen. Auch Bausteine und Formeln werden vor dem Training darauf geprüft. Eine zu große Lernrate ist eine häufige Ursache; ungültige Daten und eine Formel, die den Logarithmus von null bildet, sind andere."
+
+[[entries]]
+id = "graph"
+group = "parts-of-a-model"
+see_also = ["block", "shape", "template"]
+codes = ["EL-API-232", "EL-IR-112"]
+
+[entries.term]
+en = "Graph"
+de = "Graph"
+
+[entries.summary]
+en = "A model drawn as boxes (its blocks) joined by lines (its connections)."
+de = "Ein Modell, gezeichnet als Kästen (seine Bausteine), die durch Linien (seine Verbindungen) verknüpft sind."
+
+[entries.detail]
+en = "Every line carries a tensor from the output of one block to the input of another. A graph in EasyLabs has no loops: data flows from the inputs to the output, so there is a clear order in which the blocks run. A block with an unconnected input, or blocks that feed each other in a circle, are refused with a message that names the block. Elsewhere the boxes are often called nodes and the lines edges; EasyLabs calls them blocks and connections."
+de = "Jede Linie führt einen Tensor vom Ausgang eines Bausteins zum Eingang eines anderen. Ein Graph in EasyLabs hat keine Schleifen: Die Daten fließen von den Eingängen zum Ausgang, sodass es eine klare Reihenfolge gibt, in der die Bausteine laufen. Ein Baustein mit unverbundenem Eingang oder Bausteine, die sich im Kreis speisen, werden mit einer Meldung abgelehnt, die den Baustein nennt. Anderswo heißen die Kästen oft Knoten und die Linien Kanten; EasyLabs nennt sie Bausteine und Verbindungen."
+
+[[entries]]
+id = "linear-layer"
+group = "parts-of-a-model"
+see_also = ["activation-function", "parameter", "shape"]
+blocks = ["std.linear"]
+
+[entries.term]
+en = "Linear layer"
+de = "Lineare Schicht"
+
+[entries.summary]
+en = "A layer that mixes its input numbers with learned weights."
+de = "Eine Schicht, die ihre Eingangszahlen mit gelernten Gewichten mischt."
+
+[entries.detail]
+en = "It computes output = input × weights + bias, where the weights form a matrix. It changes the length of the last axis from its input width to its output width and leaves the other axes alone. Weights and biases are parameters. Two linear layers in a row with nothing between them are equivalent to one linear layer, which is why an activation function goes in between."
+de = "Sie rechnet Ausgang = Eingang × Gewichte + Bias, wobei die Gewichte eine Matrix bilden. Sie ändert die Länge der letzten Achse von der Eingangsbreite auf die Ausgangsbreite und lässt die übrigen Achsen unberührt. Gewichte und Bias sind Parameter. Zwei lineare Schichten hintereinander ohne etwas dazwischen sind gleichwertig mit einer einzigen; deshalb steht dazwischen eine Aktivierungsfunktion."
+
+[[entries]]
+id = "embedding"
+group = "parts-of-a-model"
+see_also = ["token", "vocabulary", "position", "data-type"]
+blocks = ["std.embedding"]
+
+[entries.term]
+en = "Embedding"
+de = "Einbettung"
+
+[entries.summary]
+en = "A learned table that turns each token number into a list of numbers."
+de = "Eine gelernte Tabelle, die jede Token-Nummer in eine Liste von Zahlen verwandelt."
+
+[entries.detail]
+en = "The table has one row for every token of the vocabulary. Looking up a token id returns its row, a vector whose length is the embedding width. The rows are trained like all other parameters, so tokens that are used in similar ways tend to end up with similar rows. The shape gains one axis: ids of shape `[8, 16]` become numbers of shape `[8, 16, width]`."
+de = "Die Tabelle hat für jedes Token des Vokabulars eine Zeile. Schlägt man die Nummer eines Tokens nach, bekommt man seine Zeile, einen Vektor, dessen Länge die Einbettungsbreite ist. Die Zeilen werden wie alle anderen Parameter trainiert; Tokens, die ähnlich verwendet werden, bekommen deshalb tendenziell ähnliche Zeilen. Die Form bekommt eine Achse dazu: Nummern der Form `[8, 16]` werden zu Zahlen der Form `[8, 16, Breite]`."
+
+[[entries]]
+id = "position"
+group = "parts-of-a-model"
+see_also = ["embedding", "attention", "context-length"]
+blocks = ["std.position"]
+
+[entries.term]
+en = "Position"
+de = "Position"
+
+[entries.summary]
+en = "Information that tells the model where in the sequence each token stands."
+de = "Die Information, die dem Modell sagt, an welcher Stelle der Folge ein Token steht."
+
+[entries.detail]
+en = "Inside one attention block, a position mixes the positions it may see without knowing their order: if you swap two earlier tokens and keep the current one, the result at that position stays exactly the same. So at the word \"man\", one attention block alone cannot tell *dog bites man* from *bites dog man*. The causal mask gives only a weak hint of order, because each position sees a different number of positions before it. Position information tells the model directly where each token stands: a vector that depends on the position is added to the embedding of each token. That vector can be learned, as in `std.position`, or computed from a fixed formula."
+de = "Innerhalb eines Attention-Bausteins mischt eine Position die Positionen, die sie sehen darf, ohne deren Reihenfolge zu kennen: Vertauschst du zwei frühere Tokens und lässt das aktuelle stehen, bleibt das Ergebnis an dieser Position genau gleich. Beim Wort „Mann“ kann ein Attention-Baustein allein deshalb *Hund beißt Mann* nicht von *beißt Hund Mann* unterscheiden. Die kausale Maske gibt nur einen schwachen Hinweis auf die Reihenfolge, weil jede Position eine andere Zahl von Positionen vor sich sieht. Positionsinformation sagt dem Modell direkt, wo jedes Token steht: Zur Einbettung jedes Tokens wird ein Vektor addiert, der von der Position abhängt. Dieser Vektor kann gelernt sein, wie bei `std.position`, oder aus einer festen Formel berechnet werden."
+
+[[entries]]
+id = "rotary-position-embedding"
+group = "parts-of-a-model"
+see_also = ["position", "attention", "grouped-query-attention"]
+blocks = ["std.rope"]
+
+[entries.term]
+en = "Rotary position embedding (RoPE)"
+de = "Rotierende Positionskodierung (Rotary Position Embedding, RoPE)"
+
+[entries.summary]
+en = "A way to tell attention where tokens stand: pairs of numbers are turned by an angle that grows with the position."
+de = "Ein Weg, der Attention zu sagen, wo Tokens stehen: Zahlenpaare werden um einen Winkel gedreht, der mit der Position wächst."
+
+[entries.detail]
+en = "Instead of adding a vector per position to the embedding, the rotation turns pairs of numbers of the queries and keys by an angle that grows with the position. When attention multiplies a turned query by a turned key, the two positions count in the result only by how far apart they are, not by where they stand. Nothing is learned; `theta` sets how fast the angles grow. Llama-style models use this rotation. In EasyLabs `std.grouped_attention` turns its queries and keys itself, and `std.rope` shows the rotation on its own. Use only one way of giving positions, or they count twice."
+de = "Statt zur Einbettung einen Vektor je Position zu addieren, dreht die Rotation Zahlenpaare der Anfragen und Schlüssel um einen Winkel, der mit der Position wächst. Multipliziert die Attention eine gedrehte Anfrage mit einem gedrehten Schlüssel, zählt von den beiden Positionen nur, wie weit sie auseinanderliegen, nicht, wo sie stehen. Gelernt wird dabei nichts; `theta` legt fest, wie schnell die Winkel wachsen. Modelle nach Art von Llama nutzen diese Rotation. In EasyLabs dreht `std.grouped_attention` ihre Anfragen und Schlüssel selbst, und `std.rope` zeigt die Rotation für sich allein. Nutze nur einen Weg, Positionen anzugeben, sonst zählen sie doppelt."
+
+[[entries]]
+id = "attention"
+group = "parts-of-a-model"
+see_also = ["attention-head", "causal-mask", "softmax", "context-length"]
+blocks = ["std.attention"]
+
+[entries.term]
+en = "Attention"
+de = "Attention"
+
+[entries.summary]
+en = "The mechanism by which each position gathers information from other positions."
+de = "Der Mechanismus, mit dem jede Position Information von anderen Positionen einsammelt."
+
+[entries.detail]
+en = "For every position the model forms a query, and for every position a key and a value. Positions whose keys match the query well receive a large weight (computed with softmax), and the result is the weighted mix of their values. This lets a model use words that stand far back in the sequence. Attention is the central part of a transformer block."
+de = "Für jede Position bildet das Modell eine Anfrage (Query), für jede Position außerdem einen Schlüssel (Key) und einen Wert (Value). Positionen, deren Schlüssel gut zur Anfrage passen, bekommen ein großes Gewicht (berechnet mit Softmax), und das Ergebnis ist die gewichtete Mischung ihrer Werte. So kann ein Modell Wörter nutzen, die weit vorn in der Folge stehen. Attention ist der zentrale Teil eines Transformer-Blocks."
+
+[[entries]]
+id = "attention-head"
+group = "parts-of-a-model"
+see_also = ["attention", "output-head"]
+
+[entries.term]
+en = "Attention head"
+de = "Aufmerksamkeitskopf"
+
+[entries.summary]
+en = "One of several attention calculations that run side by side."
+de = "Eine von mehreren Attention-Rechnungen, die nebeneinander laufen."
+
+[entries.detail]
+en = "The width is split into as many slices as there are heads. Each head attends on its own slice, and the results are joined again. Different heads can learn to look for different things. The width must be divisible by the number of heads: a width of 32 with 4 heads gives 8 numbers per head."
+de = "Die Breite wird in so viele Abschnitte geteilt, wie es Köpfe gibt. Jeder Kopf rechnet auf seinem Abschnitt für sich, danach werden die Ergebnisse wieder zusammengefügt. Verschiedene Köpfe können lernen, auf Verschiedenes zu achten. Die Breite muss durch die Zahl der Köpfe teilbar sein: Bei Breite 32 und 4 Köpfen sind es 8 Zahlen pro Kopf."
+
+[[entries]]
+id = "grouped-query-attention"
+group = "parts-of-a-model"
+see_also = ["attention", "attention-head", "rotary-position-embedding"]
+blocks = ["std.grouped_attention"]
+
+[entries.term]
+en = "Grouped-query attention"
+de = "Gruppierte Attention (Grouped-Query Attention)"
+
+[entries.summary]
+en = "Attention in which several query heads share one head of keys and values."
+de = "Attention, bei der sich mehrere Anfrage-Köpfe einen Kopf für Schlüssel und Werte teilen."
+
+[entries.detail]
+en = "Ordinary attention has as many heads of keys and values as heads of queries. Grouped-query attention has fewer, `kv_heads` of them, and each one serves a group of query heads. Fewer keys and values need less memory, and published Llama-style models use this. In EasyLabs `std.grouped_attention` also turns its queries and keys by the rotary position embedding unless `rope` is switched off. With as many `kv_heads` as `heads` and without the rotation it computes what `std.attention` computes."
+de = "Gewöhnliche Attention hat so viele Köpfe für Schlüssel und Werte wie Anfrage-Köpfe. Gruppierte Attention hat weniger davon, nämlich `kv_heads`, und jeder bedient eine Gruppe von Anfrage-Köpfen. Weniger Schlüssel und Werte brauchen weniger Speicher, und veröffentlichte Modelle nach Art von Llama nutzen das. In EasyLabs dreht `std.grouped_attention` ihre Anfragen und Schlüssel außerdem mit der rotierenden Positionskodierung, solange du `rope` nicht ausschaltest. Mit so vielen `kv_heads` wie `heads` und ohne die Rotation rechnet sie, was `std.attention` rechnet."
+
+[[entries]]
+id = "causal-mask"
+group = "parts-of-a-model"
+see_also = ["attention", "token", "context-length"]
+
+[entries.term]
+en = "Causal mask"
+de = "Kausale Maske"
+
+[entries.summary]
+en = "A rule that stops a position from looking at later positions."
+de = "Eine Regel, die verhindert, dass eine Position auf spätere Positionen schaut."
+
+[entries.detail]
+en = "When a model learns to predict the next token, seeing that token would make the task trivial and the learning useless. With a causal mask, position t can use only positions up to and including t. EasyLabs' attention block is causal."
+de = "Lernt ein Modell, das nächste Token vorherzusagen, wäre die Aufgabe trivial und das Lernen wertlos, wenn es dieses Token sehen könnte. Mit einer kausalen Maske darf Position t nur Positionen bis einschließlich t nutzen. Der Attention-Baustein von EasyLabs ist kausal."
+
+[[entries]]
+id = "normalization"
+group = "parts-of-a-model"
+see_also = ["layernorm", "rmsnorm", "residual-connection"]
+
+[entries.term]
+en = "Normalization"
+de = "Normalisierung"
+
+[entries.summary]
+en = "Rescaling values so that they stay in a steady range."
+de = "Werte so umrechnen, dass sie in einem gleichmäßigen Bereich bleiben."
+
+[entries.detail]
+en = "In deep models, values can grow or shrink from layer to layer, which makes training unstable. A normalization layer rescales its input at every position. LayerNorm and RMSNorm are two common kinds."
+de = "In tiefen Modellen können Werte von Schicht zu Schicht wachsen oder schrumpfen, was das Training unruhig macht. Eine Normalisierungsschicht rechnet an jeder Position die Zahlen um, die bei ihr ankommen. LayerNorm und RMSNorm sind zwei verbreitete Arten."
+
+[[entries]]
+id = "layernorm"
+group = "parts-of-a-model"
+see_also = ["normalization", "rmsnorm"]
+blocks = ["std.layernorm"]
+
+[entries.term]
+en = "LayerNorm"
+de = "LayerNorm"
+
+[entries.summary]
+en = "Normalization that subtracts the mean, divides by the spread of the values at each position, and then applies a learned scale and offset."
+de = "Eine Normalisierung, die den Mittelwert abzieht, durch die Streuung der Werte an jeder Position teilt und dann eine gelernte Skalierung und Verschiebung anwendet."
+
+[entries.detail]
+en = "The mean and the spread are taken across the numbers of one position. A tiny constant in the division prevents division by zero. Then every number is multiplied by a learned scale and shifted by a learned offset, one pair for each place of the last axis; they set the size and the centre of the output. They cannot bring back what the normalization removed: `[2, 2]` and `[9, 9]` both become `[0, 0]` before the scale and the offset, so they also leave the block equal. LayerNorm does not change the shape."
+de = "Mittelwert und Streuung werden über die Zahlen einer Position gebildet. Eine winzige Konstante im Nenner verhindert die Division durch null. Danach wird jede Zahl mit einer gelernten Skalierung multipliziert und um eine gelernte Verschiebung verschoben, je ein Paar für jede Stelle der letzten Achse; sie bestimmen Größe und Mitte der Ausgabe. Was die Normalisierung entfernt hat, können sie nicht zurückholen: `[2, 2]` und `[9, 9]` werden vor Skalierung und Verschiebung beide zu `[0, 0]` und verlassen den Baustein deshalb ebenfalls gleich. LayerNorm ändert die Form nicht."
+
+[[entries]]
+id = "rmsnorm"
+group = "parts-of-a-model"
+see_also = ["normalization", "layernorm"]
+blocks = ["std.rmsnorm"]
+
+[entries.term]
+en = "RMSNorm"
+de = "RMSNorm"
+
+[entries.summary]
+en = "A simpler normalization: divide by the root mean square of the values, then apply a learned scale."
+de = "Eine einfachere Normalisierung: durch den quadratischen Mittelwert der Werte teilen und dann eine gelernte Skalierung anwenden."
+
+[entries.detail]
+en = "It does not subtract the mean and usually has no learned offset. It is cheaper than LayerNorm and is used in many recent language models. Like LayerNorm, it does not change the shape."
+de = "Sie zieht den Mittelwert nicht ab und hat meist keine gelernte Verschiebung. Sie ist billiger als LayerNorm und steckt in vielen neueren Sprachmodellen. Wie LayerNorm ändert sie die Form nicht."
+
+[[entries]]
+id = "activation-function"
+group = "parts-of-a-model"
+see_also = ["gelu", "linear-layer", "feed-forward-network"]
+
+[entries.term]
+en = "Activation function"
+de = "Aktivierungsfunktion"
+
+[entries.summary]
+en = "A simple curved function applied to each number between layers."
+de = "Eine einfache, gekrümmte Funktion, die zwischen den Schichten auf jede Zahl angewendet wird."
+
+[entries.detail]
+en = "Without it, a stack of linear layers could only express straight-line relationships. Examples: ReLU keeps positive numbers and turns negative ones into 0 (`max(0, x)`); sigmoid squeezes any number into the range between 0 and 1; tanh squeezes it into the range between −1 and 1; GELU is a smooth relative of ReLU."
+de = "Ohne sie könnte ein Stapel linearer Schichten nur geradlinige Zusammenhänge ausdrücken. Beispiele: ReLU behält positive Zahlen und macht negative zu 0 (`max(0, x)`); Sigmoid drückt jede Zahl in den Bereich zwischen 0 und 1; Tanh drückt sie in den Bereich zwischen −1 und 1; GELU ist ein glatter Verwandter von ReLU."
+
+[[entries]]
+id = "gelu"
+group = "parts-of-a-model"
+see_also = ["activation-function", "feed-forward-network"]
+blocks = ["std.gelu"]
+
+[entries.term]
+en = "GELU"
+de = "GELU"
+
+[entries.summary]
+en = "A smooth activation function that looks like ReLU with a rounded corner."
+de = "Eine glatte Aktivierungsfunktion, die wie ReLU mit abgerundeter Ecke aussieht."
+
+[entries.detail]
+en = "It multiplies each number by the probability that a standard normal random value is smaller than that number. Large positive inputs pass almost unchanged, large negative inputs go almost to zero, and there is a small dip in between. It is common in transformers."
+de = "Sie multipliziert jede Zahl mit der Wahrscheinlichkeit, dass ein standardnormalverteilter Zufallswert kleiner ist als diese Zahl. Große positive Zahlen gehen fast unverändert durch, große negative gehen fast auf null, dazwischen gibt es eine kleine Delle. GELU ist in Transformern verbreitet."
+
+[[entries]]
+id = "feed-forward-network"
+group = "parts-of-a-model"
+see_also = ["linear-layer", "activation-function", "attention", "mixture-of-experts"]
+blocks = ["std.ffn"]
+
+[entries.term]
+en = "Feed-forward network"
+de = "Feed-Forward-Netz"
+
+[entries.summary]
+en = "A small network applied to every position on its own: widen, apply an activation, narrow again."
+de = "Ein kleines Netz, das auf jede Position einzeln wirkt: aufweiten, Aktivierung anwenden, wieder verengen."
+
+[entries.detail]
+en = "In a transformer block, attention mixes information between positions; the feed-forward network then processes the vector of each position separately. It usually widens the vector to a multiple of its width, often four times, and narrows it back to the original width."
+de = "In einem Transformer-Block mischt Attention Information zwischen den Positionen; das Feed-Forward-Netz verarbeitet danach den Vektor jeder Position für sich. Es weitet den Vektor meist auf ein Vielfaches seiner Breite auf, oft das Vierfache, und verengt ihn wieder auf die ursprüngliche Breite."
+
+[[entries]]
+id = "swiglu"
+group = "parts-of-a-model"
+see_also = ["feed-forward-network", "activation-function", "gelu"]
+blocks = ["std.swiglu"]
+
+[entries.term]
+en = "SwiGLU (gated feed-forward network)"
+de = "SwiGLU (Feed-Forward-Netz mit Tor)"
+
+[entries.summary]
+en = "The feed-forward network of Llama-style models: one widening decides how much of a second one passes."
+de = "Das Feed-Forward-Netz von Modellen nach Art von Llama: Eine Aufweitung entscheidet, wie viel von einer zweiten durchkommt."
+
+[entries.detail]
+en = "It widens the features of a position twice. One widening goes through the activation function SiLU and is multiplied number by number with the other, so it works like a gate that lets more or less of each number pass. A third matrix narrows the result back to the width of the input. Compared to `std.ffn` it has a third matrix and no bias. In EasyLabs the block is `std.swiglu`; its `hidden` width can be any number."
+de = "Es weitet die Merkmale einer Position zweimal auf. Eine Aufweitung geht durch die Aktivierungsfunktion SiLU und wird Zahl für Zahl mit der anderen multipliziert. So wirkt sie wie ein Tor, das von jeder Zahl mehr oder weniger durchlässt. Eine dritte Matrix verengt das Ergebnis wieder auf die Breite des Eingangs. Verglichen mit `std.ffn` hat es eine dritte Matrix und keinen Bias. In EasyLabs ist der Baustein `std.swiglu`; seine Breite `hidden` kann jede Zahl sein."
+
+[[entries]]
+id = "mixture-of-experts"
+group = "parts-of-a-model"
+see_also = ["router", "feed-forward-network", "residual-connection"]
+blocks = ["std.moe_scale"]
+
+[entries.term]
+en = "Mixture of experts (MoE)"
+de = "Expertenmischung (Mixture of Experts, MoE)"
+
+[entries.summary]
+en = "A layer made of several small networks, the experts, of which a router chooses a few for every position."
+de = "Eine Schicht aus mehreren kleinen Netzen, den Experten, von denen ein Router für jede Position einige auswählt."
+
+[entries.detail]
+en = "In a transformer block, the feed-forward network can be replaced by several feed-forward networks of the same shape, the experts. For every position, a router scores the experts and keeps only a few of them, often the best two; their outputs are weighted by their shares, which softmax makes from the scores, and added. In large published models the other experts are not computed for that position, so a model can hold many more parameters while each position costs only about as much as a few experts. In EasyLabs, `std.moe_router` gives every expert a weight per position, one `std.moe_scale` per expert multiplies the output of that expert by its weight, and `std.add` adds the results. There every expert is still computed for every position: the weights only decide what counts, so this saves no computing time. Without a router, several `std.ffn` blocks joined with `std.add` all count fully. Together they act like one wider feed-forward network: four experts with `ratio` 2 can compute exactly what one `std.ffn` with `ratio` 8 computes."
+de = "In einem Transformer-Block kann das Feed-Forward-Netz durch mehrere Feed-Forward-Netze gleicher Form ersetzt werden, die Experten. Für jede Position bewertet ein Router die Experten und behält nur einige davon, oft die besten zwei; ihre Ausgaben werden mit ihren Anteilen gewichtet, die Softmax aus den Bewertungen macht, und addiert. In großen veröffentlichten Modellen werden die übrigen Experten für diese Position nicht berechnet. So kann ein Modell viel mehr Parameter haben, während jede Position nur etwa so viel kostet wie einige Experten. In EasyLabs gibt `std.moe_router` jedem Experten an jeder Position ein Gewicht, je Experte multipliziert ein `std.moe_scale` die Ausgabe dieses Experten mit seinem Gewicht, und `std.add` addiert die Ergebnisse. Dort wird trotzdem jeder Experte für jede Position berechnet: Die Gewichte entscheiden nur, was zählt, Rechenzeit sparst du so nicht. Ohne Router zählen mehrere `std.ffn`-Bausteine, die du mit `std.add` zusammenführst, alle voll. Zusammen wirken sie wie ein breiteres Feed-Forward-Netz: Vier Experten mit `ratio` 2 können genau das berechnen, was ein `std.ffn` mit `ratio` 8 berechnet."
+
+[[entries]]
+id = "router"
+group = "parts-of-a-model"
+see_also = ["mixture-of-experts", "softmax", "linear-layer"]
+blocks = ["std.moe_router"]
+
+[entries.term]
+en = "Router"
+de = "Router"
+
+[entries.summary]
+en = "The part of a mixture of experts that decides, for every position, which experts work and how much each one counts."
+de = "Der Teil einer Expertenmischung, der für jede Position entscheidet, welche Experten arbeiten und wie viel jeder zählt."
+
+[entries.detail]
+en = "It is usually a small linear layer that gives one score per expert. Softmax turns the scores into shares, and only the experts with the largest shares are used. Training often adds a rule that keeps the router from sending almost every position to the same few experts. In EasyLabs the router is `std.moe_router`: a learned matrix gives the scores, `top_k` says how many experts are kept, and with `renormalize` switched on the weights of the kept experts add up to 1; every other expert gets the weight 0. With `top_k` 1 and `renormalize` switched on, the one weight is always exactly 1, whatever the scores are, so the router gets no gradient and never learns. Keep at least two experts, or switch `renormalize` off."
+de = "Meist ist er eine kleine lineare Schicht, die je Experte eine Bewertung liefert. Softmax macht aus den Bewertungen Anteile, und nur die Experten mit den größten Anteilen werden genutzt. Das Training fügt oft eine Regel hinzu, die verhindert, dass der Router fast jede Position an dieselben wenigen Experten schickt. In EasyLabs ist der Router `std.moe_router`: Eine gelernte Matrix liefert die Bewertungen, `top_k` sagt, wie viele Experten behalten werden, und mit eingeschaltetem `renormalize` ergeben die Gewichte der behaltenen Experten zusammen 1; jeder andere Experte bekommt das Gewicht 0. Mit `top_k` 1 und eingeschaltetem `renormalize` ist das eine Gewicht immer genau 1, egal wie die Bewertungen ausfallen. Dann bekommt der Router keinen Gradienten und lernt nie. Behalte mindestens zwei Experten, oder schalte `renormalize` aus."
+
+[[entries]]
+id = "residual-connection"
+group = "parts-of-a-model"
+see_also = ["graph", "shape", "normalization"]
+blocks = ["std.add"]
+
+[entries.term]
+en = "Residual connection"
+de = "Residualverbindung"
+
+[entries.summary]
+en = "A shortcut that adds the input of a block to its output."
+de = "Eine Abkürzung, die das, was in einen Baustein hineinkommt, zu seinem Ergebnis addiert."
+
+[entries.detail]
+en = "Instead of replacing `x` by `f(x)`, the model computes `x + f(x)`. The block only has to learn the change, and the gradients can flow through the shortcut, which makes deeper models easier to train. In EasyLabs the block *Add* (`std.add`) makes a residual connection. Its two inputs must have shapes that fit together; for a residual connection they are the same shape."
+de = "Statt `x` durch `f(x)` zu ersetzen, rechnet das Modell `x + f(x)`. Der Baustein muss nur die Änderung lernen, und die Gradienten können durch die Abkürzung fließen, was tiefere Modelle leichter trainierbar macht. In EasyLabs entsteht eine Residualverbindung mit dem Baustein *Addieren* (`std.add`). Seine beiden Eingänge müssen Formen haben, die zusammenpassen; bei einer Residualverbindung sind es dieselben Formen."
+
+[[entries]]
+id = "output-head"
+group = "parts-of-a-model"
+see_also = ["logits", "vocabulary", "attention-head"]
+blocks = ["std.head"]
+
+[entries.term]
+en = "Output head"
+de = "Ausgabekopf"
+
+[entries.summary]
+en = "The last layer of a model that chooses an answer; it gives one score for every possible answer."
+de = "Die letzte Schicht eines Modells, das eine Antwort wählt; sie liefert für jede mögliche Antwort eine Bewertung."
+
+[entries.detail]
+en = "It takes the vector at each position and maps it to as many numbers as there are possible answers: in a language model one for every token of the vocabulary, in a classifier one for every class. Its setting “Vocabulary size” (`vocab`) gives this number. These scores are the logits. Not to be confused with an attention head."
+de = "Sie nimmt den Vektor an jeder Position und bildet ihn auf so viele Zahlen ab, wie es mögliche Antworten gibt: in einem Sprachmodell eine für jedes Token des Vokabulars, in einem Klassifikator eine für jede Klasse. Ihre Einstellung „Größe des Vokabulars“ (`vocab`) gibt diese Zahl an. Diese Bewertungen sind die Logits. Nicht zu verwechseln mit einem Aufmerksamkeitskopf."
+
+[[entries]]
+id = "weight-tying"
+group = "parts-of-a-model"
+see_also = ["embedding", "output-head", "parameter"]
+blocks = ["std.tied_embedding", "std.tied_head"]
+
+[entries.term]
+en = "Shared embedding table (weight tying)"
+de = "Geteilte Einbettungstabelle (Weight Tying)"
+
+[entries.summary]
+en = "The output head uses the table of the embedding a second time, so the model learns one table for both."
+de = "Der Ausgabekopf nutzt die Tabelle der Einbettung ein zweites Mal, sodass das Modell eine Tabelle für beide lernt."
+
+[entries.detail]
+en = "The embedding gives every token a row of numbers. An output head that shares the table scores every token by multiplying the features with the row of that token, instead of using a matrix of its own. The model holds the table once, the gradients of both uses add up in it, and the head has no parameters of its own. Most small published language models do this. In EasyLabs `std.tied_embedding` hands its table through a second output to `std.tied_head`. A classifier cannot share the table: its answers are classes, not tokens."
+de = "Die Einbettung gibt jedem Token eine Zeile von Zahlen. Ein Ausgabekopf, der die Tabelle teilt, bewertet jedes Token, indem er die Merkmale mit der Zeile dieses Tokens multipliziert, statt eine eigene Matrix zu nutzen. Das Modell hält die Tabelle einmal, die Gradienten beider Verwendungen addieren sich darin, und der Kopf hat keine eigenen Parameter. Die meisten kleinen veröffentlichten Sprachmodelle machen das so. In EasyLabs gibt `std.tied_embedding` seine Tabelle über einen zweiten Ausgang an `std.tied_head` weiter. Ein Klassifikator kann die Tabelle nicht teilen: Seine Antworten sind Klassen, keine Tokens."
+
+[[entries]]
+id = "token"
+group = "language-and-scores"
+see_also = ["tokenizer", "vocabulary", "embedding"]
+blocks = ["std.input_ids"]
+
+[entries.term]
+en = "Token"
+de = "Token"
+
+[entries.summary]
+en = "A piece of the input that a model treats as one unit."
+de = "Ein Stück der Eingabe, das ein Modell als eine Einheit behandelt."
+
+[entries.detail]
+en = "Depending on the tokenizer, a token can be a single character, a byte, a part of a word or a whole word. The model never sees the text itself, only token ids, which are whole numbers."
+de = "Je nach Tokenizer kann ein Token ein einzelnes Zeichen, ein Byte, ein Wortteil oder ein ganzes Wort sein. Das Modell sieht nie den Text selbst, sondern nur Token-Nummern, also ganze Zahlen."
+
+[[entries]]
+id = "tokenizer"
+group = "language-and-scores"
+see_also = ["token", "vocabulary"]
+
+[entries.term]
+en = "Tokenizer"
+de = "Tokenizer"
+
+[entries.summary]
+en = "The part that cuts text into tokens, turns them into ids, and turns ids back into text."
+de = "Der Teil, der Text in Tokens zerlegt, sie in Nummern verwandelt und Nummern wieder in Text zurück."
+
+[entries.detail]
+en = "A model and its tokenizer belong together: the ids mean something only for the tokenizer that made them. With another tokenizer the same model produces nonsense."
+de = "Ein Modell und sein Tokenizer gehören zusammen: Die Nummern bedeuten nur für den Tokenizer etwas, der sie erzeugt hat. Mit einem anderen Tokenizer liefert dasselbe Modell Unsinn."
+
+[[entries]]
+id = "vocabulary"
+group = "language-and-scores"
+see_also = ["token", "embedding", "output-head"]
+
+[entries.term]
+en = "Vocabulary"
+de = "Vokabular"
+
+[entries.summary]
+en = "The list of all tokens a model knows."
+de = "Die Liste aller Tokens, die ein Modell kennt."
+
+[entries.detail]
+en = "Its size decides the number of rows in the embedding table. In a language model it also decides the number of scores the output head produces; a model that sorts its input into a few classes has one score per class instead. Every token id must be between 0 and the vocabulary size minus one."
+de = "Ihre Größe bestimmt die Zahl der Zeilen der Einbettungstabelle. In einem Sprachmodell bestimmt sie auch die Zahl der Bewertungen, die der Ausgabekopf liefert; ein Modell, das seine Eingabe in wenige Klassen einordnet, hat stattdessen eine Bewertung je Klasse. Jede Token-Nummer muss zwischen 0 und der Größe des Vokabulars minus eins liegen."
+
+[[entries]]
+id = "context-length"
+group = "language-and-scores"
+see_also = ["attention", "position", "token"]
+
+[entries.term]
+en = "Context length"
+de = "Kontextlänge"
+
+[entries.summary]
+en = "How many tokens the model can look at at once."
+de = "Wie viele Tokens das Modell auf einmal ansehen kann."
+
+[entries.detail]
+en = "Anything outside this window is invisible to the model. Attention compares every position with every other one, so its cost grows roughly with the square of the context length: longer contexts need considerably more memory and time."
+de = "Alles außerhalb dieses Fensters ist für das Modell unsichtbar. Attention vergleicht jede Position mit jeder anderen; ihr Aufwand wächst deshalb ungefähr mit dem Quadrat der Kontextlänge: Längere Kontexte brauchen deutlich mehr Speicher und Zeit."
+
+[[entries]]
+id = "logits"
+group = "language-and-scores"
+see_also = ["softmax", "cross-entropy", "sampling", "output-head"]
+
+[entries.term]
+en = "Logits"
+de = "Logits"
+
+[entries.summary]
+en = "The raw scores of a model, one per possible answer (a token or a class), before they become probabilities."
+de = "Die rohen Bewertungen eines Modells, eine je möglicher Antwort (ein Token oder eine Klasse), bevor sie zu Wahrscheinlichkeiten werden."
+
+[entries.detail]
+en = "They can be any number, positive or negative. A higher score means that the model leans more strongly towards that answer. Softmax turns logits into probabilities; cross-entropy and samplers work from logits."
+de = "Sie können beliebige Zahlen sein, positiv oder negativ. Eine höhere Bewertung heißt, dass das Modell stärker zu dieser Antwort neigt. Softmax macht aus Logits Wahrscheinlichkeiten; Kreuzentropie und Sampler arbeiten mit Logits."
+
+[[entries]]
+id = "softmax"
+group = "language-and-scores"
+see_also = ["logits", "cross-entropy", "temperature"]
+
+[entries.term]
+en = "Softmax"
+de = "Softmax"
+
+[entries.summary]
+en = "A function that turns scores into probabilities."
+de = "Eine Funktion, die Bewertungen in Wahrscheinlichkeiten verwandelt."
+
+[entries.detail]
+en = "It raises e to the power of each score and divides by the sum of all of them. All results are positive and add up to 1, and the largest score receives the largest probability. Adding the same number to every score changes nothing."
+de = "Sie hebt e in die Potenz jeder Bewertung und teilt durch die Summe aller dieser Werte. Alle Ergebnisse sind positiv und ergeben zusammen 1, und die größte Bewertung bekommt die größte Wahrscheinlichkeit. Addiert man zu allen Bewertungen dieselbe Zahl, ändert sich nichts."
+
+[[entries]]
+id = "cross-entropy"
+group = "language-and-scores"
+see_also = ["loss", "logits", "softmax"]
+blocks = ["std.cross_entropy"]
+
+[entries.term]
+en = "Cross-entropy"
+de = "Kreuzentropie"
+
+[entries.summary]
+en = "The usual loss for choosing one of several possible answers, such as the next token or a class."
+de = "Der übliche Verlust, wenn aus mehreren möglichen Antworten eine gewählt werden soll, etwa das nächste Token oder eine Klasse."
+
+[entries.detail]
+en = "For each position it takes the probability that the model gave to the correct answer and uses its negative logarithm: close to 0 if the model was nearly certain and right, large if the correct answer received a small probability. The average over all positions is the loss. A model that gives all C possible answers the same probability has a cross-entropy of ln C, where C is the number of scores of the output head: the size of the vocabulary in a language model, the number of classes in a classifier. EasyLabs computes it directly from logits."
+de = "Für jede Position nimmt sie die Wahrscheinlichkeit, die das Modell der richtigen Antwort gab, und verwendet deren negativen Logarithmus: nahe 0, wenn das Modell fast sicher und richtig war, groß, wenn die richtige Antwort eine kleine Wahrscheinlichkeit bekam. Der Durchschnitt über alle Positionen ist der Verlust. Ein Modell, das allen C möglichen Antworten dieselbe Wahrscheinlichkeit gibt, hat eine Kreuzentropie von ln C; C ist die Zahl der Bewertungen des Ausgabekopfs: in einem Sprachmodell die Größe des Vokabulars, in einem Klassifikator die Zahl der Klassen. EasyLabs berechnet sie direkt aus Logits."
+
+[[entries]]
+id = "dataset"
+group = "data-and-checking"
+see_also = ["split", "epoch", "run", "media-dataset"]
+
+[entries.term]
+en = "Dataset"
+de = "Datensatz"
+
+[entries.summary]
+en = "The collection of examples a model learns from."
+de = "Die Sammlung von Beispielen, aus denen ein Modell lernt."
+
+[entries.detail]
+en = "In an EasyLabs project, a dataset is described by a manifest that lists its parts and their checksums. A run records which data it used."
+de = "In einem EasyLabs-Projekt wird ein Datensatz durch ein Manifest beschrieben, das seine Teile und deren Prüfsummen aufführt. Ein Lauf hält fest, welche Daten er benutzt hat."
+
+[[entries]]
+id = "media-dataset"
+group = "data-and-checking"
+see_also = ["dataset", "split"]
+
+[entries.term]
+en = "Media dataset"
+de = "Mediendatensatz"
+
+[entries.summary]
+en = "A dataset of images, sounds or videos instead of text."
+de = "Ein Datensatz aus Bildern, Tönen oder Videos statt aus Text."
+
+[entries.detail]
+en = "EasyLabs copies every file into the project just as it is and records its checksum, so that a later change is noticed. It tells the kind of a file from its content, not from its name. Photos can hold where and when they were taken; the copies hold that too, so think of it before you pass a project on. Training on media is not possible in EasyLabs yet: such a dataset can only be collected and checked, and only where your version offers it."
+de = "EasyLabs kopiert jede Datei so, wie sie ist, ins Projekt und hält ihre Prüfsumme fest, damit eine spätere Änderung auffällt. Die Art einer Datei erkennt es am Inhalt, nicht am Namen. Fotos können enthalten, wo und wann sie aufgenommen wurden; die Kopien enthalten das dann auch, denk daran, bevor du ein Projekt weitergibst. Mit Medien trainieren kann EasyLabs noch nicht: Ein solcher Datensatz lässt sich nur erfassen und prüfen, und auch das nur, wo deine Version es anbietet."
+
+[[entries]]
+id = "split"
+group = "data-and-checking"
+see_also = ["dataset", "validation", "overfitting"]
+
+[entries.term]
+en = "Part (split)"
+de = "Teil (Split)"
+
+[entries.summary]
+en = "A part of a dataset that is set aside for one purpose."
+de = "Ein Teil eines Datensatzes, der für einen bestimmten Zweck beiseitegelegt ist."
+
+[entries.detail]
+en = "Typically there is a part for training (the model learns from it), a part for validation (on it you check how the model does on unseen data) and sometimes a part for testing (on it you judge the result at the end). The model must not learn from the parts for validation and testing; otherwise the results on them flatter the model. EasyLabs calls the part for training “For learning” and the part for validation “For checking”; in the files they are named `train` and `validation`. “Check on unseen data…” measures a finished run on that part."
+de = "Üblich sind ein Teil zum Trainieren (daraus lernt das Modell), ein Teil zur Validierung (an ihm prüfst du, wie das Modell mit ungesehenen Daten zurechtkommt) und manchmal ein Teil zum Testen (an ihm beurteilst du am Ende das Ergebnis). Aus den Teilen zur Validierung und zum Testen darf das Modell nicht lernen; sonst schmeicheln die Ergebnisse darauf dem Modell. In EasyLabs heißt der Teil zum Trainieren „Zum Lernen“ und der zur Validierung „Zum Prüfen“; in den Dateien stehen sie als `train` und `validation`. „Auf ungesehenen Daten prüfen …“ misst einen fertigen Lauf an diesem Teil."
+
+[[entries]]
+id = "validation"
+group = "data-and-checking"
+see_also = ["split", "overfitting", "metric", "held-out-data"]
+
+[entries.term]
+en = "Validation"
+de = "Validierung"
+
+[entries.summary]
+en = "Measuring a model on data it has not learned from."
+de = "Ein Modell an Daten messen, aus denen es nicht gelernt hat."
+
+[entries.detail]
+en = "The training loss says only how well the model fits what it has seen. The validation loss says how well it handles unseen data. Comparing the two reveals overfitting. When you add a text or pairs of your own, EasyLabs puts a part aside for this. With “Layout: free (expert)” under “View”, “More options” you choose how much, or switch it off."
+de = "Der Trainingsverlust sagt nur, wie gut das Modell zu dem passt, was es gesehen hat. Der Validierungsverlust sagt, wie gut es mit ungesehenen Daten zurechtkommt. Der Vergleich der beiden deckt Überanpassung auf. Fügst du einen eigenen Text oder eigene Paare hinzu, legt EasyLabs dafür einen Teil beiseite. Mit „Aufteilung: frei (Experte)“ unter „Ansicht“, „Weitere Anpassungen“ bestimmst du, wie viel das ist, oder schaltest es ab."
+
+[[entries]]
+id = "held-out-data"
+group = "data-and-checking"
+see_also = ["split", "validation", "overfitting", "seed-group"]
+
+[entries.term]
+en = "Unseen data"
+de = "Ungesehene Daten"
+
+[entries.summary]
+en = "Data a model is measured on and has never trained on."
+de = "Daten, an denen ein Modell gemessen wird und auf denen es nie trainiert hat."
+
+[entries.detail]
+en = "The loss on the training data can be low only because the model remembers these data. The loss on unseen data shows how it does on something new. Unseen data can be a part of the same dataset that is kept aside, or another dataset; it is also called held-out data. What counts is that the run did not train on it. If you choose your settings by the same unseen data again and again, your choice slowly fits these data too; then keep some more data aside for the end."
+de = "Der Verlust auf den Trainingsdaten kann allein deshalb niedrig sein, weil sich das Modell an diese Daten erinnert. Der Verlust auf ungesehenen Daten zeigt, wie es mit etwas Neuem zurechtkommt. Ungesehene Daten können ein beiseitegelegter Teil desselben Datensatzes sein oder ein anderer Datensatz; man nennt sie auch zurückgehaltene Daten. Es kommt darauf an, dass der Lauf nicht darauf trainiert hat. Wählst du deine Einstellungen immer wieder nach denselben ungesehenen Daten, passt sich auch deine Wahl langsam an sie an; lege dann für den Schluss noch weitere Daten beiseite."
+
+[[entries]]
+id = "overfitting"
+group = "data-and-checking"
+see_also = ["validation", "split", "adamw"]
+
+[entries.term]
+en = "Overfitting"
+de = "Überanpassung"
+
+[entries.summary]
+en = "When a model memorizes its training data instead of learning what carries over to unseen data."
+de = "Wenn ein Modell seine Trainingsdaten auswendig lernt, statt das zu lernen, was auch auf ungesehene Daten übertragbar ist."
+
+[entries.detail]
+en = "A sign: the training loss keeps falling while the validation loss stops falling or climbs. Things that help: more data, a smaller model, fewer steps, weight decay."
+de = "Ein Anzeichen: Der Trainingsverlust sinkt weiter, während der Validierungsverlust nicht mehr sinkt oder steigt. Was hilft: mehr Daten, ein kleineres Modell, weniger Schritte, Gewichtsabnahme."
+
+[[entries]]
+id = "metric"
+group = "data-and-checking"
+see_also = ["loss", "validation", "block"]
+
+[entries.term]
+en = "Metric"
+de = "Metrik"
+
+[entries.summary]
+en = "A number that describes how good a model is, without being used for training."
+de = "Eine Zahl, die beschreibt, wie gut ein Modell ist, ohne dass damit trainiert wird."
+
+[entries.detail]
+en = "A loss has to allow gradients; a metric does not. A typical metric is accuracy, the share of correct predictions. In EasyLabs a metric is a kind of block, and nothing is derived from it."
+de = "Ein Verlust muss Gradienten zulassen, eine Metrik nicht. Eine typische Metrik ist die Genauigkeit, der Anteil richtiger Vorhersagen. In EasyLabs ist eine Metrik eine Art von Baustein, und aus ihr wird nichts abgeleitet."
+
+[[entries]]
+id = "seed"
+group = "data-and-checking"
+see_also = ["determinism", "sampling", "run", "seed-group"]
+
+[entries.term]
+en = "Seed"
+de = "Startwert (Seed)"
+
+[entries.summary]
+en = "A starting number for the random number generator."
+de = "Eine Zahl, mit der der Zufallszahlengenerator beginnt."
+
+[entries.detail]
+en = "Randomness enters when the initial weights are chosen, when batches are drawn and when a token is sampled. With the same recipe, data and program version, the same seed repeats these choices; runs that are identical down to the last bit are promised only on the CPU (see Determinism). Changing only the seed shows how much of a difference between two runs is down to luck."
+de = "Zufall kommt ins Spiel, wenn die Anfangsgewichte gewählt werden, wenn Batches gezogen werden und wenn ein Token gesampelt wird. Bei gleichem Rezept, gleichen Daten und gleicher Programmversion wiederholt derselbe Startwert diese Entscheidungen; Läufe, die bis auf das letzte Bit gleich sind, werden nur auf der CPU zugesagt (siehe Determinismus). Ändert man nur den Startwert, sieht man, wie viel von einem Unterschied zwischen zwei Läufen bloßer Zufall ist."
+
+[[entries]]
+id = "seed-group"
+group = "data-and-checking"
+see_also = ["seed", "held-out-data", "recipe", "run"]
+
+[entries.term]
+en = "Seed group"
+de = "Startwert-Gruppe"
+
+[entries.summary]
+en = "Several runs of the same recipe that differ only in their seed."
+de = "Mehrere Läufe desselben Rezepts, die sich nur im Startwert (Seed) unterscheiden."
+
+[entries.detail]
+en = "A single run cannot show whether its result comes from the recipe or from the luck of its seed. A group shows both: the mean of the runs says what the recipe achieves, and how much the runs differ says how large the part of luck is. EasyLabs makes the runs one after another, and each is an ordinary run you can open on its own. From three finished and measured runs on, it also gives a range for the mean."
+de = "Ein einzelner Lauf kann nicht zeigen, ob sein Ergebnis am Rezept liegt oder am Glück seines Startwerts. Eine Gruppe zeigt beides: Der Mittelwert der Läufe sagt, was das Rezept erreicht, und wie stark sich die Läufe unterscheiden, sagt, wie groß der Anteil des Glücks ist. EasyLabs macht die Läufe nacheinander, und jeder ist ein gewöhnlicher Lauf, den du auch einzeln öffnen kannst. Ab drei fertigen und gemessenen Läufen gibt es außerdem einen Bereich für den Mittelwert an."
+
+[[entries]]
+id = "determinism"
+group = "data-and-checking"
+see_also = ["seed", "cpu", "gpu", "checkpoint"]
+codes = ["EL-API-305"]
+
+[entries.term]
+en = "Determinism"
+de = "Determinismus"
+
+[entries.summary]
+en = "Same inputs, same result."
+de = "Gleiche Eingaben, gleiches Ergebnis."
+
+[entries.detail]
+en = "With the same recipe, data, seed and program version, a deterministic run gives the same numbers every time. EasyLabs promises results that are identical down to the last bit only for CPU runs with the same version of the program. On other devices the order of the additions can differ, so results agree only within a small tolerance, and the app says so."
+de = "Bei gleichem Rezept, gleichen Daten, gleichem Startwert und gleicher Programmversion liefert ein deterministischer Lauf jedes Mal dieselben Zahlen. EasyLabs sagt ein Ergebnis, das bis auf das letzte Bit gleich ist, nur für Läufe auf der CPU mit derselben Programmversion zu. Auf anderen Geräten kann die Reihenfolge der Additionen abweichen; die Ergebnisse stimmen dann nur innerhalb einer kleinen Toleranz überein, und die App sagt das."
+
+[[entries]]
+id = "checkpoint"
+group = "data-and-checking"
+see_also = ["run", "safetensors", "seed", "determinism"]
+
+[entries.term]
+en = "Checkpoint"
+de = "Checkpoint"
+
+[entries.summary]
+en = "A saved state of a training run."
+de = "Ein gespeicherter Zustand eines Trainingslaufs."
+
+[entries.detail]
+en = "It holds the model's parameters, the memory of the optimizer, the number of steps done and the state of the random number generators. The learning rate of the schedule and the next batch follow from the number of steps and the data, so they are not stored separately. A checkpoint lets you continue a stopped run later, or take a model along for later use. EasyLabs is built so that continuing from a checkpoint gives the same result as one uninterrupted run; on the CPU the two are identical to the last bit."
+de = "Er enthält die Parameter des Modells, das Gedächtnis des Optimierers, die Zahl der erledigten Schritte und den Zustand der Zufallsgeneratoren. Die Lernrate des Plans und der nächste Batch ergeben sich aus der Zahl der Schritte und den Daten und werden deshalb nicht eigens gespeichert. Mit einem Checkpoint kannst du einen angehaltenen Lauf später fortsetzen oder ein Modell für später mitnehmen. EasyLabs ist so gebaut, dass das Fortsetzen aus einem Checkpoint dasselbe Ergebnis liefert wie ein Lauf am Stück; auf der CPU sind beide bis auf das letzte Bit gleich."
+
+[[entries]]
+id = "safetensors"
+group = "data-and-checking"
+see_also = ["checkpoint", "tensor", "export"]
+
+[entries.term]
+en = "safetensors"
+de = "safetensors"
+
+[entries.summary]
+en = "A simple file format for storing tensors."
+de = "Ein einfaches Dateiformat zum Speichern von Tensoren."
+
+[entries.detail]
+en = "A safetensors file holds names, data types, shapes and the raw numbers, and nothing that can be executed. Opening one therefore runs no code, unlike formats that can contain code. Whether its sizes and numbers make sense still has to be checked, as with every file from others. EasyLabs stores checkpoints in this format."
+de = "Eine safetensors-Datei enthält Namen, Datentypen, Formen und die rohen Zahlen und nichts, was ausgeführt werden könnte. Das Öffnen führt deshalb keinen Code aus, anders als bei Formaten, die Programmcode enthalten können. Ob ihre Größen und Zahlen sinnvoll sind, muss trotzdem geprüft werden, wie bei jeder Datei von anderen. EasyLabs speichert Checkpoints in diesem Format."
+
+[[entries]]
+id = "inference"
+group = "using-a-model"
+see_also = ["sampling", "logits", "checkpoint"]
+
+[entries.term]
+en = "Inference"
+de = "Inferenz"
+
+[entries.summary]
+en = "Using a trained model to produce outputs; nothing is learned."
+de = "Ein trainiertes Modell benutzen, um Ausgaben zu erzeugen; dabei wird nichts gelernt."
+
+[entries.detail]
+en = "The model runs its forward calculation on your input (once per generated token in a language model), turns the output into a choice, and changes no parameters. The \"Try it\" window works this way: you give an input and see what the model produces, on request at two points of the training beside each other."
+de = "Das Modell führt die Vorwärtsrechnung auf deiner Eingabe aus (bei einem Sprachmodell einmal pro erzeugtem Token), macht aus der Ausgabe eine Auswahl und verändert keine Parameter. Das Fenster „Ausprobieren“ arbeitet so: Du gibst eine Eingabe ein und siehst, was das Modell erzeugt, auf Wunsch zwei Stände des Trainings nebeneinander."
+
+[[entries]]
+id = "sampling"
+group = "using-a-model"
+see_also = ["temperature", "logits", "seed"]
+
+[entries.term]
+en = "Sampling"
+de = "Sampling"
+
+[entries.summary]
+en = "Choosing the next token from the probabilities the model gives."
+de = "Das nächste Token anhand der Wahrscheinlichkeiten auswählen, die das Modell angibt."
+
+[entries.detail]
+en = "Always taking the most likely token is repeatable but often dull and repetitive. Drawing at random in proportion to the probabilities gives variety. The random draws come from a seeded generator: with the same seed and the same probabilities, the same choices repeat. If the model has changed, the same random number can pick a different token."
+de = "Immer das wahrscheinlichste Token zu nehmen ist wiederholbar, aber oft eintönig und repetitiv. Zufällig im Verhältnis der Wahrscheinlichkeiten zu ziehen bringt Abwechslung. Die Zufallszahlen kommen aus einem Generator, der mit dem Startwert beginnt: Bei gleichem Startwert und denselben Wahrscheinlichkeiten wiederholen sich dieselben Entscheidungen. Hat sich das Modell geändert, kann dieselbe Zufallszahl ein anderes Token wählen."
+
+[[entries]]
+id = "temperature"
+group = "using-a-model"
+see_also = ["sampling", "softmax", "logits"]
+
+[entries.term]
+en = "Temperature"
+de = "Temperatur"
+
+[entries.summary]
+en = "A dial that makes sampling more cautious or more adventurous."
+de = "Ein Regler, der das Sampling vorsichtiger oder abenteuerlicher macht."
+
+[entries.detail]
+en = "The logits are divided by the temperature before softmax. Below 1 the distribution gets sharper, so likely tokens become even more likely. Above 1 it gets flatter. As the temperature approaches 0, sampling approaches always taking the most likely token."
+de = "Die Logits werden vor dem Softmax durch die Temperatur geteilt. Unter 1 wird die Verteilung schärfer, wahrscheinliche Tokens werden noch wahrscheinlicher. Über 1 wird sie flacher. Geht die Temperatur gegen 0, nähert sich das Sampling dem Verfahren, immer das wahrscheinlichste Token zu nehmen."
+
+[[entries]]
+id = "fine-tuning"
+group = "using-a-model"
+see_also = ["lora", "dpo", "checkpoint", "start-weights"]
+
+[entries.term]
+en = "Fine-tuning"
+de = "Feinabstimmung"
+
+[entries.summary]
+en = "Continuing to train an already trained model on new, usually smaller data."
+de = "Das Training eines bereits trainierten Modells mit neuen, meist kleineren Daten fortsetzen."
+
+[entries.detail]
+en = "The model starts with what it already knows, so this is often much cheaper than training from scratch. You can change all parameters or only a few; LoRA is a way to change only a few."
+de = "Das Modell beginnt mit dem, was es schon kann; das ist oft viel billiger, als von Grund auf zu trainieren. Man kann alle Parameter ändern oder nur wenige; LoRA ist ein Weg, nur wenige zu ändern."
+
+[[entries]]
+id = "start-weights"
+group = "using-a-model"
+see_also = ["fine-tuning", "checkpoint", "seed", "lora"]
+
+[entries.term]
+en = "Start weights"
+de = "Startgewichte"
+
+[entries.summary]
+en = "The numbers a model has before the first step of a run."
+de = "Die Zahlen, die ein Modell vor dem ersten Schritt eines Laufs hat."
+
+[entries.detail]
+en = "A model that is trained from scratch starts with random numbers, chosen by the seed. A run can also start with the weights of a model that is already trained; that is where fine-tuning begins. This is not the same as continuing a stopped run: the new run counts its steps from the start, its optimizer remembers nothing yet, and the model it started from stays unchanged. In the area Train you choose this in the recipe, among “More settings”, under “What to start from?”."
+de = "Ein Modell, das von Grund auf trainiert wird, startet mit Zufallszahlen, die der Startwert bestimmt. Ein Lauf kann aber auch mit den Gewichten eines schon trainierten Modells starten; damit beginnt eine Feinabstimmung. Das ist nicht dasselbe, wie einen angehaltenen Lauf fortzusetzen: Der neue Lauf zählt seine Schritte von vorn, sein Optimierer erinnert sich noch an nichts, und das Modell, mit dem er gestartet ist, bleibt unverändert. Im Bereich Trainieren wählst du das im Rezept, in „Mehr Einstellungen“ unter „Womit beginnen?“."
+
+[[entries]]
+id = "lora"
+group = "using-a-model"
+see_also = ["fine-tuning", "recipe", "parameter", "adapter", "rank"]
+
+[entries.term]
+en = "LoRA"
+de = "LoRA"
+
+[entries.summary]
+en = "A way to fine-tune a model by training only a small addition."
+de = "Ein Weg zur Feinabstimmung, bei dem nur eine kleine Ergänzung trainiert wird."
+
+[entries.detail]
+en = "The original weights stay frozen. Next to a weight matrix, two small matrices are trained whose product is added to that weight. Because these matrices are small, far fewer parameters have to be trained and stored. In EasyLabs you choose LoRA as the kind of training of a run. The run needs start weights, for example those of an earlier run, because an addition to random numbers makes no sense."
+de = "Die ursprünglichen Gewichte bleiben eingefroren. Neben einer Gewichtsmatrix werden zwei kleine Matrizen trainiert, deren Produkt zu diesem Gewicht addiert wird. Weil diese Matrizen klein sind, müssen weit weniger Parameter trainiert und gespeichert werden. In EasyLabs wählst du LoRA als Art des Trainings eines Laufs. Der Lauf braucht Startgewichte, zum Beispiel die eines früheren Laufs, denn eine Ergänzung zu Zufallszahlen ergibt keinen Sinn."
+
+[[entries]]
+id = "adapter"
+group = "using-a-model"
+see_also = ["lora", "rank", "start-weights"]
+
+[entries.term]
+en = "Adapter"
+de = "Ergänzung (LoRA-Adapter)"
+
+[entries.summary]
+en = "The small trained addition LoRA puts next to the weights of a model."
+de = "Der kleine trainierte Teil, den LoRA neben die Gewichte eines Modells legt."
+
+[entries.detail]
+en = "For each chosen weight matrix the adapter has two narrow tables. Their product is added to the matrix. At the start one of the tables holds only zeros, so a new adapter changes nothing; only training gives it an effect. The weights of the model itself stay as they are. That is why an adapter fits only the model it was trained on: next to other numbers the same addition would mean something else."
+de = "Zu jeder gewählten Gewichtsmatrix hat die Ergänzung zwei schmale Tabellen. Ihr Produkt wird zur Matrix addiert. Am Anfang enthält eine der Tabellen nur Nullen, deshalb ändert eine neue Ergänzung nichts; erst das Training gibt ihr eine Wirkung. Die Gewichte des Modells selbst bleiben, wie sie sind. Deshalb passt eine Ergänzung nur zu dem Modell, auf dem sie trainiert wurde: Neben anderen Zahlen würde dieselbe Ergänzung etwas anderes bedeuten."
+
+[[entries]]
+id = "rank"
+group = "using-a-model"
+see_also = ["adapter", "lora", "parameter"]
+
+[entries.term]
+en = "Rank (LoRA)"
+de = "Rang (LoRA)"
+
+[entries.summary]
+en = "How narrow the two tables of an adapter are, and so how much it can learn."
+de = "Wie schmal die zwei Tabellen einer Ergänzung (LoRA-Adapter) sind und damit, wie viel sie lernen kann."
+
+[entries.detail]
+en = "An example: a weight matrix with 32 inputs and 64 outputs has 32 × 64 = 2,048 numbers. An adapter of rank 8 has one table with 32 × 8 and one with 8 × 64 numbers, together 768. Twice the rank means twice as many numbers to train. A higher rank can learn more, but needs more memory. The rank cannot be larger than the shorter side of the matrix, here 32."
+de = "Ein Beispiel: Eine Gewichtsmatrix mit 32 Eingängen und 64 Ausgängen hat 32 × 64 = 2.048 Zahlen. Eine Ergänzung mit Rang 8 hat eine Tabelle mit 32 × 8 und eine mit 8 × 64 Zahlen, zusammen 768. Der doppelte Rang bedeutet doppelt so viele Zahlen, die trainiert werden. Ein höherer Rang kann mehr lernen, braucht aber mehr Speicher. Der Rang kann nicht größer sein als die kürzere Seite der Matrix, hier 32."
+
+[[entries]]
+id = "dpo"
+group = "using-a-model"
+see_also = ["fine-tuning", "recipe", "dataset", "beta", "reference"]
+
+[entries.term]
+en = "DPO"
+de = "DPO"
+
+[entries.summary]
+en = "Direct Preference Optimization: training a model from pairs of answers, one preferred and one rejected."
+de = "Direct Preference Optimization: ein Modell anhand von Antwortpaaren trainieren, von denen eine bevorzugt und eine abgelehnt ist."
+
+[entries.detail]
+en = "The training raises the probability of the preferred answer relative to the rejected one, measured against a frozen reference copy of the model, and needs no separate scoring model. The data therefore consists of pairs, not of single examples. In EasyLabs you choose DPO as the kind of training of a run. The run needs start weights and a dataset of pairs. The model should already be able to write before you begin: DPO shifts what it prefers, it does not teach it to write."
+de = "Das Training erhöht die Wahrscheinlichkeit der bevorzugten Antwort im Verhältnis zur abgelehnten, gemessen an einer eingefrorenen Referenzkopie des Modells, und braucht kein eigenes Bewertungsmodell. Die Daten bestehen deshalb aus Paaren, nicht aus einzelnen Beispielen. In EasyLabs wählst du DPO als Art des Trainings eines Laufs. Der Lauf braucht Startgewichte und einen Datensatz mit Paaren. Das Modell sollte schon schreiben können, bevor du anfängst: DPO verschiebt, was es bevorzugt, es bringt ihm nicht das Schreiben bei."
+
+[[entries]]
+id = "beta"
+group = "using-a-model"
+see_also = ["dpo", "reference"]
+
+[entries.term]
+en = "β (beta, DPO)"
+de = "β (Beta, DPO)"
+
+[entries.summary]
+en = "The setting that says how close a model stays to its start while it learns preferences."
+de = "Die Einstellung, die sagt, wie nah ein Modell an seinem Anfang bleibt, während es Vorlieben lernt."
+
+[entries.detail]
+en = "With a small β the model may move far away to follow the preferences. It then follows them strongly, but more easily loses some of what it could do before. With a large β a small move is enough for the loss, so the model stays closer to its start and follows the preferences more carefully. β has to be larger than 0. AdamW has settings called beta as well; they have nothing to do with this one."
+de = "Mit einem kleinen β darf sich das Modell weit bewegen, um den Vorlieben zu folgen. Es folgt ihnen dann stark, verliert aber leichter etwas von dem, was es vorher konnte. Bei einem großen β genügt dem Verlust schon eine kleine Bewegung; das Modell bleibt näher an seinem Anfang und folgt den Vorlieben vorsichtiger. β muss größer als 0 sein. Auch AdamW hat Einstellungen, die Beta heißen; sie haben mit dieser nichts zu tun."
+
+[[entries]]
+id = "reference"
+group = "using-a-model"
+see_also = ["dpo", "beta", "start-weights"]
+
+[entries.term]
+en = "Reference (DPO)"
+de = "Referenz (DPO)"
+
+[entries.summary]
+en = "The model as it was before training with DPO, used as the yardstick."
+de = "Das Modell, wie es vor dem Training mit DPO war, als Maßstab."
+
+[entries.detail]
+en = "DPO does not ask how probable the model finds an answer, but how much more or less probable than at the start. For that it needs the verdict of the unchanged model, the reference. The reference is never trained. What it says about a pair depends only on the pair and on the model at the start, so it is enough to work it out once, before the first step, and to keep two numbers for each pair: one for the preferred answer and one for the rejected one."
+de = "DPO fragt nicht, wie wahrscheinlich das Modell eine Antwort findet, sondern wie viel wahrscheinlicher oder unwahrscheinlicher als am Anfang. Dafür braucht es das Urteil des unveränderten Modells, der Referenz. Die Referenz wird nie trainiert. Was sie zu einem Paar sagt, hängt nur vom Paar und vom Modell am Anfang ab. Deshalb genügt es, das einmal vor dem ersten Schritt auszurechnen und zu jedem Paar zwei Zahlen aufzuheben: eine für die bevorzugte und eine für die abgelehnte Antwort."
+
+[[entries]]
+id = "export"
+group = "using-a-model"
+see_also = ["safetensors", "checkpoint", "run"]
+
+[entries.term]
+en = "Export"
+de = "Export"
+
+[entries.summary]
+en = "The model of a run, written into a folder of its own, outside the project."
+de = "Das Modell eines Laufs, in einen eigenen Ordner außerhalb des Projekts geschrieben."
+
+[entries.detail]
+en = "The folder holds the weights as a safetensors file, the graph, and a description with a checksum of every other file. An export goes into a folder of its own and never replaces anything; the run itself stays as it is. Unlike a checkpoint, an export does not hold the memory of the optimizer, so a run cannot be continued from it. Another program can read the numbers, but it also has to know how the model is built. You make one in the area Train: choose a run in the list of runs and click “Export the selected run…”. The command `easylabs export` does the same."
+de = "Im Ordner liegen die Gewichte als safetensors-Datei, der Graph und eine Beschreibung mit einer Prüfsumme für jede andere Datei. Ein Export kommt in einen eigenen Ordner und ersetzt nie etwas; der Lauf selbst bleibt, wie er ist. Anders als ein Checkpoint enthält ein Export nicht das Gedächtnis des Optimierers, deshalb lässt sich ein Lauf von dort nicht fortsetzen. Ein anderes Programm kann die Zahlen lesen, muss aber auch wissen, wie das Modell gebaut ist. Exportieren kannst du im Bereich Trainieren: Wähle in der Liste der Läufe einen Lauf und klicke auf „Gewählten Lauf exportieren …“. Der Befehl `easylabs export` macht dasselbe."
+
+[[entries]]
+id = "cpu"
+group = "computers-and-files"
+see_also = ["gpu", "determinism"]
+
+[entries.term]
+en = "CPU"
+de = "CPU"
+
+[entries.summary]
+en = "The general-purpose processor that every computer has."
+de = "Der Allzweckprozessor, den jeder Rechner hat."
+
+[entries.detail]
+en = "It is always available, and it is the device on which EasyLabs promises results that repeat exactly. For larger models it is usually slower than a GPU; for very small models the difference can be small, so measure instead of assuming."
+de = "Er ist immer vorhanden, und auf ihm sagt EasyLabs Ergebnisse zu, die sich genau wiederholen. Bei größeren Modellen ist er meist langsamer als eine GPU; bei sehr kleinen Modellen kann der Unterschied gering sein, also lieber messen als annehmen."
+
+[[entries]]
+id = "gpu"
+group = "computers-and-files"
+see_also = ["vulkan", "cuda", "cpu"]
+codes = ["EL-API-401"]
+
+[entries.term]
+en = "GPU"
+de = "GPU"
+
+[entries.summary]
+en = "The graphics processor, which can do very many simple calculations at once and suits tensor work well."
+de = "Der Grafikprozessor, der sehr viele einfache Rechnungen gleichzeitig ausführen kann und für Tensorrechnungen gut geeignet ist."
+
+[entries.detail]
+en = "On Windows and Linux, EasyLabs reaches GPUs through Vulkan, whoever made them, and on a Mac through Metal; on Linux, OpenGL serves as a fallback. Computing on a GPU has been tested only with the graphics built into an Intel processor so far, on Windows. For a card nobody has tested yet, the area Library says so. If you ask for a GPU and none that is usable is found, EasyLabs reports that instead of crashing."
+de = "Unter Windows und Linux erreicht EasyLabs GPUs über Vulkan, gleich von welchem Hersteller, und auf einem Mac über Metal; unter Linux dient OpenGL als Ausweichweg. Getestet ist das Rechnen auf einer GPU bisher nur mit der Grafik, die in einem Intel-Prozessor steckt, unter Windows. Bei einer Karte, die noch niemand getestet hat, sagt der Bereich Bibliothek das. Wenn du eine GPU anforderst und keine brauchbare gefunden wird, meldet EasyLabs das, statt abzustürzen."
+
+[[entries]]
+id = "npu"
+group = "computers-and-files"
+see_also = ["gpu", "cpu", "inference"]
+
+[entries.term]
+en = "NPU"
+de = "NPU"
+
+[entries.summary]
+en = "A chip made for neural-network calculations, found in some recent laptops."
+de = "Ein Chip für Rechnungen neuronaler Netze, der in einigen neueren Laptops steckt."
+
+[entries.detail]
+en = "NPUs are mainly meant for running trained models efficiently and are less common for training. EasyLabs finds an NPU in your computer and lists it among its devices, but it cannot compute on it yet: there is no way to compute on NPUs so far. EasyLabs computes on the processor (CPU) and on graphics cards."
+de = "NPUs sind vor allem dafür gedacht, trainierte Modelle sparsam auszuführen, und fürs Training weniger verbreitet. EasyLabs findet eine NPU in deinem Rechner und führt sie bei seinen Geräten auf, kann aber noch nicht darauf rechnen: Für NPUs gibt es bisher keinen Rechenweg. EasyLabs rechnet auf dem Prozessor (CPU) und auf Grafikkarten."
+
+[[entries]]
+id = "vulkan"
+group = "computers-and-files"
+see_also = ["gpu", "cuda"]
+
+[entries.term]
+en = "Vulkan"
+de = "Vulkan"
+
+[entries.summary]
+en = "A graphics and compute interface that works with cards from all vendors."
+de = "Eine Grafik- und Rechenschnittstelle, die mit Karten aller Hersteller funktioniert."
+
+[entries.detail]
+en = "On Windows, EasyLabs computes on the GPU through Vulkan. That is why one way serves the cards of NVIDIA, AMD and Intel alike. The entry on the GPU says which of them it has been tested with."
+de = "Unter Windows rechnet EasyLabs über Vulkan auf der GPU. Deshalb gibt es für Karten von NVIDIA, AMD und Intel nur einen Weg. Mit welchen er getestet ist, steht beim Eintrag zur GPU."
+
+[[entries]]
+id = "cuda"
+group = "computers-and-files"
+see_also = ["gpu", "vulkan"]
+
+[entries.term]
+en = "CUDA"
+de = "CUDA"
+
+[entries.summary]
+en = "NVIDIA's own platform for computing on its cards."
+de = "NVIDIAs eigene Plattform zum Rechnen auf den eigenen Karten."
+
+[entries.detail]
+en = "EasyLabs does not compute through CUDA so far. It reaches NVIDIA cards the same way as the cards of other makers: through Vulkan. Where that way has not been checked on the kind of card at hand, the app says so."
+de = "EasyLabs rechnet bisher nicht über CUDA. NVIDIA-Karten erreicht es auf demselben Weg wie die Karten anderer Hersteller: über Vulkan. Wo dieser Weg auf der vorhandenen Kartenart nicht geprüft wurde, sagt die App das."
+
+[[entries]]
+id = "worker"
+group = "computers-and-files"
+see_also = ["resource-cap", "run", "safety-profile"]
+
+[entries.term]
+en = "Worker"
+de = "Arbeiter"
+
+[entries.summary]
+en = "The separate program that does the heavy calculation of one job."
+de = "Das eigene Programm, das die schwere Rechnung eines Auftrags ausführt."
+
+[entries.detail]
+en = "The window and the project logic never calculate tensors themselves. A worker runs the job and reports its progress as lines of events. If it crashes or runs out of memory, the window stays up. EasyLabs starts the worker as a program of its own: on this computer or, if you choose a machine for the run, on that machine."
+de = "Das Fenster und die Projektlogik rechnen selbst nie mit Tensoren. Ein Arbeiter führt den Auftrag aus und meldet den Fortschritt als Zeilen mit Ereignissen. Stürzt er ab oder geht ihm der Speicher aus, bleibt das Fenster offen. EasyLabs startet den Arbeiter als eigenes Programm: auf diesem Rechner oder, wenn du für den Lauf eine Maschine wählst, auf dieser Maschine."
+
+[[entries]]
+id = "resource-cap"
+group = "computers-and-files"
+see_also = ["worker", "safety-profile"]
+
+[entries.term]
+en = "Resource cap"
+de = "Ressourcendeckel"
+
+[entries.summary]
+en = "A limit on how much memory and processor share a worker may use."
+de = "Eine Grenze dafür, wie viel Speicher und Prozessoranteil ein Arbeiter verbrauchen darf."
+
+[entries.detail]
+en = "It protects your computer from freezing during a large run. It is a cap on resources, not a sandbox: it does not stop a program from doing harm, and it does not limit the memory of a graphics card. At present the cap works on Windows, Linux and macOS. On Linux each program of a run may use the memory of the limit for itself; on macOS EasyLabs looks at the run many times a second and ends it if it goes over the limit. On other systems EasyLabs does not start a worker without the cap: it reports that the cap could not be set, and no run starts."
+de = "Er schützt deinen Rechner davor, bei einem großen Lauf einzufrieren. Er ist eine Obergrenze für Ressourcen und keine Abschottung: Er hindert kein Programm daran, Schaden anzurichten, und er begrenzt nicht den Speicher einer Grafikkarte. Im Moment wirkt der Deckel unter Windows, Linux und macOS. Unter Linux darf jedes Programm eines Laufs den Speicher der Grenze für sich benutzen; unter macOS sieht EasyLabs viele Male in der Sekunde nach dem Lauf und beendet ihn, wenn er über die Grenze geht. Auf anderen Systemen startet EasyLabs ohne den Deckel keinen Arbeiter: Es meldet, dass er nicht gesetzt werden konnte, und kein Lauf beginnt."
+
+[[entries]]
+id = "safety-profile"
+group = "computers-and-files"
+see_also = ["resource-cap", "run", "recipe"]
+codes = ["EL-API-239", "EL-IR-321", "EL-IR-322", "EL-WB-103"]
+
+[entries.term]
+en = "Safety profile"
+de = "Sicherheitsprofil"
+
+[entries.summary]
+en = "A limit level for a project; the project file states a wish, and your approval on this machine decides what applies."
+de = "Eine Grenzenstufe für ein Projekt; die Projektdatei nennt einen Wunsch, und deine Freigabe auf diesem Rechner entscheidet, was wirklich gilt."
+
+[entries.detail]
+en = "There are three profiles. Learning (the default) has small budgets and a strict resource cap. Standard adjusts the limits and the resource cap to the hardware that was found. So far the resource cap works on Windows, Linux and macOS only. Free lifts the artificial budgets up to the limits of the machine and requires your explicit confirmation for each run, which is stored outside the project and recorded in the run. A project from someone else opens read-only until you approve it."
+de = "Es gibt drei Profile. „Lernen“ (die Voreinstellung) hat kleine Budgets und einen strengen Ressourcendeckel. „Standard“ passt Grenzen und Ressourcendeckel an die gefundene Hardware an. Der Ressourcendeckel wirkt bisher nur unter Windows, Linux und macOS. „Frei“ hebt die künstlichen Budgets bis an die Grenzen des Rechners auf und verlangt für jeden Lauf deine ausdrückliche Bestätigung, die außerhalb des Projekts abgelegt und im Lauf festgehalten wird. Ein fremdes Projekt öffnet nur zum Lesen, bis du es freigibst."
+
+[[entries]]
+id = "recipe"
+group = "easylabs-concepts"
+see_also = ["run", "block", "seed"]
+
+[entries.term]
+en = "Recipe"
+de = "Rezept"
+
+[entries.summary]
+en = "Everything needed to repeat a training run."
+de = "Alles, was nötig ist, um einen Trainingslauf zu wiederholen."
+
+[entries.detail]
+en = "A recipe names the graph, the data, the loss, the optimizer, the learning-rate schedule, the number of steps, the batch size, the seed, the device and how often to save a checkpoint. Blocks in a recipe come with their settings."
+de = "Ein Rezept nennt den Graphen, die Daten, den Verlust, den Optimierer, den Lernratenplan, die Zahl der Schritte, die Batchgröße, den Startwert, das Gerät und wie oft ein Checkpoint gespeichert wird. Die Bausteine eines Rezepts bringen ihre Einstellungen mit."
+
+[[entries]]
+id = "run"
+group = "easylabs-concepts"
+see_also = ["recipe", "checkpoint", "variant"]
+
+[entries.term]
+en = "Run"
+de = "Lauf"
+
+[entries.summary]
+en = "One execution of a recipe, kept in its own folder."
+de = "Eine Ausführung eines Rezepts, aufbewahrt in einem eigenen Ordner."
+
+[entries.detail]
+en = "A run stores its recipe, its graph, a description of the environment (including the engine version, which pins the built-in blocks), the events with their loss values, the checkpoints, and copies of the sources of all formula and script blocks it used. That is what makes a run traceable: you can later see with which graph, blocks, data, seed and engine it was made, and compare it with another run. The window calls a run by the day and time of its start. Point at that name with the mouse to see the name of its folder."
+de = "Ein Lauf speichert sein Rezept, seinen Graphen, eine Beschreibung der Umgebung (samt der Version des Rechenkerns, die die eingebauten Bausteine festhält), die Ereignisse mit ihren Verlustwerten, die Checkpoints sowie Kopien der Quellen aller benutzten Formel- und Skript-Bausteine. Dadurch ist ein Lauf nachvollziehbar: Du siehst später, mit welchem Graphen, welchen Bausteinen, welchen Daten, welchem Startwert und welchem Rechenkern er entstand, und kannst ihn mit einem anderen Lauf vergleichen. Das Fenster nennt einen Lauf nach Tag und Uhrzeit seines Starts. Zeige mit der Maus auf diesen Namen, um den Namen seines Ordners zu sehen."
+
+[[entries]]
+id = "block"
+group = "easylabs-concepts"
+see_also = ["variant", "formula", "acceptance-check", "graph"]
+
+[entries.term]
+en = "Block"
+de = "Baustein"
+
+[entries.summary]
+en = "A building piece of a model or of a training recipe; other programs often call the ones in a graph nodes."
+de = "Ein Bauteil eines Modells oder eines Trainingsrezepts; die im Graphen heißen in anderen Programmen oft Knoten."
+
+[entries.detail]
+en = "Blocks come in kinds: layers (the parts of a model graph), losses, optimizers, learning-rate schedules, samplers and metrics. Built-in blocks and your own blocks live in the same registry and go through the same check. The blocks that come with EasyLabs are written in compiled Rust; blocks of your own are formulas or scripts, which you can read, change and copy into a variant. “New block…” in the area Library makes one that works at once. “Open in an editor” opens its file in a text editor, and there you change it."
+de = "Bausteine gibt es in Arten: Schichten (die Teile eines Modellgraphen), Verluste, Optimierer, Lernratenpläne, Sampler und Metriken. Mitgelieferte und eigene Bausteine stehen im selben Register und durchlaufen dieselbe Abnahme. Die Bausteine, die mit EasyLabs kommen, sind in übersetztem Rust geschrieben; eigene Bausteine sind Formeln oder Skripte, die du lesen, ändern und als Variante kopieren kannst. „Neuer Baustein …“ im Bereich Bibliothek legt einen an, der sofort rechnet. „Im Editor öffnen“ öffnet seine Datei in einem Texteditor, und dort änderst du ihn."
+
+[[entries]]
+id = "variant"
+group = "easylabs-concepts"
+see_also = ["block", "formula", "script"]
+
+[entries.term]
+en = "Variant"
+de = "Variante"
+
+[entries.summary]
+en = "A copy of a block that is yours to change."
+de = "Eine Kopie eines Bausteins, die du ändern darfst."
+
+[entries.detail]
+en = "Making a variant copies the source of the block into your project, gives it a new id and remembers where it came from. The original does not change, you can always see the difference to the original, and you can discard the variant."
+de = "Beim Anlegen einer Variante wird die Quelle des Bausteins in dein Projekt kopiert, bekommt eine neue Kennung und merkt sich ihre Herkunft. Das Original ändert sich nicht, du kannst jederzeit den Unterschied zum Original ansehen, und du kannst die Variante verwerfen."
+
+[[entries]]
+id = "formula"
+group = "easylabs-concepts"
+see_also = ["loss", "block", "script"]
+
+[entries.term]
+en = "Formula"
+de = "Formel"
+
+[entries.summary]
+en = "A short expression that calculates a result from named inputs."
+de = "Ein kurzer Ausdruck, der aus benannten Eingängen ein Ergebnis berechnet."
+
+[entries.detail]
+en = "Formulas can use numbers, `+ - * /`, brackets, functions such as `relu`, `tanh`, `sigmoid`, `abs`, `square`, `exp`, `log` and `sqrt` (one value each), the two-value functions `min(a, b)` and `max(a, b)`, and the reductions `mean` and `sum`. A formula may divide by a number that is not too close to zero, by a parameter and, in a learning-rate schedule, by the length of the run (`lr / total_steps`), but not by anything that depends on a tensor: `mean(pred / target)` is refused. How close to zero the number may be depends on the safety profile: in *Learning*, the profile of a new project, it has to be at least 0.000001 away from zero, so `mean(pred / 0.0000001)` is refused there, while *Standard* and *Free* accept it. For a loss, the inputs are called `pred` and `target`: `mean(square(pred - target))`. A loss or a metric also has `log_softmax` and `pick`, with which it compares scores with the numbers of the right answers: `-mean(pick(log_softmax(pred), target))`. A formula can only calculate: it cannot read or write files, start programs or reach the network. A wrong formula can still spoil a run, for example with a loss that is not finite. In a project that came from someone else, its formulas run only after you have approved them, like its scripts."
+de = "Formeln dürfen Zahlen, `+ - * /`, Klammern, Funktionen wie `relu`, `tanh`, `sigmoid`, `abs`, `square`, `exp`, `log` und `sqrt` (je mit einem Wert), die Funktionen mit zwei Werten `min(a, b)` und `max(a, b)` sowie die Reduktionen `mean` und `sum` enthalten. Eine Formel darf durch eine Zahl teilen, die nicht zu nahe bei null liegt, durch einen Parameter und in einem Lernratenplan durch die Länge des Laufs (`lr / total_steps`), aber nicht durch etwas, das von einem Tensor abhängt: `mean(pred / target)` wird abgelehnt. Wie nahe an null die Zahl liegen darf, hängt vom Sicherheitsprofil ab: In *Lernen*, dem Profil eines neuen Projekts, muss sie mindestens 0,000001 von null entfernt sein, deshalb wird `mean(pred / 0.0000001)` dort abgelehnt, während *Standard* und *Frei* es annehmen. Bei einem Verlust heißen die Eingänge `pred` und `target`: `mean(square(pred - target))`. Ein Verlust oder eine Metrik hat außerdem `log_softmax` und `pick`, um Bewertungen mit den Nummern der richtigen Antworten zu vergleichen: `-mean(pick(log_softmax(pred), target))`. Eine Formel kann nur rechnen: Sie kann keine Dateien lesen oder schreiben, keine Programme starten und nicht ins Netz. Eine falsche Formel kann trotzdem einen Lauf verderben, etwa mit einem nicht endlichen Verlust. In einem Projekt, das von jemand anderem stammt, laufen seine Formeln wie seine Skripte erst, nachdem du sie freigegeben hast."
+
+[[entries]]
+id = "script"
+group = "easylabs-concepts"
+see_also = ["formula", "variant", "optimizer"]
+
+[entries.term]
+en = "Script"
+de = "Skript"
+
+[entries.summary]
+en = "A small program file in a scripting language, for blocks that need memory or a procedure."
+de = "Eine kleine Programmdatei in einer Skriptsprache, für Bausteine, die ein Gedächtnis oder einen Ablauf brauchen."
+
+[entries.detail]
+en = "Optimizers, samplers and custom layers with state are examples: they can keep values between steps. The scripting language is Rhai. In a project that came from someone else, its scripts run only after you have approved them; the same holds for its formulas."
+de = "Optimierer, Sampler und eigene Schichten mit Zustand sind Beispiele: Sie können Werte zwischen den Schritten behalten. Die Skriptsprache ist Rhai. In einem Projekt, das von jemand anderem stammt, laufen seine Skripte erst, nachdem du sie freigegeben hast; dasselbe gilt für seine Formeln."
+
+[[entries]]
+id = "template"
+group = "easylabs-concepts"
+see_also = ["graph", "recipe", "dataset"]
+
+[entries.term]
+en = "Template"
+de = "Vorlage"
+
+[entries.summary]
+en = "A ready-made project to start from: a graph, a recipe and small example data."
+de = "Ein fertiges Projekt als Ausgangspunkt: ein Graph, ein Rezept und kleine Beispieldaten."
+
+[entries.detail]
+en = "In the area Start you choose a template and receive a project of your own, ready to train. It lies in the folder `EasyLabs Projects` in your user folder; to see it on Windows, type `%USERPROFILE%\\EasyLabs Projects` into the address bar of Explorer."
+de = "Im Bereich Start wählst du eine Vorlage und bekommst ein eigenes Projekt, das sofort trainiert werden kann. Es liegt im Ordner `EasyLabs-Projekte` in deinem Benutzerordner; um es unter Windows zu sehen, gib `%USERPROFILE%\\EasyLabs-Projekte` in die Adressleiste des Explorers ein."
+
+[[entries]]
+id = "acceptance-check"
+group = "easylabs-concepts"
+see_also = ["block", "gradient", "not-finite-value", "determinism"]
+
+[entries.term]
+en = "Acceptance check"
+de = "Abnahme"
+
+[entries.summary]
+en = "The test that every block must pass before it can be used."
+de = "Der Test, den jeder Baustein bestehen muss, bevor er benutzt werden kann."
+
+[entries.detail]
+en = "The check runs an example of the block and tests four things: the shape of the result is what the block announced, no result is infinite or not a number, two runs with the same seed give the same bits, and, for differentiable blocks (layers and losses), the gradient agrees with a measured slope at random points. Blocks of every origin are checked the same way."
+de = "Die Abnahme lässt ein Beispiel des Bausteins laufen und prüft vier Dinge: Die Form des Ergebnisses ist die, die der Baustein angekündigt hat; kein Ergebnis ist unendlich oder keine Zahl; zwei Läufe mit demselben Startwert liefern dieselben Bits; und bei differenzierbaren Bausteinen (Schichten und Verlusten) stimmt der Gradient an zufälligen Punkten mit einer gemessenen Steigung überein. Bausteine jeder Herkunft werden gleich geprüft."

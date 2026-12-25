@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "id": "tiny-transformer",
+  "level": "intermediate",
+  "title": {
+    "en": "Tiny transformer: continue the pattern",
+    "de": "Kleiner Transformer: Setze das Muster fort"
+  },
+  "summary": {
+    "en": "Learns to continue a pattern of four letters by looking back, from 256 computed examples.",
+    "de": "Lernt an 256 berechneten Beispielen, ein Muster aus vier Buchstaben fortzusetzen, indem es zurückschaut."
+  },
+  "description": {
+    "en": "Every example is a pattern of four different letters out of sixteen, repeated four times, such as \"fkcafkcafkcafkca\". The model reads the letters one after another and guesses the next one. The first letters of a pattern cannot be guessed; from the fourth letter on, the next one is the letter three places back. A network that sees only the current letter cannot know that, because the patterns change from example to example. One transformer block with attention can learn to look back.",
+    "de": "Jedes Beispiel ist ein Muster aus vier verschiedenen von sechzehn Buchstaben, viermal wiederholt, etwa „fkcafkcafkcafkca“. Das Modell liest die Buchstaben nacheinander und rät den nächsten. Die ersten Buchstaben eines Musters lassen sich nicht raten; ab dem vierten Buchstaben ist der nächste der Buchstabe drei Stellen zurück. Ein Netz, das nur den aktuellen Buchstaben sieht, kann das nicht wissen, denn die Muster wechseln von Beispiel zu Beispiel. Ein Transformer-Block mit Attention kann lernen zurückzuschauen."
+  },
+  "learn": [
+    {
+      "en": "The parts of a transformer block: position, normalization, attention, feed-forward and the residual connections that add a block's input to its output.",
+      "de": "Die Teile eines Transformer-Blocks: Position, Normalisierung, Attention, Feed-Forward und die Residualverbindungen, die das, was in einen Block hineinkommt, zu seinem Ergebnis addieren."
+    },
+    {
+      "en": "What attention is for: it lets a position take over information from earlier positions, here the letter three places back.",
+      "de": "Wofür Attention da ist: Sie lässt eine Position Information von früheren Positionen übernehmen, hier den Buchstaben drei Stellen zurück."
+    },
+    {
+      "en": "Why the loss cannot reach 0: three of sixteen letters per example are new and can only be guessed.",
+      "de": "Warum der Verlust nicht 0 erreichen kann: Drei von sechzehn Buchstaben je Beispiel sind neu und lassen sich nur raten."
+    }
+  ],
+  "next": [
+    {
+      "en": "Remove \"Position\" and connect \"Embedding\" to the two blocks it fed, the first \"Layer norm\" and the first \"Add\". Without positions, can the model still tell which letter lies three places back?",
+      "de": "Entferne „Position“ und verbinde die „Einbettung“ mit den beiden Bausteinen, die daran hingen: der ersten „Layer-Norm“ und dem ersten „Addieren“. Kann das Modell ohne Positionen noch erkennen, welcher Buchstabe drei Stellen zurückliegt?"
+    },
+    {
+      "en": "Set \"Heads\" of \"Attention\" to 1 and to 8 and compare the runs.",
+      "de": "Setze „Köpfe“ von „Attention“ auf 1 und auf 8 und vergleiche die Läufe."
+    },
+    {
+      "en": "Train the graph of the template \"Tiny network\" on this data (vocabulary 16) and see where its loss stops.",
+      "de": "Trainiere den Graphen der Vorlage „Kleines Netz“ auf diesen Daten (Vokabular 16) und sieh nach, wo sein Verlust stehen bleibt."
+    }
+  ],
+  "data_origin": {
+    "en": "Computed for EasyLabs from a rule and a seeded random number generator: 256 examples for training and 64 for validation, each a random pattern of four different letters out of a to p, repeated. The program that makes them is part of the tests of the crate easylabs-std.",
+    "de": "Für EasyLabs aus einer Regel und einem Zufallsgenerator mit festem Startwert berechnet: 256 Beispiele für das Training und 64 für die Validierung, jedes ein zufälliges Muster aus vier verschiedenen Buchstaben von a bis p, wiederholt. Das Programm, das sie erzeugt, gehört zu den Tests der Crate easylabs-std."
+  },
+  "vocabulary": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p"]
+}

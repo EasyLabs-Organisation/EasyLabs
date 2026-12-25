@@ -1,0 +1,21 @@
+[package]
+name = "easylabs-publish-check"
+description = "Checks the source tree before it is published (personal traces, language, files, secrets and dependency licences) and writes the licence bundle of the programs."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "easylabs-publish-check"
+path = "src/main.rs"
+
+[dependencies]
+# Rewrites the list of packages through the one writer of the workspace.
+easylabs-ir = { workspace = true }
+# Both versions are already in Cargo.lock (regex through other packages of the workspace).
+regex = "=1.13.2"
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

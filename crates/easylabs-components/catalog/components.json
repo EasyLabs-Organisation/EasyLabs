@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "revision": 1,
+  "entries": [
+    {
+      "id": "compute.nvidia-cuda",
+      "category": "compute",
+      "title": {
+        "en": "NVIDIA (CUDA)",
+        "de": "NVIDIA (CUDA)"
+      },
+      "purpose": {
+        "en": "Trains on NVIDIA graphics cards through CUDA. Without it, NVIDIA cards are used through the vendor-neutral GPU worker.",
+        "de": "Trainiert auf NVIDIA-Grafikkarten über CUDA. Ohne diesen Eintrag werden NVIDIA-Karten über den herstellerneutralen GPU-Arbeiter genutzt."
+      },
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "https://placeholder.invalid/easylabs/components/compute.nvidia-cuda",
+      "availability": "not_yet_available",
+      "files": [],
+      "requirements": {
+        "os": ["windows", "linux"],
+        "arch": ["x86_64"],
+        "gpu_vendor": ["nvidia"],
+        "min_memory_mib": 0
+      },
+      "depends_on": []
+    },
+    {
+      "id": "compute.intel-openvino",
+      "category": "compute",
+      "title": {
+        "en": "Intel (GPU and NPU through OpenVINO)",
+        "de": "Intel (GPU und NPU über OpenVINO)"
+      },
+      "purpose": {
+        "en": "Uses Intel graphics and neural processing units through OpenVINO.",
+        "de": "Nutzt Intel-Grafik und -NPU über OpenVINO."
+      },
+      "version": "0.1.0",
+      "license": "MIT AND Apache-2.0",
+      "source": "https://placeholder.invalid/easylabs/components/compute.intel-openvino",
+      "availability": "not_yet_available",
+      "files": [],
+      "requirements": {
+        "os": ["windows", "linux"],
+        "arch": ["x86_64"],
+        "gpu_vendor": ["intel"],
+        "min_memory_mib": 0
+      },
+      "depends_on": []
+    },
+    {
+      "id": "compute.amd-rocm",
+      "category": "compute",
+      "title": {
+        "en": "AMD (ROCm)",
+        "de": "AMD (ROCm)"
+      },
+      "purpose": {
+        "en": "Trains on AMD graphics cards through ROCm. Without it, AMD cards are used through the vendor-neutral GPU worker.",
+        "de": "Trainiert auf AMD-Grafikkarten über ROCm. Ohne diesen Eintrag werden AMD-Karten über den herstellerneutralen GPU-Arbeiter genutzt."
+      },
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "https://placeholder.invalid/easylabs/components/compute.amd-rocm",
+      "availability": "not_yet_available",
+      "files": [],
+      "requirements": {
+        "os": ["windows", "linux"],
+        "arch": ["x86_64"],
+        "gpu_vendor": ["amd"],
+        "min_memory_mib": 0
+      },
+      "depends_on": []
+    },
+    {
+      "id": "compute.google-colab",
+      "category": "compute",
+      "title": {
+        "en": "Google Colab",
+        "de": "Google Colab"
+      },
+      "purpose": {
+        "en": "Trains in Google Colab with your Google account, through the official Colab command line. That command line runs on Linux and macOS only so far.",
+        "de": "Trainiert in Google Colab mit deinem Google-Konto, über die amtliche Colab-Kommandozeile. Diese läuft bisher nur unter Linux und macOS."
+      },
+      "version": "0.1.0",
+      "license": "MIT AND Apache-2.0",
+      "source": "https://placeholder.invalid/easylabs/components/compute.google-colab",
+      "availability": "not_yet_available",
+      "files": [],
+      "requirements": {
+        "os": ["linux", "macos"],
+        "arch": [],
+        "gpu_vendor": [],
+        "min_memory_mib": 0
+      },
+      "depends_on": []
+    },
+    {
+      "id": "models.smollm2-135m-instruct",
+      "category": "models",
+      "title": {
+        "en": "SmolLM2 135M Instruct",
+        "de": "SmolLM2 135M Instruct"
+      },
+      "purpose": {
+        "en": "A very small open language model to try out and to fine-tune on modest computers.",
+        "de": "Ein sehr kleines offenes Sprachmodell zum Ausprobieren und Nachtrainieren auf einfachen Rechnern."
+      },
+      "version": "0.1.0",
+      "license": "Apache-2.0",
+      "source": "https://placeholder.invalid/easylabs/components/models.smollm2-135m-instruct",
+      "availability": "not_yet_available",
+      "files": [],
+      "requirements": {
+        "os": [],
+        "arch": [],
+        "gpu_vendor": [],
+        "min_memory_mib": 2048
+      },
+      "depends_on": []
+    },
+    {
+      "id": "models.qwen2.5-0.5b-instruct",
+      "category": "models",
+      "title": {
+        "en": "Qwen2.5 0.5B Instruct",
+        "de": "Qwen2.5 0.5B Instruct"
+      },
+      "purpose": {
+        "en": "A small open language model that answers instructions, for chat and fine-tuning.",
+        "de": "Ein kleines offenes Sprachmodell, das Anweisungen beantwortet, für Chat und Nachtrainieren."
+      },
+      "version": "0.1.0",
+      "license": "Apache-2.0",
+      "source": "https://placeholder.invalid/easylabs/components/models.qwen2.5-0.5b-instruct",
+      "availability": "not_yet_available",
+      "files": [],
+      "requirements": {
+        "os": [],
+        "arch": [],
+        "gpu_vendor": [],
+        "min_memory_mib": 4096
+      },
+      "depends_on": []
+    },
+    {
+      "id": "data.sample-stories",
+      "category": "data",
+      "title": {
+        "en": "Sample stories",
+        "de": "Beispielgeschichten"
+      },
+      "purpose": {
+        "en": "A larger set of short English example stories, made for EasyLabs, for training small language models.",
+        "de": "Eine größere Sammlung kurzer englischer Beispielgeschichten, eigens für EasyLabs, zum Trainieren kleiner Sprachmodelle."
+      },
+      "version": "0.1.0",
+      "license": "MIT",
+      "source": "https://placeholder.invalid/easylabs/components/data.sample-stories",
+      "availability": "not_yet_available",
+      "files": [],
+      "requirements": {
+        "os": [],
+        "arch": [],
+        "gpu_vendor": [],
+        "min_memory_mib": 0
+      },
+      "depends_on": []
+    }
+  ]
+}

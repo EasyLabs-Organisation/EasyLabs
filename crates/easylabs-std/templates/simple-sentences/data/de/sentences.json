@@ -1,0 +1,20 @@
+{
+  "format": "text",
+  "name": "sentences",
+  "schema_version": 1,
+  "splits": [
+    {
+      "bytes": 9512,
+      "file": "data/sentences/train.txt",
+      "name": "train",
+      "sha256": "1b193a3a3c011af7c95510fc9734d548bb152ac2e579875f222b5731d21a1765"
+    },
+    {
+      "bytes": 1515,
+      "file": "data/sentences/validation.txt",
+      "name": "validation",
+      "sha256": "80f0002e6b05c20a24298e08b5d459362cfda105ac0d5bcd6bbae6bbabe9e6db"
+    }
+  ],
+  "title": "Beispielsätze"
+}

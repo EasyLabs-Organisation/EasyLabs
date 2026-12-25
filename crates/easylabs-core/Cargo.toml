@@ -1,0 +1,48 @@
+[package]
+name = "easylabs-core"
+description = "The core of EasyLabs: project folders, runs, the job service and the worker process under its cap."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+easylabs-api = { workspace = true }
+easylabs-blocks = { workspace = true }
+easylabs-caps = { workspace = true }
+easylabs-compare = { workspace = true }
+easylabs-components = { workspace = true }
+easylabs-data = { workspace = true }
+easylabs-decode = { workspace = true }
+easylabs-graph-model = { workspace = true }
+easylabs-ir = { workspace = true }
+easylabs-legacy-import = { workspace = true }
+easylabs-mcp = { workspace = true }
+easylabs-script = { workspace = true }
+easylabs-std = { workspace = true }
+easylabs-weights = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+# Already a dependency of easylabs-ir; the core uses it to check a checkpoint in pieces.
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+toml = { workspace = true }
+
+# Points at which the tests end the program at once, as a crash or a power cut would
+# (`crash_points`). A build for use never has them.
+[features]
+crash-points = []
+
+# The scenarios with workers that hang, lie or crash: the test program is its own fake
+# worker and therefore brings its own `main`.
+[[test]]
+name = "fake_worker"
+harness = false
+
+[dev-dependencies]
+# The tests of the core build it with its crash points.
+easylabs-core = { path = ".", features = ["crash-points"] }
+easylabs-ir = { workspace = true, features = ["faults"] }
+
+[lints]
+workspace = true

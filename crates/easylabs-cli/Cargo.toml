@@ -1,0 +1,27 @@
+[package]
+name = "easylabs-cli"
+description = "The command line of EasyLabs."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "easylabs"
+path = "src/main.rs"
+
+[dependencies]
+easylabs-api = { workspace = true }
+easylabs-caps = { workspace = true }
+easylabs-compare = { workspace = true }
+easylabs-core = { workspace = true }
+easylabs-i18n = { workspace = true }
+easylabs-ir = { workspace = true }
+easylabs-remote = { workspace = true }
+easylabs-update = { workspace = true }
+
+[dev-dependencies]
+serde_json = { workspace = true }
+
+[lints]
+workspace = true

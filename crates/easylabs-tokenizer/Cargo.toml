@@ -1,0 +1,32 @@
+[package]
+name = "easylabs-tokenizer"
+description = "Text to token ids and back: a byte tokenizer and a byte-level BPE tokenizer for small language models."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+easylabs-ir = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+# NFC, from the same crate and version the library `tokenizers` 0.23 uses, so that both
+# normalise with the same Unicode tables.
+unicode-normalization-alignments = { workspace = true }
+
+# These two report a check that cannot run as skipped, not as passed, so they bring their
+# own small runner instead of the standard test harness.
+[[test]]
+name = "hf_real"
+harness = false
+
+[[test]]
+name = "hf_reference"
+harness = false
+
+[dev-dependencies]
+easylabs-ir = { workspace = true, features = ["faults"] }
+
+[lints]
+workspace = true

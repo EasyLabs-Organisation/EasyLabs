@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "id": "moe-experts",
+  "level": "advanced",
+  "title": {
+    "en": "Four experts and a router (mixture of experts)",
+    "de": "Vier Experten und ein Router (Expertenmischung)"
+  },
+  "summary": {
+    "en": "Learns a yes-or-no rule about two numbers with four experts, of which a router weighs two at a time, from 768 computed pairs of numbers.",
+    "de": "Lernt an 768 berechneten Zahlenpaaren eine Ja-Nein-Regel über zwei Zahlen, mit vier Experten, von denen ein Router je zwei gewichtet."
+  },
+  "description": {
+    "en": "A small task for a mixture of experts: two numbers and a context decide between yes and no, and the context turns the answer around. The model reads context, first number and second number as three tokens and answers at the last position; at the first two it answers \"wait\". Four feed-forward experts read the same input. A router (the block \"Expert router\") gives every expert a score at every position, keeps the best two and turns their scores into two weights that add up to 1; the other two experts get the weight 0. One \"Expert weight\" per expert multiplies its output by its weight, and three \"Add\" blocks add the four results. The weights only decide how much each expert counts: all four experts are still computed at every position, so the router saves no computing time here. Neither the context alone nor the numbers alone tell the answer, only the two together. There are 768 pairs of numbers for training and 256 other pairs that the model never sees; every step of a number occurs in many training pairs. With a batch of 32 and a strong weight decay (0.5), which keeps the weights small, it learns the rule: at the end of the recipe it answers more than nine in ten of the unseen examples right, against one in two by chance, and the validation loss is close to its lowest value. During training EasyLabs draws only the curve of the training loss; the loss on unseen data you measure after the run, in the area Compare or on the command line. The window \"Try it\" shows what the model answers to a single example.",
+    "de": "Eine kleine Aufgabe für eine Expertenmischung: Zwei Zahlen und ein Kontext entscheiden zwischen Ja und Nein, und der Kontext dreht die Antwort um. Das Modell liest Kontext, erste und zweite Zahl als drei Tokens und antwortet an der letzten Position; an den ersten beiden antwortet es „warten“. Vier Feed-Forward-Experten bekommen dasselbe zu lesen. Ein Router (der Baustein „Experten-Router“) gibt jedem Experten an jeder Position eine Bewertung, behält die besten zwei und macht aus ihren Bewertungen zwei Gewichte, die zusammen 1 ergeben; die anderen zwei Experten bekommen das Gewicht 0. Je Experte multipliziert ein „Experten-Gewicht“ seine Ausgabe mit seinem Gewicht, und dreimal „Addieren“ zählt die vier Ergebnisse zusammen. Die Gewichte entscheiden nur, wie viel jeder Experte zählt: Alle vier Experten werden trotzdem an jeder Position berechnet, der Router spart hier also keine Rechenzeit. Weder der Kontext allein noch die Zahlen allein verraten die Antwort, nur beide zusammen. Für das Training gibt es 768 Zahlenpaare und 256 andere Paare, die das Modell nie sieht; jede Stufe einer Zahl kommt in vielen Trainingspaaren vor. Mit 32 Beispielen je Schritt und starkem Gewichtszerfall (0,5), der die Gewichte klein hält, lernt es die Regel: Am Ende des Rezepts beantwortet es mehr als neun von zehn ungesehenen Beispielen richtig, gegenüber einem von zweien beim Raten, und der Validierungsverlust liegt nahe an seinem niedrigsten Wert. Während des Trainings zeichnet EasyLabs nur die Kurve des Trainingsverlusts; den Verlust auf ungesehenen Daten misst du nach dem Lauf, im Bereich Vergleichen oder auf der Kommandozeile. Was es auf ein einzelnes Beispiel antwortet, siehst du im Fenster „Ausprobieren“."
+  },
+  "learn": [
+    {
+      "en": "How parallel branches are wired in a graph: several blocks read the same output, and \"Add\" joins them again. \"Expert weight\" has two inputs: the output of its expert and the weights of the router.",
+      "de": "Wie parallele Zweige in einem Graphen verdrahtet werden: Mehrere Bausteine lesen dieselbe Ausgabe, und „Addieren“ führt sie wieder zusammen. „Experten-Gewicht“ hat zwei Eingänge: die Ausgabe seines Experten und die Gewichte des Routers."
+    },
+    {
+      "en": "What a router does: it chooses for every position which experts count and how much. Here it keeps two of four (\"Experts per position\" is 2); the scores come from a matrix of 16 × 4 numbers that it learns in training. It can learn because two experts are kept: with a single one and \"Weights add up to 1\" switched on, the one weight is always exactly 1, whatever the scores are, so the router gets no gradient and never learns. Experts can also specialise through their own weights: one with GELU(10·x) gives about 10 for a context feature x = 1 and about 0 for x = −1, one with GELU(−10·x) the other way round.",
+      "de": "Was ein Router macht: Er wählt für jede Position, welche Experten zählen und wie viel. Hier behält er zwei von vier („Experten je Position“ ist 2); die Bewertungen kommen aus einer Matrix von 16 × 4 Zahlen, die er im Training lernt. Lernen kann er, weil zwei Experten behalten werden: Bei nur einem und eingeschaltetem „Gewichte ergeben zusammen 1“ ist das eine Gewicht immer genau 1, gleich wie die Bewertungen ausfallen; der Router bekommt dann keinen Gradienten und lernt nie. Spezialisieren können sich Experten auch über ihre eigenen Gewichte: Einer mit GELU(10·x) gibt für ein Kontextmerkmal x = 1 etwa 10 und für x = −1 etwa 0, einer mit GELU(−10·x) umgekehrt."
+    },
+    {
+      "en": "How a yes-or-no answer at the end of a sequence is trained: the other positions get a class of their own, \"wait\", which is easy to learn. That is also why a low loss says little here: waiting at the first two positions for sure and guessing yes or no evenly at the last gives ln(2)/3, about 0.23, without any decision. Only the answers at the last position show the decision.",
+      "de": "Wie eine Ja-oder-Nein-Antwort am Ende einer Folge trainiert wird: Die übrigen Positionen bekommen eine eigene Klasse, „warten“, die leicht zu lernen ist. Deshalb sagt ein niedriger Verlust hier wenig: An den ersten beiden Positionen sicher zu warten und an der letzten gleichmäßig zwischen Ja und Nein zu raten ergibt ln(2)/3, etwa 0,23, ohne jede Entscheidung. Erst die Antworten an der letzten Position zeigen die Entscheidung."
+    }
+  ],
+  "next": [
+    {
+      "en": "Set \"Experts per position\" of the router to 4: then every expert counts at every position, a soft mixture. Train again and compare the training curve and, after the run, the loss on unseen data with those of the recipe.",
+      "de": "Setze „Experten je Position“ beim Router auf 4: Dann zählt jeder Experte an jeder Position, eine weiche Mischung. Trainiere noch einmal und vergleiche die Trainingskurve und nach dem Lauf den Verlust auf ungesehenen Daten mit denen des Rezepts."
+    },
+    {
+      "en": "Set \"Experts per position\" to 1 and, under \"More settings\", switch \"Weights add up to 1\" off: the kept expert then counts with its share of all four, and the router can learn. Compare it with the recipe, also with other seeds.",
+      "de": "Setze „Experten je Position“ auf 1 und schalte unter „Weitere Einstellungen“ den Schalter „Gewichte ergeben zusammen 1“ aus: Der behaltene Experte zählt dann mit seinem Anteil an allen vier, und der Router kann lernen. Vergleiche das mit dem Rezept, auch mit anderen Startwerten (Seeds)."
+    },
+    {
+      "en": "Replace the router, the four experts, the four \"Expert weight\" blocks and the three \"Add\" blocks that join them by one \"Feed-forward\" with 8 as \"Factor for the inner width\". It has 4,240 trainable numbers, the layer of experts 4,352: 4,288 in the experts and 64 in the router.",
+      "de": "Ersetze den Router, die vier Experten, die vier „Experten-Gewicht“ und die drei „Addieren“, die sie zusammenführen, durch ein „Feed-Forward“ mit 8 als „Faktor für die innere Breite“. Es hat 4.240 trainierbare Zahlen, die Schicht der Experten 4.352: 4.288 in den Experten und 64 im Router."
+    },
+    {
+      "en": "Remove the attention: can the last position still see the context and the two numbers?",
+      "de": "Entferne die Attention: Kann die letzte Position dann noch Kontext und Zahlen sehen?"
+    },
+    {
+      "en": "Set the weight decay of the optimizer to 0.01, the default, and train again: compare the training curve and, after the run, the loss on unseen data with those of the recipe, also with other seeds.",
+      "de": "Setze den Gewichtszerfall des Optimierers auf 0,01, die Voreinstellung, und trainiere noch einmal: Vergleiche die Trainingskurve und nach dem Lauf den Verlust auf ungesehenen Daten mit denen des Rezepts, auch mit anderen Startwerten (Seeds)."
+    }
+  ],
+  "data_origin": {
+    "en": "Computed for EasyLabs after a rule: each number is one of 32 steps between -1 and 1; under the context \"+\" the answer is yes where 0.83 a + 0.57 b - 0.12 > 0 at the middle of the steps, under \"-\" it is turned around. Of the 1,024 pairs of numbers, 768 are for training and 256 for validation, chosen with a seeded random number generator, each under both contexts. The numbers go in steps because each step is a token of its own.",
+    "de": "Für EasyLabs nach einer Regel berechnet: Jede Zahl ist eine von 32 Stufen zwischen -1 und 1; im Kontext „+“ ist die Antwort Ja, wo 0,83 a + 0,57 b - 0,12 > 0 in der Mitte der Stufen gilt, im Kontext „-“ umgekehrt. Von den 1.024 Zahlenpaaren dienen 768 dem Training und 256 der Validierung, gewählt mit einem Zufallsgenerator mit festem Startwert, jedes unter beiden Kontexten. Die Zahlen gehen in Stufen, weil jede Stufe ein eigenes Token ist."
+  },
+  "vocabulary": ["+", "-", "a0", "a1", "a2", "a3", "a4", "a5", "a6", "a7", "a8", "a9", "a10", "a11", "a12", "a13", "a14", "a15", "a16", "a17", "a18", "a19", "a20", "a21", "a22", "a23", "a24", "a25", "a26", "a27", "a28", "a29", "a30", "a31", "b0", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b10", "b11", "b12", "b13", "b14", "b15", "b16", "b17", "b18", "b19", "b20", "b21", "b22", "b23", "b24", "b25", "b26", "b27", "b28", "b29", "b30", "b31"],
+  "classes": [
+    { "en": "no", "de": "nein" },
+    { "en": "yes", "de": "ja" },
+    { "en": "wait", "de": "warten" }
+  ]
+}

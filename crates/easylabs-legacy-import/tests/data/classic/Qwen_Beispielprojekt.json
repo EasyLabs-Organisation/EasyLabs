@@ -1,0 +1,9 @@
+{
+  "name": "Qwen auf Windows",
+  "nodes": [
+    {"id":"eingabe","kind":"input","label":"Eingabefrage","config":{"value":"Welche Farbe hat klarer Schnee? Antworte mit einem deutschen Wort."},"code":""},
+    {"id":"qwen","kind":"model","label":"Qwen 3.5 lokal","config":{"revision":"2fc06364715b967f1860aea9cf38778875588b17","frozen":true},"code":""},
+    {"id":"ausgabe","kind":"output","label":"Antwort","config":{},"code":""}
+  ],
+  "edges": [{"from":"eingabe","to":"qwen"},{"from":"qwen","to":"ausgabe"}]
+}

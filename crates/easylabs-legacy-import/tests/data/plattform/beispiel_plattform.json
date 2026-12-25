@@ -1,0 +1,37 @@
+{
+  "schema": "ai-studio-project-v1",
+  "name": "Plattform: erster lokaler Modelllauf",
+  "mode": "load",
+  "nodes": [
+    {
+      "id": "text",
+      "kind": "input",
+      "data_type": "text",
+      "value": "Wie viele Tage hat eine Woche? Antworte kurz."
+    },
+    {
+      "id": "modell",
+      "kind": "model",
+      "model": "qwen35_text"
+    },
+    {
+      "id": "antwort",
+      "kind": "output",
+      "data_type": "text"
+    }
+  ],
+  "edges": [
+    {
+      "from": "text",
+      "out": "out",
+      "to": "modell",
+      "in": "prompt"
+    },
+    {
+      "from": "modell",
+      "out": "answer",
+      "to": "antwort",
+      "in": "in"
+    }
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "bandit": {
+    "after": 0.9912216594817643,
+    "before": 0.16666666666666666,
+    "updates": 600
+  },
+  "methods": 95,
+  "phases": 12,
+  "plan": {
+    "max_updates": 80,
+    "schema": "kb-lab-flow-v1",
+    "seed": 17,
+    "steps": [
+      {
+        "id": "goal",
+        "included": true,
+        "method": "From scratch"
+      },
+      {
+        "id": "data",
+        "included": true,
+        "method": "Corpus curation"
+      },
+      {
+        "id": "representation",
+        "included": true,
+        "method": "BPE / byte-level BPE"
+      },
+      {
+        "id": "architecture",
+        "included": true,
+        "method": "Decoder-only Transformer"
+      },
+      {
+        "id": "pretrain",
+        "included": true,
+        "method": "Causal next-token prediction"
+      },
+      {
+        "id": "midtrain",
+        "included": true,
+        "method": "Domain-adaptive continuation"
+      },
+      {
+        "id": "sft",
+        "included": true,
+        "method": "Full SFT"
+      },
+      {
+        "id": "preference",
+        "included": true,
+        "method": "Human pairwise A/B"
+      },
+      {
+        "id": "rl",
+        "included": true,
+        "method": "Human feedback → reward model → PPO"
+      },
+      {
+        "id": "eval",
+        "included": true,
+        "method": "Fixed baseline / paired evaluation"
+      },
+      {
+        "id": "release",
+        "included": true,
+        "method": "Versioned artifacts / model card"
+      },
+      {
+        "id": "monitor",
+        "included": true,
+        "method": "Drift and regression monitoring"
+      }
+    ]
+  },
+  "pretrain": {
+    "after": {
+      "accuracy": 1.0,
+      "correct": 6,
+      "loss": 2.224065663422099,
+      "total": 6
+    },
+    "alpha": 0.25,
+    "backend": "native Rust CPU",
+    "before": {
+      "accuracy": 0.0,
+      "correct": 0,
+      "loss": 5.545177444479562,
+      "total": 6
+    },
+    "dev_bytes": 7,
+    "dev_pairs": 6,
+    "learning": "count fit / additive smoothing",
+    "model": "UTF-8 byte bigram",
+    "scope": "Next UTF-8 byte, not Unicode character or language model benchmark. DEV is excluded from counts; equality checked but no near-duplicate or source-overlap audit. Repeated tuning on DEV is not independent testing.",
+    "train_bytes": 16,
+    "train_pairs": 15,
+    "units": "cross-entropy in nats per UTF-8 byte; top-1 ties use lowest byte",
+    "unseen_dev_contexts": 0,
+    "unseen_dev_transitions": 0
+  },
+  "schema": "kb-lab-smoke-v1"
+}
