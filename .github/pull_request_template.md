@@ -12,5 +12,5 @@
       pass, or I say above which ones do not.
 - [ ] Texts a person reads are there in English and German, or I say above which one is missing.
 - [ ] A new dependency is named above, with its license and the reason for it.
-- [ ] Nothing private is in it: no passwords or keys, no texts or data I may not pass on, no folder
-      names that show my name.
+- [ ] It contains nothing private: no passwords or keys, no text or data I am not allowed to share,
+      no folder names that show my name.

@@ -63,7 +63,7 @@ The button "Train it now" then makes and trains your first model.
   too. Where that application was on the computer, the area Start has a button for it. An overview
   names what becomes of every file and every loss before anything is written; the old folder stays
   as it is. The new project can go into any folder: if it holds other things, the project gets a
-  folder of its own there, called like the old one.
+  folder of its own there, named after the old one.
   A take-over that was stopped leaves its new folder, and choosing that folder again starts over
   in it; only what the stopped one wrote is cleared away. The part an old dataset held back is
   the one a training is measured on. The report names every loss and every place in the new
@@ -75,7 +75,7 @@ The button "Train it now" then makes and trains your first model.
   "Update to …" stands at the bottom of the window and shows what is new. "Update now" downloads that
   version, closes EasyLabs and opens it again. EasyLabs takes only a release that the owner of the
   project signed. The version you have counts until the window of the new one was open, and comes back
-  by itself if something fails before that, even the power. Projects, settings and files you changed
+  by itself if something fails before that, even a power cut. Projects, settings and files you changed
   stay. Where EasyLabs cannot replace itself, for example in a folder it may not write to, the window
   says what you can do and leads you to the download page.
 - EasyLabs looks for a newer version after a click in the menu "View" or in the settings or, if the
@@ -101,7 +101,7 @@ The button "Train it now" then makes and trains your first model.
 
 ### Models and blocks
 
-- The area Design shows a model as a graph of blocks, flat or in space, and checks it after every
+- The area Design shows a model as a graph of blocks, in 2D or 3D, and checks it after every
   change. EasyLabs arranges a model like a text, in lines from left to right, so that it fits into
   the window and no connection runs behind a block it does not belong to. One large button names the
   next step: add a block, make a connection that is missing, go to a problem, start the training. An
@@ -138,8 +138,8 @@ The button "Train it now" then makes and trains your first model.
   the button beside it, and what is wrong with one part does not hide how the others are.
   Paragraphs, lines that follow each other and pairs with the same question stay together, and
   equal entries are never in both parts; only lines that merely divide a text, such as `***` or
-  `<|endoftext|>`, can be. A dataset without such a part gives a new one that has it. A model
-  evaluated on a part of another dataset than it learned from comes with a warning.
+  `<|endoftext|>`, can be. From a dataset without such a part, you can make a new one that has it.
+  A model evaluated on a part of another dataset than it learned from comes with a warning.
   A dataset can be removed again, after a question that names the recipes and runs that need it;
   the person's own file and the results of finished runs stay.
 - The area Data also takes in folders of pictures, sounds and videos. Before anything is copied
@@ -195,11 +195,11 @@ The button "Train it now" then makes and trains your first model.
   own; the merging shows how far it is and can be cancelled.
 - A run can compute on another machine with Linux that is reached over SSH. The settings and the
   commands `machines`, `machine-add`, `machine-check` and `machine-remove` keep the list; the
-  recipe and `run --on` choose the machine. Before the start it says what is sent and where to.
-  The run does not need a connection; the window and `reconnect` find it again, fetch what is
-  new and remove its folder there once it is over and everything is here. Neither closing
-  EasyLabs nor a failure on this computer, such as a full disk, stops such a run; EasyLabs says
-  then that a rented machine goes on costing money, and how to stop the run. If the machine has
+  recipe in the window and `run --on` choose the machine. Before the start it says what is sent and
+  where to. The run does not need a connection; the window and `reconnect` find it again, fetch what
+  is new and remove its folder there once it is over and everything is here. Neither closing
+  EasyLabs nor a failure on this computer, such as a full disk, stops such a run; EasyLabs then
+  says that a rented machine goes on costing money, and how to stop the run. If the machine has
   another address by then, EasyLabs asks whether it is the same one (`reconnect --same-machine`)
   and looks for the folder of the run before anything else. If a machine never comes back, you go
   on without it, in the window or with `give-up`: the run then goes on here from the last
@@ -256,8 +256,8 @@ The button "Train it now" then makes and trains your first model.
   from a ready-made model of others.
 - A model reads plain text byte by byte. There is no tokenizer to choose yet.
 - On the processor, `sum`, `mean` and `norm` over a whole tensor add its numbers one after the
-  other in 32 bits. Over several million of them the result is off by percents, and beyond that by
-  half and more. This concerns only a formula or a script of your own, for example one that takes
+  other in 32 bits. With several million of them the result is off by a few percent, and with even
+  more by half and more. This concerns only a formula or a script of your own, for example one that takes
   the mean over every score of a model with a large vocabulary; the built-in losses add up one
   number for each position, which stays far below that.
 - Some blocks of the earlier application, which was never published, are not in EasyLabs, such as

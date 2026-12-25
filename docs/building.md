@@ -2,7 +2,7 @@
 
 This page describes the build on Windows (x86_64) with the GNU toolchain, and what differs
 [on Linux](#on-linux) and [on macOS](#on-macos). Windows and Linux (Ubuntu 24.04) are tested. On
-macOS, only computers of GitHub build EasyLabs so far.
+macOS, EasyLabs has only been built on the computers of GitHub so far.
 
 ## What to install
 
@@ -71,14 +71,15 @@ cargo build --locked --release -p easylabs-gui -p easylabs-worker -p easylabs-cl
 ```
 
 rustup picks the toolchain by itself, and the programs land in `target/release`. The tests compare no
-pictures there, because macOS cannot draw in software. Only computers of GitHub have built EasyLabs on
-macOS so far, nobody on a Mac of their own. Tell us how it goes on yours. A Mac with an Intel
+pictures there, because macOS cannot draw in software. So far nobody has built EasyLabs on a Mac of
+their own, only the computers of GitHub have. Tell us how it goes on yours. A Mac with an Intel
 processor has not been tried.
 
 ## Build and test
 
-Run everything here in the folder of the source, the one with `Cargo.toml`: `git clone` with the
-address of the project gives it to you, or **Code** and **Download ZIP** on its page.
+Run everything here in the folder of the source, the one with `Cargo.toml`. You get it with
+`git clone https://github.com/EasyLabs-Organisation/EasyLabs.git`, or with **Code** and then **Download ZIP** on
+the page of the project.
 
 ```
 cargo fetch --locked
@@ -96,7 +97,7 @@ programs together about 90 GB of disk space. `cargo test --locked --offline -p <
 crate, and `.github/scripts/test-in-parts.ps1` (for PowerShell 7.4 or newer) runs all of them in
 parts that it deletes again.
 
-The checks before a change is sent:
+Before you send a change, run these checks:
 
 ```
 cargo fmt --all --check

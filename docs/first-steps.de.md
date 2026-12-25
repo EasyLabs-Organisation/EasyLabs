@@ -2,8 +2,8 @@
 
 # Erste Schritte
 
-Dein erstes Modell trainierst du mit einem Klick, und es dauert etwa eine Minute. Danach nimmst du
-einen eigenen Text, vergleichst zwei Versuche und nimmst dein Modell mit. Du brauchst keine
+Dein erstes Modell trainierst du mit einem Klick, und es dauert etwa eine Minute. Danach trainierst du
+mit einem eigenen Text, vergleichst zwei Versuche und nimmst dein Modell mit. Du brauchst keine
 Grafikkarte und musst nicht programmieren können. Namen von Knöpfen und Feldern sind **fett**.
 
 1. [EasyLabs holen und starten](#1-easylabs-holen-und-starten)
@@ -22,8 +22,9 @@ Für alle, die mehr wissen wollen:
 ## 1. EasyLabs holen und starten
 
 Lade auf der [Release-Seite](https://github.com/EasyLabs-Organisation/EasyLabs/releases) die Datei für dein System
-herunter. Gibt es dort noch keine, baue EasyLabs selbst: Die Befehle stehen im
-[README](../README.de.md#loslegen), die Einzelheiten in [Building EasyLabs](building.md) (englisch).
+herunter. Willst du EasyLabs lieber selbst bauen, stehen die Befehle im
+[README](../README.de.md#loslegen) und die Einzelheiten in [Building EasyLabs](building.md)
+(englisch).
 
 **Unter Windows** endet der Name der Datei auf `windows-x86_64.zip`.
 
@@ -48,7 +49,7 @@ herunter. Gibt es dort noch keine, baue EasyLabs selbst: Die Befehle stehen im
 
 1. Klicke doppelt auf die Datei und zieh EasyLabs auf den Ordner **Applications** daneben. Das ist
    dein Ordner „Programme“. Öffne ihn und klicke darin doppelt auf EasyLabs.
-2. Beim ersten Mal öffnet macOS es nicht, weil Apple dieses Programm nicht gesehen hat. Hast du die
+2. Beim ersten Mal öffnet macOS es nicht, weil Apple das Programm nicht kennt. Hast du die
    Datei von der Release-Seite, erlaube es einmal: Drücke **Fertig**, öffne oben links das
    Apple-Menü, wähle **Systemeinstellungen** und darin **Datenschutz & Sicherheit**. Geh nach unten
    bis **Sicherheit**, drücke **Dennoch öffnen** und gib dein Kennwort ein. Der Knopf ist etwa eine
@@ -81,8 +82,8 @@ EasyLabs legt das Projekt „Mein erstes Modell“ an, wechselt zu **Trainieren*
 Modell liest kurze, einfache Sätze und lernt, welcher Buchstabe als Nächstes kommt.
 
 Die Kurve zeigt den Verlust. Er sagt, wie weit das Modell noch danebenliegt: je tiefer, desto besser.
-Nach etwa einer Minute steht über der Kurve, ob dein Modell gelernt hat. Unter der Kurve steht
-**Das schreibt dein Modell jetzt:** und darunter, was es schreibt.
+Nach etwa einer Minute steht über der Kurve, ob dein Modell gelernt hat. Unter der Kurve, unter
+**Das schreibt dein Modell jetzt:**, liest du, was es schreibt.
 
 <p align="center">
   <img src="images/train-light.de.png" width="100%" alt="Der Bereich Trainieren nach dem Training: links das Rezept, rechts das Ergebnis in einem Satz, die fallende Kurve und darunter die ersten Sätze des Modells">
@@ -93,14 +94,14 @@ Ein solches Training heißt Lauf. Einen langen Lauf hältst du mit **Anhalten** 
 
 ## 3. Dein Modell ausprobieren
 
-Drücke über der Kurve auf **Ausprobieren**. Das Fenster schlägt dir einen Anfang vor, und dein Modell
-schreibt gleich weiter.
+Drücke über der Kurve auf **Ausprobieren**. Das Fenster schlägt dir einen Satzanfang vor, und dein
+Modell schreibt gleich weiter.
 
 <p align="center">
   <img src="images/try-light.de.png" width="100%" alt="Das Fenster „Ausprobieren“: unter „Eingabe“ der vorgeschlagene Anfang, darunter, wie das Modell ihn weiterschreibt">
 </p>
 
-Jetzt schreibst du selbst einen Anfang: Lösche den Vorschlag unter **Eingabe**, schreibe zum Beispiel
+Jetzt fängst du selbst einen Satz an: Lösche den Vorschlag unter **Eingabe**, schreibe zum Beispiel
 `Das Kind` und drücke **Modell antworten lassen**. In unserem Versuch wurde daraus:
 
 > Das Kind malt einen runden Stein. Der Vogel mag einen alten Hut.
@@ -108,7 +109,7 @@ Jetzt schreibst du selbst einen Anfang: Lösche den Vorschlag unter **Eingabe**,
 Bei dir können es andere Sätze sein.
 
 Dein Modell ist winzig und kennt nur die etwa 60 Wörter seiner Beispielsätze. Schreibst du etwas
-anderes, antwortet es mit Unsinn. Das ist kein Fehler.
+anderes, antwortet es mit Unsinn. Das ist normal.
 
 ## 4. Einen eigenen Text nehmen
 
@@ -116,19 +117,19 @@ Nimm eine Textdatei (`.txt`), zum Beispiel eine Geschichte oder eigene Notizen. 
 besser.
 
 1. Drücke in **Trainieren** unter **Womit das Modell lernt** auf **Textdatei hinzufügen …** und
-   wähle die Datei. Du kannst sie auch mit der Maus in das Fenster ziehen.
+   wähle die Datei. Du kannst sie auch in das Fenster ziehen.
 2. Drücke **Training starten**.
 3. Ist der Lauf fertig, drücke wieder auf **Ausprobieren**.
 
 Deine Datei bleibt, wie sie ist; das Projekt bekommt eine Kopie. Etwa ein Zehntel des Textes legt
-EasyLabs beiseite. Daraus lernt das Modell nie, und deshalb lässt sich damit prüfen, was es wirklich
-kann. Ist der Text zum Teilen zu kurz, sagt es dir das Fenster; trainieren kannst du trotzdem.
+EasyLabs beiseite. Aus diesem Teil lernt das Modell nie, und deshalb zeigt er, was es wirklich kann.
+Ist der Text zum Teilen zu kurz, sagt es dir das Fenster; trainieren kannst du trotzdem.
 
 Ein echter Text ist viel schwerer als die Beispielsätze, und die Antworten sind am Anfang wirr. Mehr
 Text hilft, und mehr Übung auch: Stelle unter **Wie das Modell lernt** die **Schritte** von 300 auf
 1000. Der Lauf dauert dann gut dreimal so lange.
 
-War es die falsche Datei, wähle in **Daten** ihren Datensatz und drücke **Datensatz entfernen …**.
+War es die falsche Datei? Wähle in **Daten** ihren Datensatz und drücke **Datensatz entfernen …**.
 
 ## 5. Zwei Läufe vergleichen
 
@@ -143,11 +144,11 @@ besser? Finde es heraus:
 3. Drücke dort **Auf ungesehenen Daten prüfen**. EasyLabs misst jetzt jedes Modell an dem Teil des
    Textes, aus dem es nie gelernt hat.
 
-Nach nur zwei Läufen steht unter **Ergebnis**: **Noch nicht entschieden**. Beim Training spielt der
-Zufall mit, und der Unterschied kann daran liegen. Willst du es genau wissen, drücke dort **Fehlende
-Läufe starten**. EasyLabs trainiert dann eine der beiden Lernraten noch zweimal, jedes Mal mit anderem
-Zufall. Drücke danach wieder auf **Vergleichen** und noch einmal auf denselben Knopf, für die andere
-Lernrate. Dann sieht EasyLabs, wie viel allein der Zufall ausmacht.
+Nach nur zwei Läufen steht unter **Ergebnis**: **Noch nicht entschieden**. Bei jedem Training spielt
+der Zufall mit, und der Unterschied kann daran liegen. Willst du es genau wissen, drücke dort
+**Fehlende Läufe starten**. EasyLabs trainiert dann eine der beiden Lernraten noch zweimal, jedes Mal
+mit anderen Zufallszahlen. Drücke danach wieder auf **Vergleichen** und noch einmal auf denselben
+Knopf, für die andere Lernrate. Dann sieht EasyLabs, wie viel allein der Zufall ausmacht.
 
 ## 6. Das Modell mitnehmen
 
@@ -157,7 +158,7 @@ Lernrate. Dann sieht EasyLabs, wie viel allein der Zufall ausmacht.
 3. Drücke **Ordner öffnen**.
 
 Die gelernten Zahlen liegen in der Datei `model.safetensors`; dieses Format lesen viele Programme.
-Daneben liegen der Bauplan des Modells und eine Datei `README.md`, die jede Datei erklärt (englisch).
+Daneben liegen der Graph des Modells und eine Datei `README.md`, die jede Datei erklärt (englisch).
 
 ## 7. Wie es weitergeht
 
@@ -185,9 +186,10 @@ in der Meldung **Technische Einzelheiten**, drücke **Für eine Meldung kopieren
 
 Ein Projekt ist ein gewöhnlicher Ordner. Das Modell, die Einstellungen, die Daten und jeder Lauf
 liegen darin als Dateien. Neue Projekte kommen in den Ordner, den du beim ersten Start gesehen hast:
-`EasyLabs-Projekte` in deinem Benutzerordner, wenn du keinen anderen gewählt hast. Gib
-`%USERPROFILE%\EasyLabs-Projekte` in die Adressleiste des Explorers ein, um ihn zu sehen. Willst du
-einen anderen, drücke rechts oben auf **Einstellungen** und dann auf **Anderen Ordner wählen …**.
+`EasyLabs-Projekte` in deinem Benutzerordner, wenn du keinen anderen gewählt hast. Unter Windows
+gibst du `%USERPROFILE%\EasyLabs-Projekte` in die Adressleiste des Explorers ein, um ihn zu sehen;
+unter Linux und auf einem Mac liegt er in deinem persönlichen Ordner. Willst du einen anderen, drücke
+rechts oben auf **Einstellungen** und dann auf **Anderen Ordner wählen …**.
 
 Wählst du in **Start** eine Vorlage aus, fragt EasyLabs nach einem Namen und legt das Projekt mit
 **Anlegen** an. Mit **Anderer Ordner …** kommt dieses eine Projekt woandershin.
@@ -201,13 +203,13 @@ zum nächsten. Klicke auf einen Baustein, um ihn einzustellen.
 |---|---|
 | Token-Eingang | Nimmt bis zu 32 Bytes des Textes auf. Ein Byte ist meist ein Buchstabe. |
 | Einbettung | Macht aus jedem Byte 64 Zahlen, mit denen das Modell rechnen kann. |
-| Position | Fügt hinzu, an welcher Stelle jedes Byte steht. |
+| Position | Fügt hinzu, an welcher Stelle im Text jedes Byte steht. |
 | Attention | Lässt jede Stelle auf die Stellen vor ihr zurückschauen und übernehmen, was dort nützt. |
 | Feed-Forward | Rechnet an jeder Stelle für sich weiter. |
 | Layer-Norm und Addieren | Halten das Training ruhig. |
 | Ausgabekopf | Gibt jedem der 256 Werte, die das nächste Byte haben kann, eine Punktzahl. |
 
-In den Bausteinen stecken selbst Zehntausende Zahlen, die Parameter. Klickst du einen Baustein an,
+In den Bausteinen stecken zusammen Zehntausende Zahlen, die Parameter. Klickst du einen Baustein an,
 siehst du, wie viele er hat. Das Training ändert sie bei jedem Schritt ein wenig, damit der nächste
 Tipp besser wird.
 
@@ -229,8 +231,7 @@ Antwort **Genauer hinsehen: Wahrscheinlichkeiten und Befehl**.
 
 Ein Modell kann seinen Text auswendig können, ohne etwas gelernt zu haben, das bei einem neuen Text
 hilft. Drücke nach einem Lauf über der Kurve auf **Auf ungesehenen Daten prüfen …**. EasyLabs misst
-den Verlust auf Text, den das Modell nie gelesen hat, und an wie vielen Stellen es richtig geraten
-hat.
+den Verlust auf Text, den das Modell nie gelesen hat, und wie oft es richtig geraten hat.
 
 Wähle zum Vergleich den anderen **Teil**, **Zum Lernen**, und drücke **Jetzt prüfen (1)**. Aus
 diesem Teil hat das Modell gelernt. Ist der Verlust dort viel kleiner, kann das Modell seinen Text
@@ -244,9 +245,10 @@ entscheiden die Einstellungen des Rechners: Schalte dort vor einem langen Lauf d
 
 ### Eine neue Version
 
-Gibt es eine, steht unten im Fenster der Knopf **Update auf …**. Er zeigt, was neu ist, und **Jetzt
-aktualisieren** lädt diese Version herunter und öffnet EasyLabs wieder. Deine Projekte und
-Einstellungen bleiben, wie sie sind. Geht unterwegs etwas schief, behältst du die Version, die du hast.
+Gibt es eine neuere Version, erscheint unten im Fenster der Knopf **Update auf …**. Er zeigt, was neu
+ist, und **Jetzt aktualisieren** lädt diese Version herunter und öffnet EasyLabs wieder. Deine
+Projekte und Einstellungen bleiben, wie sie sind. Geht unterwegs etwas schief, behältst du die
+Version, die du hast.
 
 Dafür muss EasyLabs in einem Ordner liegen, in dem du schreiben darfst, zum Beispiel in deinem
 Benutzerordner, und auf einem Mac in **Programme**. Kann es sich dort nicht ersetzen, sagt dir das
@@ -258,11 +260,13 @@ klickst, und bei jedem Start, wenn du das eingeschaltet hast, beim ersten Start 
 
 ## 9. Dasselbe auf der Kommandozeile
 
-Das Programm `easylabs.exe`, unter Linux `./easylabs`, macht dasselbe ohne Fenster. Öffne ein
+Das Programm `easylabs` (unter Windows `easylabs.exe`) macht dasselbe ohne Fenster. Öffne ein
 Terminal in dem Ordner, in dem es liegt; in der PowerShell schreibst du `.\easylabs` statt
-`easylabs`. Auf einem Mac heißt es `/Applications/EasyLabs.app/Contents/MacOS/easylabs`. Die
-Kommandozeile antwortet auf Englisch, und ihre Projekte beginnen mit englischen Sätzen. Nur manche
-Erklärung zu einem Fehler steht in der Sprache, die du im Fenster gewählt hast.
+`easylabs`, unter Linux `./easylabs`. Auf einem Mac liegt es unter
+`/Applications/EasyLabs.app/Contents/MacOS/easylabs`. Die Kommandozeile antwortet auf Englisch, und
+ihre Projekte beginnen mit englischen Sätzen. Nur manche Erklärung zu einem Fehler steht in der
+Sprache, die du im Fenster gewählt hast. Die Pfade unten sind Windows-Pfade; unter Linux und auf
+einem Mac nimmst du zum Beispiel `"$HOME/Mein zweites Modell"`.
 
 ```
 easylabs new --folder "C:\Projekte\Mein zweites Modell" --template simple-sentences
@@ -271,8 +275,8 @@ easylabs run --project "C:\Projekte\Mein zweites Modell"
 ```
 
 `new` legt ein Projekt aus derselben Vorlage an, `check` sieht nach, ob alles zusammenpasst, und `run`
-trainiert und zeigt jeden Schritt. Jeder Lauf bekommt einen Namen aus Datum und Uhrzeit in Weltzeit
-(UTC), etwa `run-20260131-154500`; `runs` zählt sie auf. Setze den Namen in die folgenden Befehle ein:
+trainiert und zeigt jeden Schritt. Jeder Lauf heißt nach Datum und Uhrzeit in Weltzeit (UTC), etwa
+`run-20260131-154500`; `runs` zählt sie auf. Setze den Namen in die folgenden Befehle ein:
 
 ```
 easylabs runs --project "C:\Projekte\Mein zweites Modell"
@@ -280,14 +284,14 @@ easylabs try --project "C:\Projekte\Mein zweites Modell" --run run-20260131-1545
 easylabs evaluate --project "C:\Projekte\Mein zweites Modell" --run run-20260131-154500
 ```
 
-`evaluate` misst den Verlust an dem Teil, aus dem das Modell nicht gelernt hat. Ein eigener Text kommt
-so in das Projekt:
+`evaluate` misst den Verlust an dem Teil, aus dem das Modell nicht gelernt hat. Einen eigenen Text
+holst du so in das Projekt:
 
 ```
 easylabs data-import --project "C:\Projekte\Mein zweites Modell" --file C:\Texte\notizen.txt --name notizen
 ```
 
-Öffne danach die Datei `recipes\default.json` des Projekts in einem Editor, ersetze
+Öffne danach die Datei `recipes/default.json` des Projekts in einem Editor, ersetze
 `data/sentences.json` durch `data/notizen.json`, und starte `run` noch einmal.
 
 Das Fenster und die Kommandozeile arbeiten mit denselben Ordnern: Öffne das Projekt im Fenster mit

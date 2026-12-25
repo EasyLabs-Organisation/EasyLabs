@@ -7,16 +7,16 @@ body:
       value: |
         No question is too simple. You can write in English or in German.
 
-        Everybody can read what you send here. Please leave out passwords and keys, texts you do not want to publish, and folder names that show your name.
+        Anyone can read what you post here. Please leave out passwords and keys, text you do not want to publish, and folder names that show your name.
   - type: textarea
     id: question
     attributes:
       label: What would you like to know?
-      description: Tell us what you want to reach as well. Often there is a shorter way.
+      description: Tell us what you are trying to do, too. There is often a shorter way.
     validations:
       required: true
   - type: textarea
     id: tried
     attributes:
       label: What have you tried or read so far?
-      description: Then nobody tells you what you already know. A few words are enough, and you can leave this empty.
+      description: Then nobody tells you what you already know. A few words are enough, or leave this empty.

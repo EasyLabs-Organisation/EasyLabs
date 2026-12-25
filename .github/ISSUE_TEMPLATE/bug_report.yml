@@ -7,9 +7,9 @@ body:
       value: |
         Thank you for telling us. You can write in English or in German.
 
-        Everybody can read what you send here. Please leave out passwords and keys, texts you do not want to publish, and folder names that show your name.
+        Anyone can read what you post here. Please leave out passwords and keys, text you do not want to publish, and folder names that show your name.
 
-        Is it a security problem? Then please do not describe it here, but report it [in private](https://github.com/EasyLabs-Organisation/EasyLabs/security/policy).
+        Is it a security problem? Then please do not describe it here, but [report it privately](https://github.com/EasyLabs-Organisation/EasyLabs/security/policy).
   - type: textarea
     id: what-you-did
     attributes:
@@ -38,12 +38,12 @@ body:
   - type: input
     id: system
     attributes:
-      label: Version of Windows, or your other system
-      placeholder: Windows 11
+      label: Your system
+      placeholder: Windows 11, Ubuntu 24.04 or macOS 15
     validations:
       required: true
   - type: input
     id: graphics-card
     attributes:
       label: Graphics card
-      description: Only if it was about a training. Write "processor" if the training ran without one.
+      description: Only needed if it was about a training. Write "processor" if the training ran without one.

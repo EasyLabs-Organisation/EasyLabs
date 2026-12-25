@@ -12,8 +12,8 @@ In short:
 
 The maintainers may remove contributions and exclude people who break these rules.
 
-Report unacceptable behaviour to the maintainers with the button "Report a vulnerability" in
-the tab "Security" of this repository, and begin the title with "Conduct:". The button is made
-for security problems, but it is also the way to reach the maintainers without anyone else
-reading along. Reports are treated confidentially. A comment on GitHub can also be reported to
-GitHub itself, with "Report content" in the menu of the comment.
+Report unacceptable behaviour to the maintainers: on the "Security" tab of this repository,
+press "Report a vulnerability" and begin the title with "Conduct:". The button is meant for
+security problems, but it is also the way to reach the maintainers without anyone else reading
+along. Reports are treated confidentially. You can also report a comment to GitHub itself, with
+"Report content" in the menu of the comment.

@@ -1,7 +1,7 @@
 # Architecture
 
-EasyLabs is one Cargo workspace. Each crate has one job; the crates below the programs have
-no interface of their own and are tested without a window. Every crate documents itself:
+EasyLabs is one Cargo workspace. Each crate has one job, and the crates below the programs open no
+window of their own, so they are tested without one. Every crate documents itself:
 `cargo doc --locked --offline --no-deps -p <crate> --open` shows the details.
 
 ## The way of a run
@@ -32,9 +32,9 @@ easylabs-engine (Burn: processor or graphics card)
   as a background task. Its calls reach the core through **`easylabs-live`**. Tests may use a
   stand-in core instead that keeps everything in memory.
 - To see what graphics cards the computer has, the window starts itself once more for each
-  graphics interface (`easylabs-devices`): a driver that crashes ends only that process. On Windows
-  the program also starts itself again, with another graphics interface, when its window could not be
-  drawn.
+  graphics interface (`easylabs-devices`): a driver that crashes takes down only that process. On
+  Windows the program also starts itself again, with another graphics interface, when its window
+  could not be drawn.
 
 ## The crates
 
@@ -52,7 +52,7 @@ easylabs-engine (Burn: processor or graphics card)
 | | `easylabs-script` | Blocks written in Rhai, run in a sandbox against the tensor operations. |
 | | `easylabs-blocks` | Formula and script blocks as files in a project, their acceptance, variants. |
 | | `easylabs-decode` | Text generation: samplers, a generation loop that streams tokens, evaluation of generated text. |
-| | `easylabs-devices` | What the computer holds and what of it EasyLabs can compute on. Also the choice of one card among several and whether a planned run fits, which the programs do not use yet. |
+| | `easylabs-devices` | What hardware the computer has and what of it EasyLabs can compute on. Also picking one card out of several and checking whether a planned run fits, which the programs do not use yet. |
 | Data and models | `easylabs-data` | Datasets: import, check, describe, split and read them for training. |
 | | `easylabs-tokenizer` | Text to token ids and back: a byte tokenizer and a byte-level BPE tokenizer. A run does not use it yet: it reads plain text byte by byte. |
 | | `easylabs-weights` | Reading and writing model weights in the safetensors format, without trusting the file. |
@@ -70,7 +70,7 @@ easylabs-engine (Burn: processor or graphics card)
 | Extensions | `easylabs-components` | Components and library entries added after installation: catalog, fit to the computer, install, update, removal. Only its feature `https`, which `easylabs-gui` and `easylabs-update` use, opens a network connection. |
 | | `easylabs-update` | Asks the public list of releases whether a newer version exists. If the person wants it, downloads that version and puts it in the place of this one: only with a signature of the project, and with a way back until the new window is open. On Windows and Linux it exchanges the files one by one, on a Mac the whole program in one step. Every program that runs holds a lock, which keeps an update away. |
 | | `easylabs-remote` | Computing on another machine: the list of machines of the user and runs over SSH, which the programs use; sign-in, machines, files and commands of Google Colab, which they do not use yet. It fulfils the interface `Elsewhere` of the core, so every event and file of such a run passes the same checks as one of this computer. |
-| | `easylabs-mcp` | A Model Context Protocol server: assistants may read and propose, never execute. The core gives it its tools, the command line starts it with `easylabs mcp`, and the window decides on the proposals. |
+| | `easylabs-mcp` | A Model Context Protocol server: assistants may read and propose, never execute. The core gives it its tools, the command line starts it with `easylabs mcp`, and you accept or turn down its proposals in the window. |
 | Tools | `easylabs-publish-check` (`tools/publish-check`) | Checks the tree before it is published (see its README). |
 
 ## Rules every crate follows

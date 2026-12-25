@@ -9,8 +9,8 @@ already out are not changed, so please use the newest one.
 
 Please do not report security problems in a public issue.
 
-Report them privately with the button "Report a vulnerability" in the tab "Security" of this
-repository (GitHub private vulnerability reporting). Only the maintainers see such a report.
+Report them privately: on the "Security" tab of this repository, press "Report a vulnerability"
+(GitHub private vulnerability reporting). Only the maintainers see such a report.
 
 Please include what you found, how to reproduce it, and which version or commit you used.
 We will confirm that we received the report, keep you informed while we work on a fix, and
@@ -26,7 +26,7 @@ Of special interest are ways in which EasyLabs could:
 - open a network connection the person did not ask for, or pass on personal data;
 - accept a damaged or manipulated file (project, weights, dataset, component) as valid;
 - take a program for an update of its own that the owner of the project did not sign, or be left
-  without a whole version by an update.
+  without a complete version after an update.
 
 ## How a release is signed
 

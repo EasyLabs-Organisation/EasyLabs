@@ -1,7 +1,14 @@
 # Contributing to EasyLabs
 
-Thank you for your interest. EasyLabs is in early development, so the code moves quickly and
-larger changes are best discussed in an issue before you start.
+Thank you for your interest. EasyLabs is in early development, so the code moves quickly, and it is
+best to talk about larger changes in an issue before you start.
+
+## Your first change
+
+Small changes are very welcome, such as a typo, a clearer sentence or a fix for a mistake you ran
+into, and they need no issue first. Fork the repository on GitHub, make a branch for your change in
+your copy, and open a pull request against `main` when you are done. A draft is fine if you would
+like an opinion early.
 
 ## Before you open a pull request
 
@@ -27,9 +34,9 @@ larger changes are best discussed in an issue before you start.
 
 4. If you change how the window looks, tests that compare it with stored pictures
    (`crates/*/tests/snapshots`) fail and name the folder with the new picture and the difference.
-   Look at them. If they are meant to change, draw them again and commit them with the code: on
-   Linux with `UPDATE_SNAPSHOTS=true` before the `cargo test` of that crate. The stored pictures
-   come from Linux; Windows draws a few colours a step or two apart (see `kittest.toml`), and on
+   Look at both. If the change is meant, draw the pictures again and commit them with the code: on
+   Linux, set `UPDATE_SNAPSHOTS=true` for the `cargo test` of that crate. The stored pictures come
+   from Linux; Windows draws a few colours a step or two differently (see `kittest.toml`), and on
    macOS none are compared. Without Linux at hand, run that test in the workflow `ci` of your fork: a
    failed run keeps the new pictures as an artifact. In a new fork, the tab "Actions" first asks
    whether workflows may run.
@@ -69,8 +76,8 @@ command line.
 1. Choose the version. A pre-release has a suffix, such as `0.1.0-alpha.1`. The check for a newer
    version offers pre-releases only to people who use one.
 2. Write the version into `Cargo.toml`, bring `Cargo.lock` along with
-   `cargo update --workspace --offline`, and add the day to its part of `CHANGELOG.md`:
-   `## 0.1.0-alpha.1 (2027-01-31)`. `tools/package/check-release.ps1` names the other places
+   `cargo update --workspace --offline`, and add the day to its part of `CHANGELOG.md`, like
+   `## 0.1.0-alpha.2 (2027-01-31)`. `tools/package/check-release.ps1` names the other places
    that still need it. If `STANDARD_BLOCKS_REVISION` in `crates/easylabs-engine` was raised since
    the last version, say so first there: a run stopped with an older version cannot go on with this
    one.

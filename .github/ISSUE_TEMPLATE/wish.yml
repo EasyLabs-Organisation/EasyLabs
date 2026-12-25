@@ -1,13 +1,13 @@
 name: A wish or an idea
-description: Something you miss, or something that could be easier.
+description: Something that is missing, or something that could be easier.
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thank you for thinking along. You can write in English or in German.
+        Thank you for your ideas. You can write in English or in German.
 
-        Everybody can read what you send here. Please leave out passwords and keys, texts you do not want to publish, and folder names that show your name.
+        Anyone can read what you post here. Please leave out passwords and keys, text you do not want to publish, and folder names that show your name.
   - type: textarea
     id: goal
     attributes:
